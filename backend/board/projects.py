@@ -6,7 +6,8 @@ from rest_framework.permissions import SAFE_METHODS, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Board, Project
+from .models import Board, Event, Project
+from .news import record_event
 from .workspaces import current_workspace
 
 
@@ -81,4 +82,6 @@ class ProjectsView(APIView):
             row.due_date = values["due_date"]
         row.archived = values.get("archived", row.archived)
         row.save()
+        if not change and not is_board:
+            record_event(request, Event.Kind.PROJECT_CREATED, project=row)
         return Response(describe(row) if is_board else describe_project(row), status=200 if change else 201)

@@ -9,7 +9,8 @@ from rest_framework.response import Response
 
 from .comment_limits import MENTION_LIMIT
 from .comment_delivery import deliver_comment
-from .models import Comment, Contact, Membership, Task, TaskActivity, Subtask
+from .models import Comment, Contact, Event, Membership, Task, TaskActivity, Subtask
+from .news import record_event
 from .workspaces import current_board
 
 
@@ -165,6 +166,8 @@ class Tasks(BoardView):
             form = self.get_serializer(data=request.data)
             form.is_valid(raise_exception=True)
             comment, status = deliver_comment(form.validated_data, task, request.user, team_id)
+            if status == 201:
+                record_event(request, Event.Kind.COMMENTED, task=task, comment=comment.pk)
             prefetch_related_objects([comment], mentions)
             return Response(self.get_serializer(comment).data, status=status, headers={"Cache-Control": "no-store"})
 
@@ -203,6 +206,9 @@ class Tasks(BoardView):
             task=task, actor=self.request.user, from_status=old_status, from_position=old_position,
             status=task.status, position=task.position,
         )
+        if old_status != task.status:
+            kind = Event.Kind.TASK_MOVED if previous else Event.Kind.TASK_CREATED
+            record_event(self.request, kind, task=task, status=task.status)
 
     def perform_create(self, serializer):
         super().perform_create(serializer)

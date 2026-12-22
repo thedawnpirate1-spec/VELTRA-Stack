@@ -44,8 +44,16 @@ def use_every_table():
     """Fill the new schema through the current API, so old deletions meet real rows."""
     from django.core.management import call_command
 
+    from board.models import Event, NewsMarker
+
     call_command("migrate", verbosity=0)
-    work_in_team("current")
+    _, member, _, _ = work_in_team("current")
+    news = expect(member.get("/api/join/news/"), 200)
+    expect(member.post("/api/join/news/seen/", {
+        "last_event": news["last_event"], "last_notification": news["last_notification"]}, **HEADERS), 204)
+    for model in (Event, NewsMarker):
+        if not model.objects.exists():
+            raise AssertionError(f"No {model.__name__} to test the older release with")
 
 
 def work_in_team(label):

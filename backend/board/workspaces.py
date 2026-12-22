@@ -81,6 +81,17 @@ def open_boards(workspace):
                                 archived=False).select_related("project")
 
 
+def open_places(user):
+    """Open boards of all teams of the user: {membership: {workspace key: board or None for the main board}}."""
+    members = {member.team.workspace: member for member in
+               Membership.objects.filter(user=user).select_related("team")}
+    places = {member: {key: None} for key, member in members.items()}
+    boards = Board.objects.filter(project__workspace__in=list(members), project__archived=False, archived=False)
+    for board in boards.select_related("project"):
+        places[members[board.project.workspace]][board_key(board.pk)] = board
+    return places
+
+
 def delete_workspace(workspace):
     """Include archived projects and boards in the caller's deletion transaction."""
     ids = Board.objects.filter(project__workspace=workspace).values_list("pk", flat=True)

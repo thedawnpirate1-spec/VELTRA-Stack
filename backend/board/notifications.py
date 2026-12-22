@@ -7,25 +7,22 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Board, Membership, Notification
-from .workspaces import board_key, read_snapshot
+from .models import Notification
+from .workspaces import open_places, read_snapshot
 
 
 def visible_notifications(user):
     """Match the recipient and the task workspace together, even for multi-team users."""
-    teams = {f"team:{team_id}": pk for pk, team_id in
-             Membership.objects.filter(user=user).values_list("pk", "team_id")}
-    keys = {pk: [key] for key, pk in teams.items()}
-    active = Board.objects.filter(project__workspace__in=teams.keys(), project__archived=False, archived=False)
-    for board_id, workspace in active.values_list("pk", "project__workspace"):
-        keys[teams[workspace]].append(board_key(board_id))
-
     allowed = Q(pk__in=[])
-    for recipient, workspaces in keys.items():
-        allowed |= Q(recipient_id=recipient, comment__task__workspace__in=workspaces)
+    for member, places in open_places(user).items():
+        allowed |= Q(recipient=member, comment__task__workspace__in=list(places))
     return Notification.objects.filter(allowed, recipient__user=user).select_related(
         "recipient__team", "comment__task", "comment__author"
     )
+
+
+def display_name(user):
+    return (user.first_name or "Team member") if user else "Deleted user"
 
 
 def destination_scope(item):
@@ -42,7 +39,7 @@ def describe(item):
         **destination_scope(item),
         "id": item.pk, "read": item.read, "team_name": item.recipient.team.name,
         "title": comment.task.title, "created_at": comment.created_at,
-        "author": (comment.author.first_name or "Team member") if comment.author_id else "Deleted user",
+        "author": display_name(comment.author),
     }
 
 

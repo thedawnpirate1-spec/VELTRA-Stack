@@ -155,3 +155,32 @@ class Project(NamedItem):
 
 class Board(NamedItem):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="boards")
+
+
+class Event(models.Model):
+    """One entry in the news of a team. The database cleans up, so an older release can still delete."""
+
+    class Kind(models.TextChoices):
+        TASK_CREATED = "task_created"
+        TASK_MOVED = "task_moved"
+        COMMENTED = "commented"
+        PROJECT_CREATED = "project_created"
+
+    team = models.ForeignKey(Team, on_delete=models.DB_CASCADE)
+    actor = models.ForeignKey("auth.User", null=True, on_delete=models.DB_SET_NULL)
+    kind = models.CharField(max_length=16, choices=Kind)
+    task = models.ForeignKey(Task, null=True, on_delete=models.DB_CASCADE)
+    project = models.ForeignKey(Project, null=True, on_delete=models.DB_CASCADE)
+    # Comments only disappear together with their task, so a plain number is enough.
+    comment = models.PositiveBigIntegerField(null=True)
+    status = models.CharField(max_length=20, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["team", "id"])]
+
+
+class NewsMarker(models.Model):
+    """Plain number instead of a foreign key, so the reading position survives the cleanup of old events."""
+    user = models.OneToOneField("auth.User", on_delete=models.DB_CASCADE)
+    last_seen = models.PositiveBigIntegerField(default=0)

@@ -5,16 +5,21 @@ from rest_framework.routers import SimpleRouter
 
 from .api import Contacts, Tasks, Subtasks
 from .auth import SessionView
+from .news import NewsView, SeenView
 from .notifications import InboxView, ReadNotificationView
 from .overview import OverviewView, TodayView
 from .projects import ProjectsView
 from .teams import AcceptView, InvitationView, LeaveView, ManageView, TeamsView
+from .updates import UpdatesView
 
 router = SimpleRouter()
 for resource, view in (("contacts", Contacts), ("tasks", Tasks), ("subtasks", Subtasks)):
     router.register(resource, method_decorator(csrf_protect, name="dispatch")(view), basename=resource)
 
 urlpatterns = [
+    path("api/join/updates/", UpdatesView.as_view()),
+    path("api/join/news/", NewsView.as_view()),
+    path("api/join/news/seen/", SeenView.as_view()),
     path("api/join/notifications/", InboxView.as_view()),
     path("api/join/notifications/<int:pk>/read/", ReadNotificationView.as_view()),
     path("api/join/overview/", OverviewView.as_view()),
