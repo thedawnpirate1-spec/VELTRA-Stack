@@ -32,14 +32,15 @@ export class TaskService {
   }
 
   /**
-   * Reads again when a task was saved while the answer was on its way. After the last attempt the
-   * answer counts anyway, because the server rejects changes based on an old version.
+   * Reads again when a task was saved while the answer was on its way. Gives up after a few
+   * attempts, because an outdated answer must not replace saved changes.
    */
   private async fetchTasks(attempts = 3): Promise<Task[]> {
     const { changes, resets } = this;
     const tasks = await api<Task[]>('tasks/');
-    const isCurrent = changes === this.changes || resets !== this.resets;
-    return isCurrent || attempts === 1 ? tasks : this.fetchTasks(attempts - 1);
+    if (changes === this.changes || resets !== this.resets) return tasks;
+    if (attempts === 1) throw new Error('Tasks kept changing while loading');
+    return this.fetchTasks(attempts - 1);
   }
 
   /** Fetches a single task by id, preferring the in-memory cache when available. */

@@ -59,14 +59,14 @@ it('keeps a task created before the cache was cleared out of the next account', 
   expect(await service.getTasks()).toEqual([]);
 });
 
-it('stops reading again when tasks keep changing', async () => {
+it('gives up instead of showing outdated tasks when they keep changing', async () => {
   const service = new TaskService();
   request.mockImplementation(async (_url, options) => {
     if (options?.method !== 'GET') return answerWith(task('done', 2));
     await service.updateTask('one', 1, {});
     return answerWith([task('done', 2)]);
   });
-  await service.getTasks();
+  await expect(service.getTasks()).rejects.toThrow('kept changing');
   const reads = request.mock.calls.filter(([, options]) => options?.method === 'GET');
   expect(reads).toHaveLength(3);
 });
