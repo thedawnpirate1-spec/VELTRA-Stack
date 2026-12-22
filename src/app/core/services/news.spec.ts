@@ -63,6 +63,30 @@ describe('News', () => {
     expect(announce).toHaveBeenCalledOnce();
   });
 
+  it('starts again at the first page when the list is opened', async () => {
+    request.mockResolvedValueOnce(page([4, 3], 3));
+    await news.show('all');
+    request.mockResolvedValueOnce(page([2, 1], null));
+    await news.loadOlder();
+    request.mockResolvedValueOnce(page([4, 3], 3));
+    await news.show('all');
+    expect(ids()).toEqual([4, 3]);
+    expect(news.next()).toBe(3);
+  });
+
+  it('also confirms a mention that arrived in the filtered list', async () => {
+    request.mockResolvedValueOnce(page([4], null));
+    await news.show('all');
+    request.mockResolvedValueOnce({ results: [{ id: 11 }], next_before: null });
+    await news.show('mentions');
+    request.mockResolvedValueOnce(undefined);
+    await news.markAllRead();
+    expect(request).toHaveBeenLastCalledWith('news/seen/', 'POST', {
+      last_event: 4,
+      last_notification: 11,
+    });
+  });
+
   it('drops the answer of the filter that was left', async () => {
     let answer!: (value: unknown) => void;
     request.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));

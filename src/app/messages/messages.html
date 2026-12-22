@@ -16,7 +16,7 @@
             (click)="show(item.id)"
           >
             <app-avatar [name]="item.name" aria-hidden="true" />
-            {{ item.kind === 'team' ? item.name : firstName(item.name) }}
+            <span class="label">{{ item.kind === 'team' ? item.name : firstName(item.name) }}</span>
             <app-unread-count [value]="item.unread" />
           </button>
         }
@@ -27,7 +27,7 @@
             (click)="start(person)"
           >
             <app-avatar [name]="person.name" aria-hidden="true" />
-            {{ firstName(person.name) }}
+            <span class="label">{{ firstName(person.name) }}</span>
           </button>
         }
       </nav>

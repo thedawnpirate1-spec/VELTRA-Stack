@@ -4,7 +4,14 @@ import { Task, TaskStatus } from '../models/task.model';
 import { api } from './api';
 import { TaskService } from './task.service';
 import { ToastService } from './toast.service';
-import { activeBoard, catalog, openBoard } from './workspace';
+import {
+  activeBoard,
+  catalog,
+  openBoard,
+  Project,
+  updateBoard,
+  watchCatalogOwner,
+} from './workspace';
 
 /** Errors after which the list on screen can no longer be trusted. */
 const OUTDATED = [403, 404, 409];
@@ -84,16 +91,30 @@ export class WorkspaceTasks {
     }
   }
 
-  /** Opens the task on its own board. */
-  open(task: WorkspaceTask) {
+  /** Opens the task on its own board, which a teammate may have created just now. */
+  async open(task: WorkspaceTask) {
     if (task.board === activeBoard()) {
       void this.router.navigate(['/board'], { queryParams: { task: task.id } });
       return;
     }
-    const project = catalog()?.find(({ boards }) => boards.some(({ id }) => id === task.board));
-    const board = project?.boards.find(({ id }) => id === task.board);
-    if (task.board && !board) this.toast.showError('This task is no longer available.');
-    else openBoard(project, board, task.id);
+    if (!task.board) {
+      openBoard(undefined, undefined, task.id);
+      return;
+    }
+    if (!findPlace(task.board)) await this.reloadCatalog();
+    const place = findPlace(task.board);
+    if (place) openBoard(place.project, place.board, task.id);
+    else this.toast.showError('This task is no longer available.');
+  }
+
+  private async reloadCatalog() {
+    const isSameOwner = watchCatalogOwner();
+    try {
+      const projects = await api<Project[]>('projects/');
+      if (isSameOwner()) updateBoard(projects);
+    } catch {
+      // The caller tells that the task cannot be opened.
+    }
   }
 
   private async refreshFigures() {
@@ -113,4 +134,12 @@ export class WorkspaceTasks {
     this.toast.showError('This task changed in the meantime. The list is up to date again.');
     await this.load();
   }
+}
+
+function findPlace(boardId: string) {
+  for (const project of catalog() ?? []) {
+    const board = project.boards.find(({ id }) => id === boardId);
+    if (board) return { project, board };
+  }
+  return null;
 }

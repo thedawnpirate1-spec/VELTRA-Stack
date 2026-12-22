@@ -110,6 +110,7 @@ export class News {
     this.busy.set(false);
   }
 
+  /** Starts at the newest entries, so nothing from a team that was left stays in the list. */
   async show(filter: NewsFilter) {
     if (filter !== this.filter()) {
       this.filter.set(filter);
@@ -117,10 +118,13 @@ export class News {
       this.next.set(null);
       this.state.set('loading');
     }
-    await this.refresh();
+    await this.load((page) => {
+      this.loaded.set(page.results);
+      this.next.set(page.next_before);
+    });
   }
 
-  /** Loads the newest entries. Older ones that are already on screen stay there. */
+  /** Adds new entries while somebody is reading. Older ones that are on screen stay there. */
   async refresh() {
     await this.load((page) => {
       const last = page.results.at(-1);
@@ -150,7 +154,9 @@ export class News {
     }
     const request = ++this.request;
     try {
-      const page = await (this.filter() === 'all' ? this.fetchNews(query) : fetchMentions(query));
+      const page = await (this.filter() === 'all'
+        ? this.fetchNews(query)
+        : this.fetchMentions(query));
       if (request !== this.request) return;
       show(page);
       this.state.set('ready');
@@ -163,6 +169,16 @@ export class News {
     const session = this.request;
     const page = await api<NewsPage>('news/' + query);
     if (session === this.request) this.newest = page;
+    return page;
+  }
+
+  private async fetchMentions(query: string) {
+    const session = this.request;
+    const page = await loadMentions(query);
+    const newest = page.results[0]?.id ?? 0;
+    // A mention that is on screen has to be covered by "Mark all as read" as well.
+    if (session === this.request && this.newest && newest > this.newest.last_notification)
+      this.newest = { ...this.newest, last_notification: newest };
     return page;
   }
 
@@ -194,7 +210,7 @@ export class News {
       else await this.openMember(entry);
     } catch {
       this.toast.showError('This entry is no longer available.');
-      await this.refresh();
+      await this.show(this.filter());
     } finally {
       this.busy.set(false);
     }
@@ -226,7 +242,7 @@ export class News {
   }
 }
 
-async function fetchMentions(query: string): Promise<Pick<NewsPage, 'results' | 'next_before'>> {
+async function loadMentions(query: string): Promise<Pick<NewsPage, 'results' | 'next_before'>> {
   const page = await api<MentionPage>('notifications/' + query);
   return {
     next_before: page.next_before,

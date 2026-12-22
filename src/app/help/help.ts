@@ -13,7 +13,7 @@ interface Chapter {
 const GUIDE: Chapter[] = [
   {
     title: 'Overview and Today',
-    text: 'The overview shows the next tasks of all your projects, the latest updates and your chats. Tick a task to finish it, tick it again to reopen it. Today lists everything that is due today or overdue.',
+    text: 'The overview shows the next tasks of all your projects and the latest updates. Tick a task to finish it, tick it again to reopen it. Today lists everything that is due today or overdue.',
   },
   {
     title: 'The board',

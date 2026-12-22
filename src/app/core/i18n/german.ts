@@ -462,8 +462,8 @@ export const GERMAN = {
     '{name} ordnet Aufgaben auf Boards, allein oder im Team. Es begann als Ausbildungsprojekt und dient zur Vorführung, nicht für den Geschäftsbetrieb.',
   'How it works': 'So funktioniert es',
   'Overview and Today': 'Übersicht und Heute',
-  'The overview shows the next tasks of all your projects, the latest updates and your chats. Tick a task to finish it, tick it again to reopen it. Today lists everything that is due today or overdue.':
-    'Die Übersicht zeigt die nächsten Aufgaben aus allen Projekten, die letzten Neuigkeiten und deine Chats. Hake eine Aufgabe ab, um sie zu erledigen. Noch einmal anklicken öffnet sie wieder. Unter Heute steht alles, was heute fällig oder überfällig ist.',
+  'The overview shows the next tasks of all your projects and the latest updates. Tick a task to finish it, tick it again to reopen it. Today lists everything that is due today or overdue.':
+    'Die Übersicht zeigt die nächsten Aufgaben aus allen Projekten und die letzten Neuigkeiten. Hake eine Aufgabe ab, um sie zu erledigen. Noch einmal anklicken öffnet sie wieder. Unter Heute steht alles, was heute fällig oder überfällig ist.',
   'The board': 'Das Board',
   'The board has four columns: To do, In progress, Await feedback and Done. Drag a card into another column, or open it and change its status there. That also works with the keyboard.':
     'Das Board hat vier Spalten: Zu erledigen, In Arbeit, Feedback offen und Erledigt. Ziehe eine Karte in eine andere Spalte oder öffne sie und ändere dort den Status. Das geht auch mit der Tastatur.',

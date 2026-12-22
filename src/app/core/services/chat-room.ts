@@ -94,7 +94,10 @@ export class ChatRoom {
     if (!this.isOpen || document.hidden || !this.backend.isShared || this.state() === 'gone')
       return;
     const delay = pollDelay(Date.now() - this.lastActivity, this.failures);
-    this.timer = setTimeout(() => void this.poll(), delay);
+    this.timer = setTimeout(() => {
+      // Coming back to the tab asks again, see wake().
+      if (!document.hidden) void this.poll();
+    }, delay);
   }
 
   private async catchUp() {

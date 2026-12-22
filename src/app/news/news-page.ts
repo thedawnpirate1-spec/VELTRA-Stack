@@ -28,9 +28,12 @@ export class NewsPage {
   constructor() {
     // The numbers can be a minute old. Together with the list they should fit.
     void this.updates.refresh();
+    void this.news.show('all');
+    let isFirst = true;
     effect(() => {
       this.updates.changes();
-      untracked(() => void this.news.refresh());
+      if (!isFirst) untracked(() => void this.news.refresh());
+      isFirst = false;
     });
   }
 }

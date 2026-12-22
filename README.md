@@ -67,7 +67,7 @@ A successful post returns HTTP 201 with `id`, `text`, `author` (display name), `
 
 ## News
 
-**Updates** shows created and moved tasks, comments, projects and mentions from all your teams. Own changes are not listed. Selecting an entry checks the destination team and board, marks a mention as read and opens the task or project in this tab. Save any edits first. **Mark all as read** only confirms the entries that were loaded. The app asks `GET /api/join/updates/` once a minute while visible and on window focus, and loads the lists again only when that answer changes. Other open tabs follow in browsers supporting BroadcastChannel. No email is sent.
+**Updates** shows created and moved tasks, comments, projects and mentions from all your teams. Own changes are listed as read and never counted. Selecting an entry checks the destination team and board, marks a mention as read and opens the task or project in this tab. Save any edits first. **Mark all as read** only confirms the entries that were loaded. The app asks `GET /api/join/updates/` once a minute while visible and on window focus, and loads the lists again only when that answer changes. Other open tabs follow in browsers supporting BroadcastChannel. No email is sent.
 
 ## Chats
 

@@ -89,8 +89,9 @@ it('loads the list again after a conflict, but not after a lost connection', asy
 
 it('opens a task of the selected board without a reload', async () => {
   const list = await open(task('a', 'here'), task('b', 'gone'));
-  list.open(list.tasks()[0]);
+  await list.open(list.tasks()[0]);
   expect(navigate).toHaveBeenCalledWith(['/board'], { queryParams: { task: 'a' } });
-  list.open(list.tasks()[1]);
+  request.mockResolvedValueOnce([]);
+  await list.open(list.tasks()[1]);
   expect(showError).toHaveBeenCalledWith('This task is no longer available.');
 });
