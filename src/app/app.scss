@@ -1,0 +1,8 @@
+@use '../styles/variables' as *;
+@use '../styles/layout';
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+}

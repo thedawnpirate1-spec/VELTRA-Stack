@@ -1,0 +1,170 @@
+@if (isDialog) {
+  <div class="modal-backdrop" (click)="onBackdropClick()"></div>
+}
+<div class="add-task-container" [class.dialog-mode]="isDialog">
+  @if (isDialog) {
+    <button type="button" class="modal-close-btn" (click)="close.emit()" title="Close">
+      <img src="Assets/icons/close-icon.svg" alt="Close" />
+    </button>
+  }
+  <h1 class="page-title">Add Task</h1>
+
+  <form (ngSubmit)="onSubmit()" #taskForm="ngForm" novalidate class="task-form">
+    <div class="form-content">
+      <div class="form-column left-column">
+        <div class="form-group">
+          <label for="task-title" class="form-label"
+            >Title<span class="required-asterisk">*</span></label
+          >
+          <input
+            type="text"
+            id="task-title"
+            name="title"
+            [(ngModel)]="title"
+            (blur)="markAsTouched('title')"
+            placeholder="Enter a title"
+            class="form-input title-input"
+            [class.input-error]="isFieldInvalid('title')"
+            required
+          />
+          <div class="form-error-slot">
+            @if (isFieldInvalid('title')) {
+              <span class="error-message">This field is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-description" class="form-label">Description</label>
+          <textarea
+            id="task-description"
+            name="description"
+            [(ngModel)]="description"
+            placeholder="Enter a Description"
+            class="form-textarea"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="task-due-date" class="form-label"
+            >Due date<span class="required-asterisk">*</span></label
+          >
+          <div class="date-input-wrapper">
+            <input
+              type="date"
+              id="task-due-date"
+              name="due_date"
+              [(ngModel)]="due_date"
+              (blur)="markAsTouched('due_date')"
+              [min]="today"
+              class="form-input date-input"
+              [class.input-error]="isFieldInvalid('due_date')"
+              required
+            />
+          </div>
+          <div class="form-error-slot">
+            @if (isFieldInvalid('due_date')) {
+              <span class="error-message">This field is required</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="vertical-divider"></div>
+
+      <div class="form-column right-column">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <app-priority-selector [(priority)]="priority"></app-priority-selector>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Assigned to</label>
+          <app-contact-assign-dropdown
+            [contacts]="contacts"
+            [selectedIds]="selectedContactIds"
+            [isOpen]="isAssignedDropdownOpen"
+            (isOpenChange)="onAssignedDropdownOpenChange($event)"
+            (selectedIdsChange)="selectedContactIds = $event"
+          ></app-contact-assign-dropdown>
+        </div>
+
+        <div
+          class="form-group custom-dropdown-category"
+          (appClickOutside)="isCategoryDropdownOpen = false"
+        >
+          <label class="form-label">Category<span class="required-asterisk">*</span></label>
+          <div class="dropdown-wrapper">
+            <div
+              class="dropdown-trigger"
+              (click)="toggleCategoryDropdown()"
+              [class.open]="isCategoryDropdownOpen"
+              [class.input-error]="isFieldInvalid('category')"
+            >
+              <span class="selected-category-text">
+                {{
+                  category === 'user_story'
+                    ? 'User Story'
+                    : category === 'technical_task'
+                      ? 'Technical Task'
+                      : 'Select task category'
+                }}
+              </span>
+              <span class="dropdown-arrow"></span>
+            </div>
+
+            @if (isCategoryDropdownOpen) {
+              <div class="dropdown-menu">
+                <div class="dropdown-item" (click)="selectCategory('user_story')">User Story</div>
+                <div class="dropdown-item" (click)="selectCategory('technical_task')">
+                  Technical Task
+                </div>
+              </div>
+            }
+          </div>
+          <div class="form-error-slot">
+            @if (isFieldInvalid('category')) {
+              <span class="error-message">This field is required</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Subtasks</label>
+          <app-subtask-list
+            [subtasks]="subtaskItems"
+            (add)="onAddSubtask($event)"
+            (update)="onUpdateSubtask($event)"
+            (remove)="onRemoveSubtask($event)"
+          ></app-subtask-list>
+          <div class="required-info-mobile">
+            <span class="required-asterisk">*</span>This field is required
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <div class="required-info-desktop">
+        <span class="required-asterisk">*</span>This field is required
+      </div>
+      <div class="action-buttons">
+        <button type="button" class="btn btn-secondary clear-btn" (click)="clearForm()">
+          Clear
+          <img src="Assets/icons/close-icon.svg" alt="Clear" class="btn-icon" />
+        </button>
+        <button type="submit" class="btn btn-primary create-btn" [disabled]="!isFormValid()">
+          Create Task
+          <img src="Assets/icons/check-icon.svg" alt="Create" class="btn-icon check-white" />
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div class="success-toast-overlay" [class.show]="showSuccessToast">
+    <div class="success-toast">
+      <span>Task added to board</span>
+      <img src="Assets/icons/board-icon.svg" alt="Board" class="toast-icon" />
+    </div>
+  </div>
+</div>

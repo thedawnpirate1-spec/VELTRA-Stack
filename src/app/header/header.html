@@ -1,0 +1,52 @@
+<div class="header-left">
+  <img src="Assets/icons/mobile-join-icon.svg" alt="Join" class="mobile-logo" />
+  <h1 class="header-title">Kanban Project Management Tool</h1>
+</div>
+<div class="header-right">
+  @if (authService.isLoggedIn()) {
+    @if (authService.member()) {
+      <a
+        routerLink="/workspaces"
+        class="workspace"
+        aria-label="Workspaces"
+        [title]="(activeName() || 'Private board') + (boardLabel() ? ' / ' + boardLabel() : '')"
+      >
+        <span>{{ boardLabel() ? activeName() || 'Private' : 'Workspaces' }}</span
+        ><strong>{{
+          boardLabel()
+            ? (readOnly() ? 'Read only / ' : '') + boardLabel()
+            : activeName()
+              ? (readOnly() ? 'Read only' : 'Team') + ' · ' + activeName()
+              : 'Private board'
+        }}</strong></a
+      >
+      <app-inbox />
+    }
+    @if (showHelpButton()) {
+      <a routerLink="/help" class="help-link" title="Help">
+        <img src="Assets/icons/help-default-icon.svg" alt="Help" class="help-default" />
+        <img src="Assets/icons/help-hover-icon.svg" alt="Help" class="help-hover" />
+      </a>
+    }
+
+    <div class="profile-container">
+      <button class="profile-btn" (click)="toggleMenu($event)" title="User Profile">
+        {{ authService.userInitials() }}
+      </button>
+
+      <div class="dropdown-menu" [class.show]="isMenuOpen">
+        @if (authService.member()) {
+          <a routerLink="/profile" class="dropdown-item" (click)="closeMenu()">My profile</a>
+        }
+        <a routerLink="/help" class="dropdown-item help-dropdown-item" (click)="closeMenu()"
+          >Help</a
+        >
+        <a routerLink="/legal-notice" class="dropdown-item" (click)="closeMenu()">Legal Notice</a>
+        <a routerLink="/privacy-policy" class="dropdown-item" (click)="closeMenu()"
+          >Privacy Policy</a
+        >
+        <button type="button" class="dropdown-item logout-btn" (click)="logout()">Log out</button>
+      </div>
+    </div>
+  }
+</div>
