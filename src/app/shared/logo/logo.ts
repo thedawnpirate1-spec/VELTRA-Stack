@@ -27,7 +27,7 @@ import { APP_NAME } from '../../core/brand';
     }
 
     .name {
-      font: 600 clamp(18px, 1.55vw, 22px) / 1.1 var(--font-heading);
+      font: 600 clamp(16px, 1.3vw, 22px) / 1.1 var(--font-heading);
       letter-spacing: -0.03em;
       white-space: nowrap;
       color: var(--color-text);
