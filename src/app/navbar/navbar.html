@@ -109,11 +109,14 @@
     </section>
   }
 
-  <div class="foot">
-    <a routerLink="/help">{{ t('Help') }}</a>
-    <a routerLink="/privacy-policy">{{ t('Privacy Policy') }}</a>
-    <a routerLink="/legal-notice">{{ t('Legal notice') }}</a>
-  </div>
+  <!-- Everybody who is logged in finds these pages in the profile menu. -->
+  @if (!auth.isLoggedIn()) {
+    <div class="foot">
+      <a routerLink="/help">{{ t('Help') }}</a>
+      <a routerLink="/privacy-policy">{{ t('Privacy Policy') }}</a>
+      <a routerLink="/legal-notice">{{ t('Legal notice') }}</a>
+    </div>
+  }
 </aside>
 
 @if (auth.isLoggedIn()) {

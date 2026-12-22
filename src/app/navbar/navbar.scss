@@ -4,6 +4,12 @@
   display: contents;
 }
 
+// Both scroll areas are positioned, otherwise hidden texts inside them make the whole page taller.
+aside,
+.projects {
+  position: relative;
+}
+
 aside {
   grid-area: sidebar;
   display: flex;
@@ -40,7 +46,10 @@ aside {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
+  // The scrollbar uses the space beside the entries, so they keep the width of the pages above.
+  scrollbar-gutter: stable;
+  margin-right: -11px;
+  padding: 0 3px 14px 0;
 
   h2 {
     margin: 10px 10px 8px;
@@ -185,7 +194,8 @@ aside {
 
     .projects {
       border-top: 1px solid var(--color-line);
-      padding-top: 12px;
+      margin-right: -8px;
+      padding: 12px 0 14px;
     }
   }
 }
@@ -262,5 +272,7 @@ aside {
   .projects {
     flex: none;
     overflow: visible;
+    margin-right: 0;
+    padding-right: 0;
   }
 }

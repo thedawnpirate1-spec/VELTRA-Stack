@@ -118,6 +118,19 @@ test('mobile guest sees the reset notice and can open the demo board', async ({ 
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(page.getByText('Farben mit Jonas abstimmen')).toBeVisible();
+
+  // On a low desktop window only the sidebar scrolls. The legal pages are in the profile menu.
+  await page.setViewportSize({ width: 1024, height: 600 });
+  const surplus = () =>
+    page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    );
+  await expect.poll(surplus).toBe(0);
+  await expect(page.locator('aside').getByRole('link', { name: 'Legal notice' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await expect(page.getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
+  await page.getByRole('link', { name: 'Legal notice' }).click();
+  await expect(page).toHaveURL(/\/legal-notice$/);
 });
 
 async function openMail(page: Page, email: string, button: string, password: string) {
@@ -1148,15 +1161,15 @@ test('mobile menu works with the keyboard and gives the focus back', async ({ pa
   const toggle = page.getByRole('button', { name: 'Open menu' });
   await toggle.focus();
   await page.keyboard.press('Enter');
-  const footer = page.getByRole('link', { name: 'Privacy Policy' });
-  await expect(footer).toBeVisible();
+  const drawerLink = page.getByRole('link', { name: 'Contacts' });
+  await expect(drawerLink).toBeVisible();
   await expect(page.getByRole('button', { name: 'Toggle sidebar' })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(footer).toBeHidden();
+  await expect(drawerLink).toBeHidden();
   await expect(toggle).toBeFocused();
 
   await page.keyboard.press('Enter');
-  await expect(footer).toBeVisible();
+  await expect(drawerLink).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.getByRole('link', { name: 'Add task' }).click();
   await expect(page).toHaveURL(/\/add-task$/);
