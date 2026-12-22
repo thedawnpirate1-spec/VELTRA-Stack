@@ -84,14 +84,19 @@ export class AuthService {
   }
   async deleteAccount(password: string, confirmation: string) {
     await api('auth/delete/', 'POST', { password, confirmation });
-    this.clearCaches();
-    this.name.set(null);
+    this.endSession();
   }
 
   async logout() {
     await api('auth/logout/', 'POST');
+    this.endSession();
+  }
+
+  /** The reload also drops answers that are still on their way, so the next account starts empty. */
+  private endSession() {
     this.clearCaches();
     this.name.set(null);
+    location.replace(new URL('login', document.baseURI));
   }
 
   leftTeam(id: string) {

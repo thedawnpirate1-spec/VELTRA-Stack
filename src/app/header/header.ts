@@ -53,7 +53,6 @@ export class Header {
   protected async logout() {
     this.menuOpen.set(false);
     await this.auth.logout();
-    await this.router.navigateByUrl('/login');
   }
 
   @HostListener('document:keydown', ['$event'])

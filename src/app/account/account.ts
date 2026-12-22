@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../core/services/auth-service';
 import { api } from '../core/services/api';
 import { serverMessage, t, Text } from '../core/i18n/language';
@@ -29,7 +29,6 @@ const FAILURES: Record<string, Text> = {
 })
 export class Account {
   auth = inject(AuthService);
-  router = inject(Router);
   mode = inject(ActivatedRoute).snapshot.routeConfig?.path;
   protected readonly t = t;
   protected readonly heading = HEADINGS[this.mode ?? ''];
@@ -73,7 +72,6 @@ export class Account {
         this.message.set('Name saved.');
       } else if (action === 'delete') {
         await this.auth.deleteAccount(this.password, this.confirmation);
-        await this.router.navigateByUrl('/login', { replaceUrl: true });
       }
     } catch (error) {
       this.message.set(failureMessage(action, error));

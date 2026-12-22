@@ -33,10 +33,11 @@ export class ContactService {
 
   /** Creates a contact and keeps the in-memory cache in sync. */
   async addContact(contact: NewContact): Promise<Contact> {
+    const resets = this.resets;
     const data = await api<Contact>('contacts/', 'POST', contact);
 
     const newContact = data as Contact;
-    if (this.contactsCache) {
+    if (this.contactsCache && resets === this.resets) {
       this.contactsCache.push(newContact);
       this.contactsCache = this.sortContacts(this.contactsCache);
     }

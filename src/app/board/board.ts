@@ -43,6 +43,8 @@ export class Board implements OnInit {
   addTaskStatus: TaskStatus = 'todo';
   commentId: number | null = null;
   selectedTaskId: string | null = null;
+  /** Task the user asked for last. Slower answers for earlier requests are ignored. */
+  private requestedTaskId: string | null = null;
   isDragging = false;
 
   protected readonly t = t;
@@ -52,13 +54,14 @@ export class Board implements OnInit {
   columns = this.groupByStatus([]);
 
   ngOnInit() {
-    if (!this.route.snapshot.queryParamMap.has('task')) void this.loadTasks();
+    if (!this.route.snapshot.queryParamMap.get('task')) void this.loadTasks();
     // The search can ask for a task while the board is already open.
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const task = params.get('task');
       if (!task) return;
       const comment = Number(params.get('comment'));
       this.commentId = Number.isSafeInteger(comment) && comment > 0 ? comment : null;
+      this.requestedTaskId = task;
       void this.loadTasks(task);
     });
   }
@@ -71,7 +74,7 @@ export class Board implements OnInit {
         this.changeDetectorRef.detectChanges();
       }, !!destination);
       this.columns = this.groupByStatus(tasks);
-      if (destination) {
+      if (destination && destination === this.requestedTaskId) {
         void this.router.navigate([], {
           relativeTo: this.route,
           replaceUrl: true,
@@ -185,6 +188,7 @@ export class Board implements OnInit {
   openTaskDialog(task: Task) {
     if (this.isDragging) return;
     this.commentId = null;
+    this.requestedTaskId = null;
     this.selectedTaskId = task.id;
     this.changeDetectorRef.detectChanges();
   }

@@ -84,13 +84,12 @@ export class Mentions {
 
   dismiss() {
     this.opened.set(false);
-    // Closing a slow request must not navigate away later. Leaving an older page returns to the
-    // newest mentions, which the overview shows.
-    if (this.saving() || this.olderPage) {
-      this.generation++;
-      this.saving.set(false);
-      void this.refresh();
-    }
+    // Drops a request that is still running, so it can neither navigate away later nor bring back an
+    // older page. The overview shows the newest mentions again.
+    this.generation++;
+    this.saving.set(false);
+    this.before = null;
+    void this.refresh();
   }
 
   async refresh(before: number | null = null) {

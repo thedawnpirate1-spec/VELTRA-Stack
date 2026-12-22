@@ -73,9 +73,10 @@
     />
   }
 
-  @if (selectedTaskId) {
+  <!-- Tracking the id builds a new dialog for every task. -->
+  @for (taskId of selectedTaskId ? [selectedTaskId] : []; track taskId) {
     <app-edit-task
-      [taskId]="selectedTaskId"
+      [taskId]="taskId"
       [commentId]="commentId"
       (close)="closeTaskDialog()"
       (changed)="loadTasks()"

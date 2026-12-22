@@ -9,6 +9,8 @@ export class TaskService {
   private tasksCache: Task[] | null = null;
   /** Counts own changes, so a background read that started earlier cannot undo them on screen. */
   private changes = 0;
+  /** Counts resets, so a late answer never fills the cache of the next account or team. */
+  private resets = 0;
 
   /**
    * Returns cached tasks immediately (revalidating in the background), or fetches fresh.
@@ -23,15 +25,21 @@ export class TaskService {
       }
       return this.tasksCache;
     }
-    this.tasksCache = this.sortTasks(await this.fetchTasks());
-    return this.tasksCache;
+    const resets = this.resets;
+    const tasks = this.sortTasks(await this.fetchTasks());
+    if (resets === this.resets) this.tasksCache = tasks;
+    return tasks;
   }
 
-  /** Reads again when tasks or the account changed while the answer was on its way. */
-  private async fetchTasks(): Promise<Task[]> {
-    const changes = this.changes;
+  /**
+   * Reads again when a task was saved while the answer was on its way. After the last attempt the
+   * answer counts anyway, because the server rejects changes based on an old version.
+   */
+  private async fetchTasks(attempts = 3): Promise<Task[]> {
+    const { changes, resets } = this;
     const tasks = await api<Task[]>('tasks/');
-    return changes === this.changes ? tasks : this.fetchTasks();
+    const isCurrent = changes === this.changes || resets !== this.resets;
+    return isCurrent || attempts === 1 ? tasks : this.fetchTasks(attempts - 1);
   }
 
   /** Fetches a single task by id, preferring the in-memory cache when available. */
@@ -51,11 +59,12 @@ export class TaskService {
     subtask_titles: string[] = [],
   ): Promise<Task> {
     const payload = this.buildNewTaskPayload(task, assignedContactIds);
+    const resets = this.resets;
     const data = await api<Task>('tasks/', 'POST', { ...payload, subtask_titles });
 
     this.changes++;
     const newTask = data as Task;
-    this.cacheNewTask(newTask);
+    if (resets === this.resets) this.cacheNewTask(newTask);
     return newTask;
   }
 
@@ -145,6 +154,7 @@ export class TaskService {
 
   /** Drops the in-memory tasks cache, forcing the next read to hit the database. */
   clearCache() {
+    this.resets++;
     this.changes++;
     this.tasksCache = null;
   }
