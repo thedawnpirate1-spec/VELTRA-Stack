@@ -233,7 +233,14 @@
             name="dueDate"
             [min]="todayIso"
             [(ngModel)]="editDueDate"
+            [attr.aria-invalid]="!!dueDateError"
+            [attr.aria-describedby]="dueDateError ? 'edit-due-date-error' : null"
           />
+          @if (dueDateError) {
+            <span id="edit-due-date-error" class="field-error" role="alert">{{
+              dueDateError
+            }}</span>
+          }
         </label>
 
         <div class="form-field">

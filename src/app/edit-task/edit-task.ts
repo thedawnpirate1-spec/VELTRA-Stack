@@ -23,7 +23,12 @@ import { Avatar } from '../shared/avatar/avatar';
 import { SubtaskList, SubtaskListItem } from '../shared/subtask-list/subtask-list';
 import { PrioritySelector } from '../shared/priority-selector/priority-selector';
 import { ContactAssignDropdown } from '../shared/contact-assign-dropdown/contact-assign-dropdown';
-import { getTodayIsoString, formatDueDate } from '../core/utils/date.utils';
+import {
+  getTodayIsoString,
+  formatDueDate,
+  isPastDueDate,
+  PAST_DUE_DATE_MESSAGE,
+} from '../core/utils/date.utils';
 import { getCategoryDisplayLabel, getPriorityDisplayLabel } from '../core/utils/task.utils';
 
 /** Task detail dialog: view mode plus an in-place edit mode for the same task. */
@@ -129,6 +134,11 @@ export class EditTask implements OnInit {
   /** Today's date, used as the due-date input's minimum in edit mode. */
   get todayIso(): string {
     return getTodayIsoString();
+  }
+
+  /** Reason a newly chosen due date cannot be saved, or an empty string if it is fine. */
+  get dueDateError(): string {
+    return isPastDueDate(this.editDueDate, this.task?.due_date) ? PAST_DUE_DATE_MESSAGE : '';
   }
 
   /** Human-readable label for the task's category. */
@@ -275,7 +285,7 @@ export class EditTask implements OnInit {
    * Saves the edited task values back to the Join API and returns to the view mode.
    */
   async saveTask() {
-    if (!this.task || !this.editTitle.trim()) return;
+    if (!this.task || !this.editTitle.trim() || this.dueDateError) return;
     this.error.set('');
     try {
       this.task = await this.taskService.updateTask(this.task.id, this.task.version, {

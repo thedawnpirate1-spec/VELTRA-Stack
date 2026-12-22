@@ -4,9 +4,13 @@ async function saveTask(page: Page, title: string) {
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole('link', { name: /Add Task/i }).click();
   await page.getByPlaceholder('Enter a title').fill(title);
-  await page.locator('#task-due-date').fill('2099-12-01');
+  await page.locator('#task-due-date').fill('2020-01-01');
   await page.getByText('Select task category').click();
   await page.getByText('Technical Task', { exact: true }).click();
+  await expect(page.getByText('Choose today or a later date')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Create Task/i })).toBeDisabled();
+  await page.locator('#task-due-date').fill('2099-12-01');
+  await expect(page.getByText('Choose today or a later date')).toBeHidden();
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/api/join/tasks/') && r.request().method() === 'POST',
   );

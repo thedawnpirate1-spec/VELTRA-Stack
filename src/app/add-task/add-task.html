@@ -59,12 +59,14 @@
               [min]="today"
               class="form-input date-input"
               [class.input-error]="isFieldInvalid('due_date')"
+              [attr.aria-invalid]="isFieldInvalid('due_date')"
+              [attr.aria-describedby]="isFieldInvalid('due_date') ? 'task-due-date-error' : null"
               required
             />
           </div>
           <div class="form-error-slot">
             @if (isFieldInvalid('due_date')) {
-              <span class="error-message">This field is required</span>
+              <span id="task-due-date-error" class="error-message">{{ dueDateError }}</span>
             }
           </div>
         </div>

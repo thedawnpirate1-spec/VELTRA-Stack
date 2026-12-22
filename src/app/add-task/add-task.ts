@@ -20,7 +20,7 @@ import { ClickOutsideDirective } from '../shared/click-outside.directive';
 import { SubtaskList, SubtaskListItem } from '../shared/subtask-list/subtask-list';
 import { PrioritySelector } from '../shared/priority-selector/priority-selector';
 import { ContactAssignDropdown } from '../shared/contact-assign-dropdown/contact-assign-dropdown';
-import { getTodayIsoString } from '../core/utils/date.utils';
+import { getTodayIsoString, isPastDueDate, PAST_DUE_DATE_MESSAGE } from '../core/utils/date.utils';
 
 /** Component for creating and adding tasks. */
 @Component({
@@ -87,12 +87,18 @@ export class AddTask implements OnInit {
       return (this.touchedFields.title || this.showValidationErrors) && !this.title.trim();
     }
     if (field === 'due_date') {
-      return (this.touchedFields.due_date || this.showValidationErrors) && !this.due_date;
+      return (this.touchedFields.due_date || this.showValidationErrors) && !!this.dueDateError;
     }
     if (field === 'category') {
       return (this.touchedFields.category || this.showValidationErrors) && !this.category;
     }
     return false;
+  }
+
+  /** Reason the due date cannot be used, or an empty string if it is fine. */
+  get dueDateError(): string {
+    if (!this.due_date) return 'This field is required';
+    return isPastDueDate(this.due_date) ? PAST_DUE_DATE_MESSAGE : '';
   }
 
   /** Loads contacts, sets today's date as the due-date minimum, and applies a status query param. */
@@ -184,7 +190,7 @@ export class AddTask implements OnInit {
 
   /** Checks if the required form fields are valid. */
   isFormValid(): boolean {
-    return !!this.title.trim() && !!this.due_date && !!this.category;
+    return !!this.title.trim() && !this.dueDateError && !!this.category;
   }
 
   /** Saves the task and all its subtasks. */
