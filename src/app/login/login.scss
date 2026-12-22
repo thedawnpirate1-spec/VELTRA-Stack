@@ -30,7 +30,7 @@
   transform-origin: top left;
 }
 
-.login-header svg {
+.login-header app-logo {
   width: 101px;
   height: auto;
 }
@@ -45,15 +45,15 @@
   gap: 28px;
 
   font-size: 16px;
-  color: var(--color-black);
+  color: var(--color-text);
 }
 
 .signup-btn {
   height: 48px;
   padding: 0 18px;
 
-  background-color: var(--color-primary);
-  color: var(--color-white);
+  background-color: var(--color-fill);
+  color: var(--color-on-fill);
 
   border: none;
   border-radius: 8px;
@@ -70,7 +70,7 @@
     transform 100ms ease-in-out;
 
   &:hover {
-    background-color: var(--color-button-hover);
+    background-color: var(--color-fill-hover);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
 
@@ -94,7 +94,7 @@
   flex-direction: column;
   align-items: center;
 
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   border-radius: 30px;
   box-shadow: 0 0 14px rgba(0, 0, 0, 0.12);
 
@@ -107,7 +107,7 @@
   font-size: 61px;
   font-weight: 700;
   line-height: 1.1;
-  color: var(--color-black);
+  color: var(--color-text);
 }
 
 .title-underline {
@@ -116,7 +116,7 @@
   margin-top: 12px;
   margin-bottom: 32px;
 
-  background-color: var(--color-divider);
+  background-color: var(--color-accent);
   border-radius: 2px;
 }
 
@@ -140,7 +140,7 @@
   @include forms.text-field(
     $font-size: 20px,
     $padding: 0 48px 0 20px,
-    $focus-color: var(--color-divider)
+    $focus-color: var(--color-accent)
   );
   @include forms.input-error-border;
   height: 100%;
@@ -150,11 +150,13 @@
 
 .input-icon {
   @include forms.absolute-center-icon(22px);
+  color: var(--color-text-muted);
   pointer-events: none;
 }
 
 .password-toggle-btn {
   @include forms.icon-button(22px);
+  color: var(--color-text-muted);
 }
 
 .password-toggle-icon {
@@ -206,12 +208,12 @@
 }
 
 .login-btn {
-  background-color: var(--color-primary);
-  color: var(--color-white);
+  background-color: var(--color-fill);
+  color: var(--color-on-fill);
   border: none;
 
   &:hover {
-    background-color: var(--color-button-hover);
+    background-color: var(--color-fill-hover);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
 
@@ -223,13 +225,13 @@
 }
 
 .guest-btn {
-  background-color: var(--color-white);
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-control-border);
 
   &:hover {
-    color: var(--color-button-hover);
-    border-color: var(--color-button-hover);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
   }
 }
@@ -245,13 +247,13 @@
   transform: translateX(-50%);
 
   a {
-    color: var(--color-icon-muted);
+    color: var(--color-text-muted);
     font-size: 16px;
     text-decoration: none;
     transition: color 100ms ease-in-out;
 
     &:hover {
-      color: var(--color-button-hover);
+      color: var(--color-accent);
     }
   }
 }
@@ -325,7 +327,7 @@
     animation: none;
   }
 
-  .login-header svg {
+  .login-header app-logo {
     width: 64px;
     height: auto;
   }
@@ -411,7 +413,7 @@
     gap: 24px;
 
     font-size: 20px;
-    color: var(--color-black);
+    color: var(--color-text);
   }
 
   .signup-btn {
@@ -473,7 +475,7 @@
 .guest-notice {
   max-width: 42ch;
   margin: 16px auto 0;
-  color: #465469;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.4;
   text-align: center;

@@ -1,3 +1,4 @@
+import { Icon } from '../icon/icon';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -14,7 +15,7 @@ export interface SubtaskListItem {
 @Component({
   selector: 'app-subtask-list',
   standalone: true,
-  imports: [FormsModule],
+  imports: [Icon, FormsModule],
   templateUrl: './subtask-list.html',
   styleUrl: './subtask-list.scss',
 })

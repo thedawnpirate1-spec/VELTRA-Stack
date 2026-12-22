@@ -52,7 +52,7 @@
   width: 450px;
   min-width: 300px;
   height: 100%;
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: 4px 0px 6px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
@@ -65,12 +65,12 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid var(--color-tint);
 }
 
 .add-contact-btn-desktop {
-  background-color: var(--color-primary);
-  color: var(--color-white);
+  background-color: var(--color-fill);
+  color: var(--color-on-fill);
   font-size: 21px;
   font-weight: 700;
   border: none;
@@ -92,7 +92,6 @@
   .add-task-icon {
     width: 24px;
     height: 24px;
-    filter: brightness(0) invert(1);
   }
 
   &:active {
@@ -100,7 +99,7 @@
   }
 
   &:hover {
-    background-color: var(--color-divider);
+    background-color: var(--color-fill-hover);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
   }
 }
@@ -118,14 +117,14 @@
 .group-letter {
   font-size: 20px;
   font-weight: 400;
-  color: var(--color-black);
+  color: var(--color-text);
   margin-bottom: 8px;
   padding-left: 24px;
 }
 
 .group-divider {
   height: 1px;
-  background-color: var(--color-border-light);
+  background-color: var(--color-line);
   margin-bottom: 16px;
 }
 
@@ -146,19 +145,19 @@
   }
 
   &.selected {
-    background-color: var(--color-primary);
+    background-color: var(--color-tint);
 
     .contact-name {
-      color: var(--color-white);
+      color: var(--color-text);
       font-weight: 500;
     }
 
     .contact-email {
-      color: var(--color-divider);
+      color: var(--color-accent);
     }
 
     &:hover {
-      background-color: var(--color-primary);
+      background-color: var(--color-tint);
     }
   }
 }
@@ -167,13 +166,13 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  color: var(--color-white);
+  color: var(--color-avatar-text);
   font-size: 12px;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-white);
+  border: 2px solid var(--color-surface);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   flex-shrink: 0;
 }
@@ -188,7 +187,7 @@
 .contact-name {
   font-size: 20px;
   font-weight: 400;
-  color: var(--color-black);
+  color: var(--color-text);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -196,7 +195,7 @@
 
 .contact-email {
   font-size: 14px;
-  color: #007cee;
+  color: var(--color-accent);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -229,18 +228,18 @@
   .main-title {
     font-size: 64px;
     font-weight: 700;
-    color: var(--color-black);
+    color: var(--color-text);
   }
 
   .title-divider {
     width: 3px;
     height: 59px;
-    background-color: var(--color-divider);
+    background-color: var(--color-accent);
   }
 
   .subtitle {
     font-size: 27px;
-    color: var(--color-primary);
+    color: var(--color-text);
   }
 }
 
@@ -274,13 +273,13 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  color: var(--color-white);
+  color: var(--color-avatar-text);
   font-size: 47px;
   font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid var(--color-white);
+  border: 3px solid var(--color-surface);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   flex-shrink: 0;
 }
@@ -294,7 +293,7 @@
 .detail-name {
   font-size: clamp(32px, 4vw, 47px);
   font-weight: 500;
-  color: var(--color-black);
+  color: var(--color-text);
   margin: 0;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -309,7 +308,7 @@
   background: transparent;
   border: none;
   font-size: 16px;
-  color: var(--color-primary);
+  color: var(--color-text);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -321,8 +320,8 @@
     color 0.15s;
 
   &:hover {
-    background-color: rgba(42, 54, 71, 0.08);
-    color: var(--color-button-hover);
+    background-color: var(--color-tint);
+    color: var(--color-accent);
     font-weight: 700;
   }
 }
@@ -336,7 +335,7 @@
 .info-heading {
   font-size: 20px;
   font-weight: 400;
-  color: var(--color-black);
+  color: var(--color-text);
   margin: 0;
   padding-bottom: 8px;
 }
@@ -350,16 +349,16 @@
 .info-label {
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-black);
+  color: var(--color-text);
 }
 
 .info-value {
   font-size: 16px;
-  color: var(--color-black);
+  color: var(--color-text);
 }
 
 .email-link {
-  color: #007cee;
+  color: var(--color-accent);
   text-decoration: none;
   width: fit-content;
 
@@ -384,7 +383,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(1px);
   z-index: 9999;
   display: flex;
@@ -405,8 +404,8 @@
 }
 
 .success-toast {
-  background-color: var(--color-primary);
-  color: var(--color-white);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
   display: flex;
   align-items: center;
   justify-content: center;

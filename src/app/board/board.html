@@ -6,27 +6,13 @@
       <div class="search-box">
         <input type="text" placeholder="Find Task" [(ngModel)]="searchTerm" />
         <div class="search-divider"></div>
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M15.5 15.5L21 21M18 10.5C18 14.6421 14.6421 18 10.5 18C6.35786 18 3 14.6421 3 10.5C3 6.35786 6.35786 3 10.5 3C14.6421 3 18 6.35786 18 10.5Z"
-            stroke="#2A3647"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <app-icon name="search" />
       </div>
 
       @if (!readOnly()) {
         <button class="add-task-btn" (click)="openAddTaskDialog()">
           <span class="add-task-label">Add task</span>
-          <img src="Assets/icons/add-icon.svg" alt="" class="add-task-icon" />
+          <app-icon name="add" class="add-task-icon" />
         </button>
       }
     </div>
@@ -38,7 +24,7 @@
         <h2>To do</h2>
         @if (!readOnly()) {
           <button class="add-task-collums" (click)="openAddTaskDialog('todo')">
-            <img src="Assets/icons/add-icon.svg" alt="Add task" />
+            <app-icon name="add" label="Add task" />
           </button>
         }
       </div>
@@ -83,7 +69,7 @@
         <h2>In progress</h2>
         @if (!readOnly()) {
           <button class="add-task-collums" (click)="openAddTaskDialog('in_progress')">
-            <img src="Assets/icons/add-icon.svg" alt="Add task" />
+            <app-icon name="add" label="Add task" />
           </button>
         }
       </div>
@@ -128,7 +114,7 @@
         <h2>Await feedback</h2>
         @if (!readOnly()) {
           <button class="add-task-collums" (click)="openAddTaskDialog('await_feedback')">
-            <img src="Assets/icons/add-icon.svg" alt="Add task" />
+            <app-icon name="add" label="Add task" />
           </button>
         }
       </div>
@@ -173,7 +159,7 @@
         <h2>Done</h2>
         @if (!readOnly()) {
           <button class="add-task-collums" (click)="openAddTaskDialog('done')">
-            <img src="Assets/icons/add-icon.svg" alt="Add task" />
+            <app-icon name="add" label="Add task" />
           </button>
         }
       </div>

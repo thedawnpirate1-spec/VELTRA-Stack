@@ -1,3 +1,4 @@
+import { Icon } from '../shared/icon/icon';
 import { readOnly } from '../core/services/workspace';
 import {
   CdkDrag,
@@ -19,7 +20,7 @@ import { EditTask } from '../edit-task/edit-task';
 /** Kanban board: groups tasks into columns by status and handles drag-and-drop reordering. */
 @Component({
   selector: 'app-board',
-  imports: [CdkDrag, CdkDropList, FormsModule, TaskCard, EditTask, AddTask],
+  imports: [Icon, CdkDrag, CdkDropList, FormsModule, TaskCard, EditTask, AddTask],
   templateUrl: './board.html',
   styleUrl: './board.scss',
 })

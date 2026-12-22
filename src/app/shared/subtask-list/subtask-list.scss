@@ -7,21 +7,21 @@
   padding: 12px 21px;
   font-size: 16px;
   font-family: var(--font-family);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
-  background-color: var(--color-white);
-  color: var(--color-black);
+  background-color: var(--color-field);
+  color: var(--color-text);
   outline: none;
   transition:
     border-color 0.15s ease-in-out,
     box-shadow 0.15s ease-in-out;
 
   &::placeholder {
-    color: var(--color-border-light);
+    color: var(--color-text-muted);
   }
 
   &:focus {
-    border-color: var(--color-button-hover);
+    border-color: var(--color-accent);
   }
 }
 
@@ -30,15 +30,15 @@
     width: 6px;
   }
   &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--color-surface-hover);
     border-bottom-right-radius: 10px;
   }
   &::-webkit-scrollbar-thumb {
-    background: var(--color-icon-muted);
+    background: var(--color-control-border);
     border-radius: 10px;
   }
   &::-webkit-scrollbar-thumb:hover {
-    background: #888;
+    background: var(--color-control-border);
   }
 }
 
@@ -46,19 +46,19 @@
   position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
-  background-color: var(--color-white);
+  background-color: var(--color-field);
   padding-right: 80px;
   min-height: 48px;
   transition: border-color 0.15s ease-in-out;
 
   &:hover {
-    border-color: var(--color-button-hover);
+    border-color: var(--color-accent);
   }
 
   &.focused {
-    border-color: var(--color-button-hover);
+    border-color: var(--color-accent);
   }
 }
 
@@ -95,20 +95,20 @@
   padding: 0;
   transition: background-color 0.1s ease-in-out;
 
-  img {
+  app-icon {
     width: 16px;
     height: 16px;
   }
 
   &:hover {
-    background-color: #f1f1f1;
+    background-color: var(--color-surface-hover);
   }
 }
 
 .icon-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--color-border-light);
+  background-color: var(--color-line);
   margin: 0 4px;
 }
 
@@ -130,7 +130,7 @@
   transition: background-color 0.15s ease-in-out;
 
   &:hover:not(.editing) {
-    background-color: #e6ecf2;
+    background-color: var(--color-surface-hover);
 
     .subtask-actions {
       opacity: 1;
@@ -151,14 +151,14 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-text-secondary);
+  background-color: var(--color-text);
   margin-right: 12px;
   flex-shrink: 0;
 }
 
 .subtask-title-text {
   font-size: 16px;
-  color: var(--color-black);
+  color: var(--color-text);
   word-break: break-all;
   padding-right: 70px;
 }
@@ -187,29 +187,29 @@
   border-radius: 4px;
   padding: 0;
 
-  img {
+  app-icon {
     width: 14px;
     height: 14px;
   }
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--color-tint);
   }
 }
 
 .action-divider {
   width: 1px;
   height: 14px;
-  background-color: var(--color-border-light);
+  background-color: var(--color-line);
   margin: 0 4px;
 }
 
 .subtask-edit-wrapper {
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-button-hover);
+  border: 1px solid var(--color-accent);
   border-radius: 8px;
-  background-color: var(--color-white);
+  background-color: var(--color-field);
   padding: 4px 16px;
   width: 100%;
   position: relative;

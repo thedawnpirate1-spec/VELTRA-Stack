@@ -1,3 +1,5 @@
+import { Logo } from '../shared/logo/logo';
+import { Icon } from '../shared/icon/icon';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -9,7 +11,7 @@ import { AuthService } from '../core/services/auth-service';
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [Logo, Icon, FormsModule, RouterLink],
   templateUrl: './signup.html',
   styleUrl: './signup.scss',
 })
@@ -27,19 +29,6 @@ export class Signup {
   emailError = signal('');
   privacyError = signal('');
   successMessage = signal('');
-  isCheckboxHovered = false;
-
-  /** Icon path for the privacy-policy checkbox, reflecting checked and hover state. */
-  get checkboxIconSrc(): string {
-    if (this.acceptedPrivacy) {
-      return this.isCheckboxHovered
-        ? 'Assets/icons/checkbox-checked-hover.svg'
-        : 'Assets/icons/checkbox-checked.svg';
-    }
-    return this.isCheckboxHovered
-      ? 'Assets/icons/checkbox-default-hover.svg'
-      : 'Assets/icons/checkbox-default.svg';
-  }
 
   /** Validates the email field, setting `emailError` if blank or malformed. */
   validateEmailField(): void {

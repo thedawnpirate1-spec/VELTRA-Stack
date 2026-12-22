@@ -1,3 +1,4 @@
+import { Icon } from '../shared/icon/icon';
 import { DatePipe } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { api } from '../core/services/api';
@@ -29,7 +30,7 @@ interface Destination {
 
 @Component({
   selector: 'app-inbox',
-  imports: [DatePipe],
+  imports: [DatePipe, Icon],
   templateUrl: './inbox.html',
   styleUrl: './inbox.scss',
 })

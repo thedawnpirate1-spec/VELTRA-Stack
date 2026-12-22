@@ -1,3 +1,4 @@
+import { Icon } from '../icon/icon';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Contact } from '../../core/models/contact.model';
@@ -12,7 +13,7 @@ import { ClickOutsideDirective } from '../click-outside.directive';
 @Component({
   selector: 'app-contact-assign-dropdown',
   standalone: true,
-  imports: [FormsModule, Avatar, ClickOutsideDirective],
+  imports: [Icon, FormsModule, Avatar, ClickOutsideDirective],
   templateUrl: './contact-assign-dropdown.html',
   styleUrl: './contact-assign-dropdown.scss',
 })

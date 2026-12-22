@@ -1,3 +1,4 @@
+import { Icon, IconName } from '../shared/icon/icon';
 import { TaskActivity } from './task-activity';
 import { TaskComments } from './task-comments';
 import { readOnly, activeTeam } from '../core/services/workspace';
@@ -29,12 +30,17 @@ import {
   isPastDueDate,
   PAST_DUE_DATE_MESSAGE,
 } from '../core/utils/date.utils';
-import { getCategoryDisplayLabel, getPriorityDisplayLabel } from '../core/utils/task.utils';
+import {
+  getCategoryDisplayLabel,
+  getPriorityDisplayLabel,
+  getPriorityIcon,
+} from '../core/utils/task.utils';
 
 /** Task detail dialog: view mode plus an in-place edit mode for the same task. */
 @Component({
   selector: 'app-edit-task',
   imports: [
+    Icon,
     TaskActivity,
     TaskComments,
     CdkTrapFocus,
@@ -150,6 +156,11 @@ export class EditTask implements OnInit {
   get priorityLabel(): string {
     if (!this.task) return '';
     return getPriorityDisplayLabel(this.task.priority);
+  }
+
+  /** Icon for the task's priority. */
+  get priorityIcon(): IconName {
+    return getPriorityIcon(this.task!.priority);
   }
 
   /**

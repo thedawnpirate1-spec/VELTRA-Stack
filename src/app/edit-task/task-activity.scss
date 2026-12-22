@@ -2,9 +2,9 @@
   display: none;
 }
 section {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--color-line);
   padding-block: 8px;
-  color: var(--color-primary);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 h3 {
@@ -28,10 +28,10 @@ button {
   width: 100%;
 }
 button:focus-visible {
-  outline: 2px solid #0879aa;
+  outline: 2px solid var(--color-accent);
 }
 button:hover {
-  color: #0879aa;
+  color: var(--color-accent);
 }
 ol {
   list-style: none;
@@ -41,7 +41,7 @@ ol {
 li {
   position: relative;
   padding: 0 0 18px 20px;
-  border-left: 2px solid var(--color-border-light);
+  border-left: 2px solid var(--color-line);
   line-height: 1.4;
 }
 li:last-child {
@@ -55,15 +55,15 @@ li::before {
   left: -6px;
   width: 10px;
   height: 10px;
-  background: #0879aa;
+  background: var(--color-accent);
   border-radius: 50%;
 }
 time {
   display: block;
-  color: #526174;
+  color: var(--color-text-muted);
   font-size: 13px;
   margin-top: 4px;
 }
 [role='alert'] {
-  color: #a51b34;
+  color: var(--color-error);
 }

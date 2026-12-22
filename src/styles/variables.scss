@@ -5,25 +5,43 @@ $global-max-width: 1440px;
 
 // CSS Root Variables
 :root {
-  --color-background: #f6f7f8;
-  --color-text-primary: #000000;
-  --color-text-secondary: #2a3647;
-  --color-primary: #2a3647;
-  --color-button-hover: #124658;
-  --color-button-active: #091931;
-  --color-error: #e60026;
-  --font-family: 'Inter', sans-serif;
-  --color-divider: #29abe2;
+  color-scheme: dark;
 
-  // Shared design tokens (dedupe raw hex literals repeated across component styles)
-  --color-white: #ffffff;
-  --color-black: #000000;
-  --color-border-light: #d1d1d1;
-  --color-icon-muted: #a8a8a8;
-  --color-surface-hover: #f0f4f8;
-  --color-priority-urgent: #ff3d00;
-  --color-priority-medium: #ffa800;
-  --color-priority-low: #7ae229;
+  // Surfaces, from the page itself to the layers on top of it
+  --color-background: #0b0e19;
+  --color-side: #101422;
+  --color-surface: #131827;
+  --color-surface-hover: #1b2134;
+  --color-surface-raised: #20273c;
+  --color-field: #0b0e19;
+  --color-overlay: rgba(4, 6, 14, 0.62);
+
+  // Lines: decorative ones stay quiet, borders of controls need 3:1 contrast
+  --color-line: #272e42;
+  --color-control-border: #727d9e;
+
+  --color-text: #f2f5ff;
+  --color-text-muted: #a3aec9;
+
+  // Accent marks links and focus, fill is the background of main buttons
+  --color-accent: #a9bcff;
+  --color-fill: #94adff;
+  --color-fill-hover: #b6c7ff;
+  --color-on-fill: #121832;
+  --color-tint: #1f2640;
+
+  --color-error: #ff93a2;
+  --color-error-tint: #3a1f2d;
+  --color-success: #7fdcae;
+  --color-story: #8fb0ff;
+  --color-technical: #5fd9c6;
+  --color-priority-urgent: #ff8a66;
+  --color-priority-medium: #ffbd59;
+  --color-priority-low: #94e37f;
+  --color-avatar-text: #121832;
+
+  --font-family: 'Inter', sans-serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
 
   // Global Error Message Variables
   --error-font-family: var(--font-family);

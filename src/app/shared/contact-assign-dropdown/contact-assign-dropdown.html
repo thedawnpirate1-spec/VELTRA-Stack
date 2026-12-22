@@ -8,7 +8,7 @@
       name="contactAssignSearchTerm"
       (click)="$event.stopPropagation(); openDropdown()"
     />
-    <span class="dropdown-arrow"></span>
+    <app-icon name="chevron-down" class="dropdown-arrow" />
   </div>
 
   @if (isOpen) {
@@ -29,14 +29,7 @@
             </span>
           </div>
           <div class="contact-checkbox">
-            <img
-              [src]="
-                isSelected(contact)
-                  ? 'Assets/icons/checkbox-checked.svg'
-                  : 'Assets/icons/checkbox-default.svg'
-              "
-              alt="checkbox"
-            />
+            <app-icon [name]="isSelected(contact) ? 'checkbox-checked' : 'checkbox'" />
           </div>
         </div>
       }

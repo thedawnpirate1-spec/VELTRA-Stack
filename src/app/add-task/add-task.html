@@ -4,7 +4,7 @@
 <div class="add-task-container" [class.dialog-mode]="isDialog">
   @if (isDialog) {
     <button type="button" class="modal-close-btn" (click)="close.emit()" title="Close">
-      <img src="Assets/icons/close-icon.svg" alt="Close" />
+      <app-icon name="close" label="Close" />
     </button>
   }
   <h1 class="page-title">Add Task</h1>
@@ -62,7 +62,7 @@
               [attr.aria-invalid]="isFieldInvalid('due_date')"
               [attr.aria-describedby]="isFieldInvalid('due_date') ? 'task-due-date-error' : null"
               required
-            />
+            /><app-icon name="calendar" class="date-icon" />
           </div>
           <div class="form-error-slot">
             @if (isFieldInvalid('due_date')) {
@@ -112,7 +112,7 @@
                       : 'Select task category'
                 }}
               </span>
-              <span class="dropdown-arrow"></span>
+              <app-icon name="chevron-down" class="dropdown-arrow" />
             </div>
 
             @if (isCategoryDropdownOpen) {
@@ -153,11 +153,11 @@
       <div class="action-buttons">
         <button type="button" class="btn btn-secondary clear-btn" (click)="clearForm()">
           Clear
-          <img src="Assets/icons/close-icon.svg" alt="Clear" class="btn-icon" />
+          <app-icon name="close" class="btn-icon" />
         </button>
         <button type="submit" class="btn btn-primary create-btn" [disabled]="!isFormValid()">
           Create Task
-          <img src="Assets/icons/check-icon.svg" alt="Create" class="btn-icon check-white" />
+          <app-icon name="check" class="btn-icon" />
         </button>
       </div>
     </div>
@@ -166,7 +166,7 @@
   <div class="success-toast-overlay" [class.show]="showSuccessToast">
     <div class="success-toast">
       <span>Task added to board</span>
-      <img src="Assets/icons/board-icon.svg" alt="Board" class="toast-icon" />
+      <app-icon name="board" class="toast-icon" />
     </div>
   </div>
 </div>

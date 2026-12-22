@@ -1,17 +1,17 @@
 :host {
   display: block;
   padding: clamp(16px, 5vw, 72px) 16px 110px;
-  background: #f6f7f8;
+  background: var(--color-background);
   min-height: 100%;
-  color: #2a3647;
+  color: var(--color-text);
 }
 section {
   margin: auto;
   max-width: 480px;
   padding: clamp(20px, 4vw, 48px);
-  background: white;
+  background: var(--color-surface);
   border-radius: 26px;
-  box-shadow: 0 4px 18px #2a364712;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
 }
 h1 {
   font-size: clamp(32px, 5vw, 46px);
@@ -22,7 +22,7 @@ h1::after {
   display: block;
   width: 90px;
   height: 3px;
-  background: #29abe2;
+  background: var(--color-accent);
   margin-top: 12px;
 }
 form,
@@ -37,29 +37,29 @@ form {
 input,
 button {
   padding: 14px;
-  border: 1px solid #87909a;
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
   font: inherit;
   min-width: 0;
 }
 button {
-  color: white;
-  background: #2a3647;
+  color: var(--color-on-fill);
+  background: var(--color-fill);
   cursor: pointer;
   font-weight: 700;
 }
 button:hover:enabled {
-  background: #14587a;
+  background: var(--color-fill-hover);
 }
 button:disabled {
   opacity: 0.55;
   cursor: default;
 }
 .danger {
-  background: #9e2530;
+  background: var(--color-error);
 }
 a {
-  color: #14587a;
+  color: var(--color-accent);
 }
 p {
   line-height: 1.5;
@@ -67,5 +67,5 @@ p {
 hr {
   margin: 28px 0;
   border: 0;
-  border-top: 1px solid #d1d1d1;
+  border-top: 1px solid var(--color-line);
 }

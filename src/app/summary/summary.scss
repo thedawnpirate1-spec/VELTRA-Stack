@@ -32,20 +32,20 @@
   .summary-title {
     font-size: 64px;
     font-weight: 700;
-    color: var(--color-black);
+    color: var(--color-text);
     margin: 0;
   }
 
   .header-divider {
     height: 59px;
     width: 3px;
-    background-color: var(--color-divider);
+    background-color: var(--color-accent);
   }
 
   .summary-subtitle {
     font-size: 27px;
     font-weight: 400;
-    color: var(--color-text-secondary);
+    color: var(--color-text);
     margin: 0;
   }
 }
@@ -71,7 +71,7 @@
 /* Card Styles */
 .metric-card,
 .metric-card-full {
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   border-radius: 30px;
   box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease-in-out;
@@ -103,35 +103,23 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background-color: var(--color-primary);
+    background-color: var(--color-tint);
     transition: all 0.2s ease-in-out;
 
-    .metric-icon {
-      transition: all 0.2s ease-in-out;
-      .icon-path {
-        transition: all 0.2s ease-in-out;
-        fill: var(--color-white);
-      }
-    }
+    color: var(--color-accent);
   }
 
   /* Specific Hover for Half Cards */
   &:hover {
-    background-color: var(--color-primary);
+    background-color: var(--color-surface-hover);
 
     .card-icon-circle {
-      background-color: var(--color-white);
-
-      .metric-icon {
-        .icon-path {
-          fill: var(--color-primary);
-        }
-      }
+      background-color: var(--color-tint);
     }
 
     .card-number,
     .card-label {
-      color: var(--color-white);
+      color: var(--color-text);
     }
   }
 }
@@ -144,7 +132,7 @@
 .card-number {
   font-size: 48px;
   font-weight: 700;
-  color: var(--color-black);
+  color: var(--color-text);
   line-height: 1;
   transition: color 0.2s ease-in-out;
 }
@@ -152,7 +140,7 @@
 .card-label {
   font-size: 16px;
   font-weight: 400;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
   margin-top: 4px;
   transition: color 0.2s ease-in-out;
 }
@@ -176,6 +164,10 @@
     gap: 32px;
 
     .urgent-prio-icon {
+      padding: 14px;
+      border-radius: 50%;
+      color: var(--color-on-fill);
+      background-color: var(--color-priority-urgent);
       width: 60px;
       height: 60px;
     }
@@ -184,7 +176,7 @@
   .urgent-divider {
     width: 2px;
     height: 80px;
-    background-color: var(--color-border-light);
+    background-color: var(--color-line);
     margin: 0 16px;
   }
 
@@ -196,13 +188,13 @@
     .deadline-date {
       font-size: 21px;
       font-weight: 700;
-      color: var(--color-text-secondary);
+      color: var(--color-text);
     }
 
     .deadline-label {
       font-size: 16px;
       font-weight: 400;
-      color: var(--color-text-secondary);
+      color: var(--color-text);
     }
   }
 }
@@ -224,11 +216,11 @@
   }
 
   &:hover {
-    background-color: var(--color-primary);
+    background-color: var(--color-surface-hover);
 
     .card-number,
     .card-label {
-      color: var(--color-white);
+      color: var(--color-text);
     }
   }
 }
@@ -250,14 +242,14 @@
   .greeting-message {
     font-size: 48px;
     font-weight: 400;
-    color: var(--color-text-secondary);
+    color: var(--color-text);
     margin: 0;
   }
 
   .greeting-user {
     font-size: 64px;
     font-weight: 700;
-    color: var(--color-button-hover);
+    color: var(--color-accent);
     margin: 0;
   }
 }

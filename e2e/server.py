@@ -13,6 +13,7 @@ from django.urls import re_path
 from django.views.static import serve
 
 root = Path(__file__).resolve().parents[1]
+port = int(os.environ.get("E2E_PORT", "8766"))
 web = root / "dist" / "Join" / "browser"
 if not (web / "index.html").is_file():
     raise RuntimeError("Run npm run build first")
@@ -21,7 +22,7 @@ sys.path.insert(0, str(root / "backend"))
 sandbox = TemporaryDirectory(prefix="join-e2e-")
 os.environ.update(DJANGO_SETTINGS_MODULE="board.settings", JOIN_DATABASE=str(Path(sandbox.name) / "test.sqlite3"),
                   JOIN_LOCAL="1", JOIN_HOSTS="127.0.0.1")
-os.environ["JOIN_PUBLIC_URL"] = "http://127.0.0.1:8766/join"
+os.environ["JOIN_PUBLIC_URL"] = f"http://127.0.0.1:{port}/join"
 django.setup()
 from django.conf import settings
 from django.core import mail
@@ -59,6 +60,6 @@ def frontend(request, path):
 
 urlpatterns.append(re_path(r"^join/(?P<path>.*)$", frontend))
 call_command("migrate", interactive=False, verbosity=0)
-with ThreadedWSGIServer(("127.0.0.1", 8766), WSGIRequestHandler) as server:
+with ThreadedWSGIServer(("127.0.0.1", port), WSGIRequestHandler) as server:
     server.set_app(get_wsgi_application())
     server.serve_forever()

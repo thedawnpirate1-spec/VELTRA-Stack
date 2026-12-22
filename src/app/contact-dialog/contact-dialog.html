@@ -1,7 +1,7 @@
 <div class="modal-backdrop" (click)="onClose()"></div>
 <div class="modal-window" [class.mode-add]="mode === 'add'" (click)="$event.stopPropagation()">
   <div class="left-panel">
-    <img src="Assets/icons/Join logo vector.svg" alt="Join Logo" class="panel-logo" />
+    <app-logo class="panel-logo" />
     <h2 class="panel-title">
       {{ mode === 'edit' ? 'Edit contact' : 'Add contact' }}
     </h2>
@@ -13,7 +13,7 @@
 
   <div class="right-panel">
     <button class="modal-close-btn" (click)="onClose()" title="Close">
-      <img src="Assets/icons/close-icon.svg" alt="Close" />
+      <app-icon name="close" label="Close" />
     </button>
 
     <div class="right-content-grid">
@@ -21,11 +21,7 @@
         @if (mode === 'edit' && contact) {
           <app-avatar class="avatar-circle" [contact]="contact"></app-avatar>
         } @else {
-          <img
-            src="Assets/icons/profile-placeholder.svg"
-            alt="Avatar Placeholder"
-            class="avatar-img"
-          />
+          <span class="avatar-img"><app-icon name="person" /></span>
         }
       </div>
 
@@ -43,7 +39,7 @@
               (ngModelChange)="nameError && validateName()"
               required
             />
-            <img src="Assets/icons/person-icon.svg" alt="Name Icon" class="input-icon" />
+            <app-icon name="person" class="input-icon" />
             <span class="input-error">{{ nameError }}</span>
           </div>
 
@@ -59,7 +55,7 @@
               (ngModelChange)="emailError && validateEmail()"
               required
             />
-            <img src="Assets/icons/mail-icon.svg" alt="Email Icon" class="input-icon" />
+            <app-icon name="mail" class="input-icon" />
             <span class="input-error">{{ emailError }}</span>
           </div>
 
@@ -74,7 +70,7 @@
               (blur)="validatePhone()"
               (ngModelChange)="phoneError && validatePhone()"
             />
-            <img src="Assets/icons/phone-icon.svg" alt="Phone Icon" class="input-icon" />
+            <app-icon name="phone" class="input-icon" />
             <span class="input-error">{{ phoneError }}</span>
           </div>
         </div>
@@ -83,7 +79,7 @@
           <button type="button" class="btn btn-cancel" (click)="onSecondaryAction()">
             <span>{{ mode === 'edit' ? 'Delete' : 'Cancel' }}</span>
             @if (mode === 'add') {
-              <img src="Assets/icons/close-icon.svg" alt="" class="btn-icon" />
+              <app-icon name="close" class="btn-icon" />
             }
           </button>
 
@@ -94,7 +90,7 @@
             [class.btn-create]="mode !== 'edit'"
           >
             <span>{{ mode === 'edit' ? 'Save' : 'Create contact' }}</span>
-            <img src="Assets/icons/check-icon.svg" alt="" class="btn-icon" />
+            <app-icon name="check" class="btn-icon" />
           </button>
         </div>
       </form>

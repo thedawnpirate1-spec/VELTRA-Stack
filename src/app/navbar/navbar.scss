@@ -14,7 +14,7 @@
   padding-bottom: 64px;
   transform: rotate(0deg);
   opacity: 1;
-  background-color: var(--color-primary);
+  background-color: var(--color-side);
 }
 
 .logo-container {
@@ -49,45 +49,27 @@
   transition: background-color 100ms ease-in-out;
   padding-left: 48px;
 
+  color: var(--color-text-muted);
+
   .menu-img {
     width: 30px;
     height: 30px;
-    display: block;
-    filter: brightness(0.8);
-    transition: filter 100ms ease-in-out;
   }
 
   .menu-text {
     font-family: var(--font-family);
     font-size: 16px;
-    font-weight: 400;
     line-height: 120%;
-    color: #cdcdcd;
-    transition: color 100ms ease-in-out;
   }
 
   &:hover {
-    background-color: var(--color-button-hover);
-
-    .menu-img {
-      filter: brightness(1);
-    }
-
-    .menu-text {
-      color: var(--color-white);
-    }
+    background-color: var(--color-tint);
+    color: var(--color-text);
   }
 
   &.active {
-    background-color: var(--color-button-active);
-
-    .menu-img {
-      filter: brightness(1);
-    }
-
-    .menu-text {
-      color: var(--color-white);
-    }
+    background-color: var(--color-tint);
+    color: var(--color-accent);
   }
 }
 
@@ -106,7 +88,7 @@
   padding-left: 48px;
   box-sizing: border-box;
 
-  color: var(--color-icon-muted);
+  color: var(--color-text-muted);
   font-family: var(--font-family);
   font-size: 16px;
   text-decoration: none;
@@ -116,12 +98,12 @@
   cursor: pointer;
 
   &:hover {
-    color: var(--color-button-hover);
+    color: var(--color-accent);
   }
 
   &.active {
-    background-color: var(--color-button-active);
-    color: var(--color-white);
+    background-color: var(--color-tint);
+    color: var(--color-text);
   }
 }
 

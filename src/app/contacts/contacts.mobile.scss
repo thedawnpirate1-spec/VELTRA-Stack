@@ -60,7 +60,7 @@
       transition: background-color 0.15s;
 
       &:hover {
-        background-color: rgba(0, 0, 0, 0.05);
+        background-color: var(--color-tint);
       }
     }
 
@@ -79,21 +79,21 @@
         display: block;
         font-size: 47px;
         font-weight: 700;
-        color: var(--color-black);
+        color: var(--color-text);
       }
 
       .mobile-only-divider {
         display: block;
         width: 64px;
         height: 3px;
-        background-color: var(--color-divider);
+        background-color: var(--color-accent);
         margin-top: -8px;
       }
 
       .mobile-only-subtitle {
         display: block;
         font-size: 20px;
-        color: var(--color-primary);
+        color: var(--color-text);
         margin-top: -16px;
       }
     }
@@ -127,7 +127,7 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background-color: var(--color-primary);
+      background-color: var(--color-fill);
       border: none;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
@@ -139,11 +139,10 @@
       .fab-icon {
         width: 24px;
         height: 24px;
-        filter: brightness(0) invert(1);
       }
 
       &:hover {
-        background-color: var(--color-button-hover);
+        background-color: var(--color-fill-hover);
       }
 
       &:active {
@@ -165,7 +164,7 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background-color: var(--color-primary);
+      background-color: var(--color-fill);
       border: none;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
@@ -179,7 +178,7 @@
       }
 
       &:hover {
-        background-color: var(--color-button-hover);
+        background-color: var(--color-fill-hover);
       }
 
       &:active {
@@ -195,7 +194,7 @@
       width: 100vw;
       height: 100vh;
       z-index: 98;
-      background: rgba(0, 0, 0, 0.15);
+      background: var(--color-overlay);
     }
 
     .mobile-options-menu {
@@ -204,7 +203,7 @@
       position: fixed;
       bottom: 165px;
       right: 20px;
-      background-color: var(--color-white);
+      background-color: var(--color-surface);
       border-radius: 20px 20px 0px 20px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
       padding: 10px 0;
@@ -221,7 +220,7 @@
         border: none;
         font-size: 16px;
         font-weight: 500;
-        color: var(--color-primary);
+        color: var(--color-text);
         cursor: pointer;
         text-align: left;
         width: 100%;

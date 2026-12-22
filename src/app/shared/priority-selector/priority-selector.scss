@@ -31,9 +31,9 @@
   font-size: 16px;
   font-weight: 500;
   font-family: var(--font-family);
-  color: var(--color-black);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border-light);
+  color: var(--color-text);
+  background-color: var(--color-field);
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -99,12 +99,12 @@
   }
 
   &.selected {
-    color: var(--color-white);
+    color: var(--color-on-fill);
     font-weight: 700;
     border-color: transparent;
 
     .prio-icon {
-      color: var(--color-white);
+      color: var(--color-on-fill);
     }
   }
 

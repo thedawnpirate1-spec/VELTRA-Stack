@@ -1,5 +1,5 @@
 <div class="header-left">
-  <img src="Assets/icons/mobile-join-icon.svg" alt="Join" class="mobile-logo" />
+  <app-logo class="mobile-logo" />
   <h1 class="header-title">Kanban Project Management Tool</h1>
 </div>
 <div class="header-right">
@@ -24,8 +24,7 @@
     }
     @if (showHelpButton()) {
       <a routerLink="/help" class="help-link" title="Help">
-        <img src="Assets/icons/help-default-icon.svg" alt="Help" class="help-default" />
-        <img src="Assets/icons/help-hover-icon.svg" alt="Help" class="help-hover" />
+        <app-icon name="help" />
       </a>
     }
 

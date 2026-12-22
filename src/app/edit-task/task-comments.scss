@@ -12,8 +12,8 @@ section {
   gap: 12px;
   padding: 20px 0;
   scroll-margin-block: 6px;
-  border-top: 1px solid var(--color-border-light);
-  color: var(--color-primary);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 h3,
@@ -24,7 +24,7 @@ h3 {
   font-size: 20px;
 }
 article[aria-current] {
-  outline: 2px solid var(--color-button-hover);
+  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
   scroll-margin-top: 6px;
 }
@@ -44,7 +44,7 @@ header,
 time,
 span {
   font-size: 13px;
-  color: #526174;
+  color: var(--color-text-muted);
 }
 article p {
   margin-top: 6px;
@@ -52,7 +52,7 @@ article p {
   line-height: 1.45;
 }
 [role='alert'] {
-  color: #a51b34;
+  color: var(--color-error);
 }
 label {
   font-weight: 600;
@@ -67,32 +67,32 @@ button {
 textarea {
   min-width: 0;
   resize: vertical;
-  border: 1px solid #788491;
+  border: 1px solid var(--color-control-border);
   font-size: 16px;
   line-height: 1.4;
 }
 button {
   min-height: 44px;
-  border: 1px solid var(--color-primary);
-  color: white;
-  background: var(--color-primary);
+  border: 1px solid var(--color-control-border);
+  color: var(--color-on-fill);
+  background: var(--color-fill);
   cursor: pointer;
   font-weight: 600;
 }
 .secondary {
-  background: white;
-  color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 button:enabled:hover {
-  background: var(--color-button-hover);
-  color: white;
+  background: var(--color-fill-hover);
+  color: var(--color-on-fill);
 }
 button:disabled {
   opacity: 0.55;
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #0879aa;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -121,8 +121,8 @@ button:disabled {
   max-width: 100%;
   margin: 8px 6px 0 0;
   padding: 4px 8px;
-  background: #def2fb;
-  color: #124658;
+  background: var(--color-tint);
+  color: var(--color-accent);
   border-radius: 8px;
   font-weight: 600;
 }

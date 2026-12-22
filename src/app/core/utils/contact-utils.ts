@@ -2,6 +2,11 @@ import { Contact, NewContact } from '../models/contact.model';
 
 const GOLDEN_ANGLE = 137.508;
 
+/** Light, evenly saturated tone, so dark initials stay readable on every hue. */
+function avatarColor(hue: number): string {
+  return `hsl(${hue % 360}, 70%, 74%)`;
+}
+
 /** Builds a two-letter initials string (e.g. "SM") from a contact's name. */
 export function getContactInitials(contact: Contact | NewContact | null): string {
   if (!contact) return '';
@@ -25,15 +30,14 @@ export function isOwnContact(contact: Contact | NewContact | null): boolean {
  * unsaved contacts (no id yet) fall back to a hash of their name.
  */
 export function getContactColor(contact: Contact | NewContact | null): string {
-  if (!contact) return `hsl(0, 70%, 50%)`;
+  if (!contact) return avatarColor(0);
   if ('color_index' in contact) {
-    const hue = (contact.color_index * GOLDEN_ANGLE) % 360;
-    return `hsl(${hue}, 70%, 50%)`;
+    return avatarColor(contact.color_index * GOLDEN_ANGLE);
   }
   const name = (contact.first_name || '') + (contact.last_name || '');
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return `hsl(${Math.abs(hash) % 360}, 70%, 50%)`;
+  return avatarColor(Math.abs(hash));
 }

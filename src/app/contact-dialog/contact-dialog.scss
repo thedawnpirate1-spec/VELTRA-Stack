@@ -34,7 +34,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(4px);
   z-index: 999;
   animation: fadeIn 0.2s ease-out;
@@ -51,7 +51,7 @@
   max-width: calc(100vw - 32px);
   height: 594px;
   max-height: calc(100vh - 32px);
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: 30px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
   z-index: 1000;
@@ -62,7 +62,7 @@
 .left-panel {
   width: 100%;
   height: 100%;
-  background-color: var(--color-primary);
+  background-color: var(--color-side);
   border-radius: 30px 0 0 30px;
   display: grid;
   align-content: center;
@@ -78,7 +78,7 @@
 }
 
 .panel-title {
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: clamp(47px, 5vw, 61px);
   font-weight: 700;
   margin-bottom: 8px;
@@ -86,7 +86,7 @@
 }
 
 .panel-subtitle {
-  color: var(--color-white);
+  color: var(--color-text);
   font-size: 27px;
   font-weight: 400;
   margin-bottom: 16px;
@@ -94,7 +94,7 @@
 }
 
 .panel-underline {
-  background-color: var(--color-divider);
+  background-color: var(--color-accent);
   width: 90px;
   height: 3px;
   border-radius: 2px;
@@ -125,7 +125,7 @@
   justify-content: center;
   transition: background-color 0.15s;
 
-  img {
+  app-icon {
     width: 20px;
     height: 20px;
   }
@@ -154,17 +154,25 @@
 .avatar-img {
   width: 120px;
   height: 120px;
-  display: block;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-raised);
+
+  app-icon {
+    width: 56px;
+    height: 56px;
+  }
 }
 
 .avatar-circle {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  border: 3px solid var(--color-white);
+  border: 3px solid var(--color-surface);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-  color: var(--color-white);
+  color: var(--color-avatar-text);
   font-size: 47px;
   font-weight: 500;
   display: grid;
@@ -197,7 +205,7 @@
 .form-input {
   @include forms.text-field($font-size: 20px, $padding: 0 48px 0 20px);
   height: 50px;
-  background-color: var(--color-white);
+  background-color: var(--color-field);
   box-sizing: border-box;
 }
 
@@ -221,6 +229,7 @@
 }
 
 .input-icon {
+  color: var(--color-text-muted);
   @include forms.absolute-center-icon(24px);
   top: 25px;
   pointer-events: none;
@@ -252,40 +261,37 @@
 .btn-cancel {
   width: 126px;
   height: 56px;
-  background-color: var(--color-white);
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-control-border);
+  color: var(--color-text);
 
   &:hover {
-    border: 2px solid var(--color-button-hover);
-    color: var(--color-button-hover);
+    border: 2px solid var(--color-accent);
+    color: var(--color-accent);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 
   .btn-icon {
-    width: 14px;
-    height: 14px;
-    transition: filter 100ms ease-in-out;
+    width: 18px;
+    height: 18px;
   }
 }
 
 .btn-create {
   width: 214px;
   height: 57px;
-  background-color: var(--color-primary);
+  background-color: var(--color-fill);
   border: none;
-  color: var(--color-white);
+  color: var(--color-on-fill);
   font-weight: 700;
 
   .btn-icon {
-    width: 16px;
-    height: 12px;
-    filter: brightness(0) invert(1);
-    transition: filter 100ms ease-in-out;
+    width: 18px;
+    height: 18px;
   }
 
   &:hover {
-    background-color: var(--color-button-hover);
+    background-color: var(--color-fill-hover);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }
@@ -293,20 +299,18 @@
 .save-btn {
   width: 126px;
   height: 56px;
-  background-color: var(--color-primary);
+  background-color: var(--color-fill);
   border: none;
-  color: var(--color-white);
+  color: var(--color-on-fill);
   font-weight: 700;
 
   .btn-icon {
-    width: 16px;
-    height: 12px;
-    filter: brightness(0) invert(1);
-    transition: filter 100ms ease-in-out;
+    width: 18px;
+    height: 18px;
   }
 
   &:hover {
-    background-color: var(--color-button-hover);
+    background-color: var(--color-fill-hover);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }
@@ -348,12 +352,8 @@
     top: 24px;
     right: 24px;
 
-    img {
-      filter: brightness(0) invert(1);
-    }
-
     &:hover {
-      background-color: rgba(255, 255, 255, 0.15);
+      background-color: var(--color-tint);
     }
   }
 
@@ -377,13 +377,13 @@
   .avatar-container {
     margin-top: -60px;
     margin-bottom: 24px;
-    background-color: var(--color-white);
+    background-color: var(--color-surface);
     border-radius: 50%;
     z-index: 2;
   }
 
   .avatar-img {
-    border: 3px solid var(--color-white);
+    border: 3px solid var(--color-surface);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   }
 

@@ -1,3 +1,5 @@
+import { Logo } from '../shared/logo/logo';
+import { Icon } from '../shared/icon/icon';
 import { Component, HostListener, signal, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -8,7 +10,7 @@ import { AuthService } from '../core/services/auth-service';
 /** Component representing the application header. */
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, Inbox],
+  imports: [Logo, Icon, RouterLink, Inbox],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })

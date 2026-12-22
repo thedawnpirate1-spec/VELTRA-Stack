@@ -2,9 +2,9 @@
   display: flex;
 }
 button {
-  background: white;
-  border: 1px solid #becbd6;
-  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  color: var(--color-text);
   font: inherit;
   font-weight: 600;
   min-height: 44px;
@@ -13,14 +13,14 @@ button {
   cursor: pointer;
 }
 button:hover {
-  background: #e8f4fa;
+  background: var(--color-surface-hover);
 }
 button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 button:focus-visible {
-  outline: 3px solid #0879aa;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 .bell {
@@ -31,15 +31,15 @@ button:focus-visible {
   display: grid;
   place-items: center;
 }
-svg {
+app-icon {
   width: 24px;
 }
 .badge {
   position: absolute;
   right: 0;
   top: 0;
-  color: white;
-  background: #075b83;
+  color: var(--color-on-fill);
+  background: var(--color-fill-hover);
   min-width: 19px;
   padding: 3px;
   border-radius: 16px;
@@ -47,7 +47,7 @@ svg {
 }
 dialog {
   margin: auto;
-  color: var(--color-primary);
+  color: var(--color-text);
   width: min(440px, calc(100vw - 24px));
   max-height: 80dvh;
   border: none;
@@ -58,7 +58,7 @@ dialog {
   scroll-padding-top: 80px;
 }
 dialog::backdrop {
-  background: #09193166;
+  background: var(--color-overlay);
 }
 header,
 .buttons {
@@ -70,7 +70,7 @@ header,
 header {
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--color-surface);
   padding: 12px 0;
   justify-content: space-between;
 }
@@ -88,11 +88,11 @@ article {
   background: var(--color-background);
 }
 .unread {
-  box-shadow: inset 4px 0 #0879aa;
-  background: #edf7fc;
+  box-shadow: inset 4px 0 var(--color-accent);
+  background: var(--color-tint);
 }
 small {
-  color: #46576e;
+  color: var(--color-text-muted);
 }
 p {
   margin: 8px 0;
@@ -103,11 +103,11 @@ h3 {
   margin-bottom: 12px;
 }
 .primary {
-  background: var(--color-primary);
-  color: white;
+  background: var(--color-fill);
+  color: var(--color-on-fill);
 }
 .primary:hover {
-  background: var(--color-button-hover);
+  background: var(--color-fill-hover);
 }
 .buttons {
   font-size: 14px;

@@ -1,3 +1,4 @@
+import { Icon } from '../shared/icon/icon';
 import { ToastService } from '../core/services/toast.service';
 import {
   Component,
@@ -27,6 +28,7 @@ import { getTodayIsoString, isPastDueDate, PAST_DUE_DATE_MESSAGE } from '../core
   selector: 'app-add-task',
   standalone: true,
   imports: [
+    Icon,
     CommonModule,
     FormsModule,
     ClickOutsideDirective,

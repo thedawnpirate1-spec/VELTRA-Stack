@@ -1,3 +1,4 @@
+import { Icon } from '../shared/icon/icon';
 import { readOnly } from '../core/services/workspace';
 import { ToastService } from '../core/services/toast.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
@@ -14,7 +15,7 @@ import { Avatar } from '../shared/avatar/avatar';
 @Component({
   selector: 'app-contacts',
   standalone: true,
-  imports: [FormsModule, ContactDialog, Avatar],
+  imports: [Icon, FormsModule, ContactDialog, Avatar],
   templateUrl: './contacts.html',
   styleUrl: './contacts.scss',
 })

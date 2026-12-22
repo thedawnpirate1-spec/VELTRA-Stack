@@ -1,9 +1,10 @@
+import { Icon } from '../shared/icon/icon';
 import { Component } from '@angular/core';
 
 /** Static help/FAQ page. */
 @Component({
   selector: 'app-help',
-  imports: [],
+  imports: [Icon],
   templateUrl: './help.html',
   styleUrl: './help.scss',
 })

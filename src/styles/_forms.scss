@@ -3,18 +3,19 @@
 // error-message rules in every one of those files.
 
 /** Base text input/textarea look. Callers set their own height/box-sizing as needed. */
-@mixin text-field($font-size: 16px, $padding: 12px 21px, $focus-color: var(--color-button-hover)) {
+@mixin text-field($font-size: 16px, $padding: 12px 21px, $focus-color: var(--color-accent)) {
   width: 100%;
   font-family: var(--font-family);
   font-size: $font-size;
   padding: $padding;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--color-control-border);
   border-radius: 10px;
-  color: var(--color-text-primary);
+  color: var(--color-text);
+  background-color: var(--color-field);
   outline: none;
 
   &::placeholder {
-    color: var(--color-border-light);
+    color: var(--color-text-muted);
   }
 
   &:focus {

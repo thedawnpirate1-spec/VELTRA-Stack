@@ -6,17 +6,7 @@
   (click)="show(panel)"
   title="Notifications"
 >
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.8"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 21h4M12 2v1" />
-  </svg>
+  <app-icon name="bell" />
   @if (page()?.unread) {
     <span class="badge">{{ page()!.unread > 99 ? '99+' : page()!.unread }}</span>
   }

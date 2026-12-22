@@ -1,3 +1,4 @@
+import { Icon } from '../icon/icon';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Priority } from '../../core/models/task.model';
 
@@ -5,6 +6,7 @@ import { Priority } from '../../core/models/task.model';
 @Component({
   selector: 'app-priority-selector',
   standalone: true,
+  imports: [Icon],
   templateUrl: './priority-selector.html',
   styleUrl: './priority-selector.scss',
 })

@@ -1,3 +1,4 @@
+import { Icon, IconName } from '../shared/icon/icon';
 import { ToastService } from '../core/services/toast.service';
 import {
   ChangeDetectorRef,
@@ -14,12 +15,13 @@ import { Subtask } from '../core/models/subtask.model';
 import { Contact } from '../core/models/contact.model';
 import { SubtaskService } from '../core/services/subtask.service';
 import { TaskService } from '../core/services/task.service';
+import { getPriorityDisplayLabel, getPriorityIcon } from '../core/utils/task.utils';
 import { Avatar } from '../shared/avatar/avatar';
 
 /** Board card for a single task: shows its category, progress, and assigned contacts. */
 @Component({
   selector: 'app-task',
-  imports: [Avatar],
+  imports: [Icon, Avatar],
   templateUrl: './task.html',
   styleUrl: './task.scss',
 })
@@ -81,6 +83,16 @@ export class Task implements OnChanges, OnInit, OnDestroy {
    */
   get categoryLabel(): string {
     return this.task.category === 'technical_task' ? 'Technical Task' : 'User Story';
+  }
+
+  /** Icon for the task's priority. */
+  get priorityIcon(): IconName {
+    return getPriorityIcon(this.task.priority);
+  }
+
+  /** Text alternative for the priority icon. */
+  get priorityLabel(): string {
+    return `${getPriorityDisplayLabel(this.task.priority)} priority`;
   }
 
   /**
