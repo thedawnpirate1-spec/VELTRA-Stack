@@ -6,8 +6,8 @@ import { TaskService } from './task.service';
 import { ToastService } from './toast.service';
 import {
   activeBoard,
-  catalog,
   openBoard,
+  openProjects,
   Project,
   updateBoard,
   watchCatalogOwner,
@@ -137,8 +137,8 @@ export class WorkspaceTasks {
 }
 
 function findPlace(boardId: string) {
-  for (const project of catalog() ?? []) {
-    const board = project.boards.find(({ id }) => id === boardId);
+  for (const { project, boards } of openProjects()) {
+    const board = boards.find(({ id }) => id === boardId);
     if (board) return { project, board };
   }
   return null;

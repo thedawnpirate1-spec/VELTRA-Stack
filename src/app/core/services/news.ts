@@ -46,6 +46,11 @@ interface NewsPage {
   last_notification: number;
 }
 
+type NewsList = Pick<NewsPage, 'results' | 'next_before'>;
+
+/** Limits the requests of one refresh. Even older entries can be loaded again by hand. */
+const MAX_PAGES = 5;
+
 interface MentionPage {
   results: {
     id: number;
@@ -110,7 +115,7 @@ export class News {
     this.busy.set(false);
   }
 
-  /** Starts at the newest entries, so nothing from a team that was left stays in the list. */
+  /** Shows the newest entries. */
   async show(filter: NewsFilter) {
     if (filter !== this.filter()) {
       this.filter.set(filter);
@@ -118,57 +123,63 @@ export class News {
       this.next.set(null);
       this.state.set('loading');
     }
-    await this.load((page) => {
-      this.loaded.set(page.results);
-      this.next.set(page.next_before);
-    });
+    await this.load(() => this.fetchDownTo(Infinity));
   }
 
-  /** Adds new entries while somebody is reading. Older ones that are on screen stay there. */
+  /**
+   * Loads everything again that is on screen, so somebody who reads older entries keeps the place
+   * and nothing from a team that was left or a board that was archived stays in the list.
+   */
   async refresh() {
-    await this.load((page) => {
-      const last = page.results.at(-1);
-      const older =
-        page.next_before && last ? this.loaded().filter((entry) => entry.id < last.id) : [];
-      this.loaded.set([...page.results, ...older]);
-      if (!older.length) this.next.set(page.next_before);
-    });
+    const oldest = this.loaded().at(-1)?.id ?? Infinity;
+    await this.load(() => this.fetchDownTo(oldest));
   }
 
   async loadOlder() {
     const before = this.next();
     if (!before) return;
-    await this.load((page) => {
-      this.loaded.update((entries) => [
-        ...entries.filter((entry) => entry.id >= before),
-        ...page.results,
-      ]);
-      this.next.set(page.next_before);
-    }, `?before=${before}`);
+    await this.load(async () => {
+      const page = await this.fetchPage(`?before=${before}`);
+      return { ...page, results: [...this.loaded(), ...page.results] };
+    });
   }
 
-  private async load(show: (page: Pick<NewsPage, 'results' | 'next_before'>) => void, query = '') {
+  private async load(fetchList: () => Promise<NewsList>) {
     if (this.demo()) {
       this.state.set('ready');
       return;
     }
     const request = ++this.request;
     try {
-      const page = await (this.filter() === 'all'
-        ? this.fetchNews(query)
-        : this.fetchMentions(query));
+      const list = await fetchList();
       if (request !== this.request) return;
-      show(page);
+      this.loaded.set(list.results);
+      this.next.set(list.next_before);
       this.state.set('ready');
     } catch {
       if (request === this.request) this.state.set('failed');
     }
   }
 
+  private async fetchDownTo(oldest: number): Promise<NewsList> {
+    let { results, next_before } = await this.fetchPage();
+    for (let pages = 1; pages < MAX_PAGES && next_before && next_before > oldest; pages++) {
+      const older = await this.fetchPage(`?before=${next_before}`);
+      results = [...results, ...older.results];
+      next_before = older.next_before;
+    }
+    return { results, next_before };
+  }
+
+  private fetchPage(query = ''): Promise<NewsList> {
+    return this.filter() === 'all' ? this.fetchNews(query) : this.fetchMentions(query);
+  }
+
   private async fetchNews(query: string) {
     const session = this.request;
     const page = await api<NewsPage>('news/' + query);
-    if (session === this.request) this.newest = page;
+    // The first page counts. Entries that arrive while older ones load are not on screen yet.
+    if (session === this.request && !query) this.newest = page;
     return page;
   }
 
@@ -177,8 +188,9 @@ export class News {
     const page = await loadMentions(query);
     const newest = page.results[0]?.id ?? 0;
     // A mention that is on screen has to be covered by "Mark all as read" as well.
-    if (session === this.request && this.newest && newest > this.newest.last_notification)
-      this.newest = { ...this.newest, last_notification: newest };
+    const known = this.newest ?? { last_event: 0, last_notification: 0 };
+    if (session === this.request && newest > known.last_notification)
+      this.newest = { ...known, last_notification: newest };
     return page;
   }
 
@@ -242,7 +254,7 @@ export class News {
   }
 }
 
-async function loadMentions(query: string): Promise<Pick<NewsPage, 'results' | 'next_before'>> {
+async function loadMentions(query: string): Promise<NewsList> {
   const page = await api<MentionPage>('notifications/' + query);
   return {
     next_before: page.next_before,

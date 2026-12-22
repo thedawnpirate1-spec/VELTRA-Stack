@@ -36,7 +36,7 @@ describe('News', () => {
     news.start(true);
   });
 
-  it('keeps older pages on screen when new entries arrive', async () => {
+  it('loads all visible pages again, so entries of a left team disappear', async () => {
     request.mockResolvedValueOnce(page([4, 3], 3));
     await news.show('all');
     request.mockResolvedValueOnce(page([2, 1], null));
@@ -46,8 +46,10 @@ describe('News', () => {
     expect(news.next()).toBeNull();
 
     request.mockResolvedValueOnce(page([5, 4], 4));
+    request.mockResolvedValueOnce(page([1], null));
     await news.refresh();
-    expect(ids()).toEqual([5, 4, 3, 2, 1]);
+    expect(request).toHaveBeenLastCalledWith('news/?before=4');
+    expect(ids()).toEqual([5, 4, 1]);
     expect(news.next()).toBeNull();
   });
 
