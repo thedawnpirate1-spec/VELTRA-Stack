@@ -49,7 +49,7 @@ def request_link(data):
     if cache.add("reset:" + digest, True, timeout=60):
         user = User.objects.filter(username=email, email=email, is_active=True).first()
         if user and user.has_usable_password():
-            deliver(user, "reset", default_token_generator, "Reset your Join password")
+            deliver(user, "reset", default_token_generator, f"Reset your {PRODUCT_NAME} password")
     return Response(status=202)
 
 
@@ -83,7 +83,7 @@ def signup(data):
             user.set_unusable_password()
             user.date_joined = timezone.now()
             user.save(update_fields=["first_name", "password", "date_joined"])
-        deliver(user, "verify", verification, "Confirm your Join email")
+        deliver(user, "verify", verification, f"Confirm your {PRODUCT_NAME} email")
     return Response(status=202)
 
 
@@ -110,9 +110,11 @@ def redeem(data, operation):
     user.save(update_fields=["password", "username", "is_active"])
     return Response(status=204)
 
+PRODUCT_NAME = "VELTRA Stack"
+
 def send_account_mail(subject, body, recipient):
-    """Every Join mail names the controller and links the privacy policy (Art. 13/14 GDPR)."""
-    footer = (f"\n\n--\nJoin is operated by {settings.JOIN_CONTROLLER}. Contact: {settings.JOIN_REPLY_TO}\n"
+    """Every mail names the controller and links the privacy policy (Art. 13/14 GDPR)."""
+    footer = (f"\n\n--\n{PRODUCT_NAME} is operated by {settings.JOIN_CONTROLLER}. Contact: {settings.JOIN_REPLY_TO}\n"
               f"Privacy policy: {settings.JOIN_PRIVACY_URL}")
     return EmailMessage(subject, body + footer, settings.DEFAULT_FROM_EMAIL, [recipient],
                         reply_to=[settings.JOIN_REPLY_TO]).send()

@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .links import Address, send_account_mail
+from .links import PRODUCT_NAME, Address, send_account_mail
 from .workspaces import delete_workspace
 from .models import Invitation, Membership, Team
 
@@ -112,8 +112,8 @@ class InvitationView(APIView):
         token = secrets.token_urlsafe(32)
         url = f"{settings.JOIN_PUBLIC_URL}/workspaces#{token}"
         try:
-            sent = send_account_mail("Join team invitation",
-                f"A Join team member invited this address. Sign in or register with it, open the link within 7 days "
+            sent = send_account_mail(f"{PRODUCT_NAME} team invitation",
+                f"A {PRODUCT_NAME} team member invited this address. Sign in or register with it, open the link within 7 days "
                 f"and confirm to join the team. Ignore this email if you do not want to join.\n\n{url}", email)
         except (OSError, ValueError):
             sent = 0

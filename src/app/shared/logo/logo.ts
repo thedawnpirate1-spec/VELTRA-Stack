@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { APP_NAME } from '../../core/brand';
 
-/** Name and mark of the product. The moon is a placeholder until the final brand is chosen. */
+/** Name and mark of the product. The moon is a placeholder until the final mark is chosen. */
 @Component({
   selector: 'app-logo',
   template: `

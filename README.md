@@ -1,6 +1,6 @@
-# Join Fullstack
+# VELTRA Stack
 
-Join Fullstack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share a seeded demo board. Each account has a private board and contact directory. Teams share projects, boards, discussions and notifications.
+VELTRA Stack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share a seeded demo board. Each account has a private board and contact directory. Teams share projects, boards, discussions and notifications.
 
 ## Interface
 
@@ -11,6 +11,8 @@ Join Fullstack is a collaborative Kanban board with an Angular client and a Djan
 - The interface speaks German and English. The browser language decides first. Change it in the profile menu or on the login page. The choice lasts as long as the tab.
 
 All texts live in `src/app/core/i18n/german.ts`. The English text is the key, so the build fails when a translation is missing. Legal pages and mails are in English only.
+
+The product name is set in `src/app/core/brand.ts`, `src/index.html` and `backend/board/links.py`. Technical names such as `/join/`, `X-Join-Team` and `JOIN_*` keep the original name.
 
 ## Origin
 

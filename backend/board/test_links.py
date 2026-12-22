@@ -85,6 +85,6 @@ class AccountLinks(TestCase):
     def test_mail_names_controller_and_reply_address(self):
         self.post("signup", name="Dev", email=self.email)
         message = mail.outbox[-1]
-        self.assertIn("Join is operated by", message.body)
+        self.assertIn("VELTRA Stack is operated by", message.body)
         self.assertIn("https://leonlammerich.com/datenschutz", message.body)
         self.assertEqual(message.reply_to, ["kontakt@leonlammerich.com"])
