@@ -255,7 +255,8 @@ test('team invitation opens a shared board without changing the private tab', as
   await artist.getByRole('button', { name: 'Join team' }).click();
   await expect(artist).toHaveURL(/\/summary$/);
   await artist.getByRole('link', { name: 'Board', exact: true }).click();
-  await expect(artist.getByText('Shared studio task')).toBeVisible();
+  await expect(artist).toHaveURL(/\/board$/);
+  await expect(artist.getByRole('button', { name: 'Shared studio task' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirm deletion' }).click();
   await expect(page.getByText(/The team changed/)).toBeVisible();
   await expect(page.getByText(/Owner.*2 people/)).toBeVisible();
@@ -445,6 +446,8 @@ test('owner changes access and transfers the team to a mobile user', async ({ pa
   await expect(mobile.getByRole('button', { name: /^(Edit|Move|Delete)$/ })).toHaveCount(0);
   await mobile.keyboard.press('Escape');
   await expect(mobile.getByRole('dialog')).toHaveCount(0);
+  // The bar at the bottom has no room for the contacts, so they are in the menu.
+  await mobile.getByRole('button', { name: 'Open menu' }).click();
   await mobile.getByRole('link', { name: /Contacts/i }).click();
   await expect(mobile).toHaveURL(/\/contacts$/);
   await expect(mobile.getByRole('button', { name: 'Add new contact' })).toHaveCount(0);
@@ -653,7 +656,7 @@ test('private and team projects keep data and tab selections separate', async ({
   await other.close();
 });
 
-test('mention inbox syncs tabs and opens the project task on mobile and desktop', async ({
+test('news sync between tabs and open the project task on mobile and desktop', async ({
   page,
   browser,
 }) => {
@@ -672,7 +675,9 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
   await login(mobile, reader, password);
   const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
   const spaces = (p: Page) => p.getByRole('link', { name: 'Workspaces' });
-  const bell = (p: Page) => p.getByRole('button', { name: /^Notifications/ });
+  const updates = (p: Page) => p.getByRole('link', { name: /^(Updates|News)/ });
+  const mentions = (p: Page) => p.getByRole('button', { name: /^Mentions/ });
+  const entry = (p: Page) => p.getByRole('button', { name: /mentioned you in a comment/ });
   await spaces(page).click();
   await page.getByLabel('Team name').fill('Inbox team');
   await button(page, 'Create team').click();
@@ -770,17 +775,24 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
   await button(page, 'Post comment').click();
   await expect(firstSend.getByText('Please review', { exact: true })).toHaveCount(1);
   await page.keyboard.press('Escape');
-  await expect(bell(page)).toHaveAccessibleName('Notifications, 0 unread');
+  // Own changes are not news.
+  await expect(updates(page)).toHaveAccessibleName('Updates');
   const second = await mobile.context().newPage();
-  await second.goto('/join/summary');
-  await expect(bell(second)).toHaveAccessibleName('Notifications, 1 unread');
-  await bell(mobile).tap();
-  const inbox = mobile.getByRole('dialog', { name: 'Notifications' });
-  await expect(inbox.getByText('Review launch')).toHaveCount(1);
-  expect(await inbox.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await button(mobile, 'Mark as read').tap();
-  await expect(bell(second)).toHaveAccessibleName('Notifications, 0 unread');
-  await button(mobile, 'Open task').tap();
+  await second.goto('/join/news');
+  await expect(mentions(second)).toHaveAccessibleName('Mentions 1 Unread');
+  await updates(mobile).tap();
+  await button(mobile, 'Show older updates').tap();
+  await expect(mobile.getByRole('button', { name: /created a project Release/ })).toHaveCount(1);
+  await mentions(mobile).tap();
+  await expect(entry(mobile)).toHaveCount(1);
+  await expect(entry(mobile)).toContainText('Review launch');
+  await expect
+    .poll(() => mobile.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(320);
+  await button(mobile, 'Mark all as read').tap();
+  await expect(updates(mobile)).toHaveAccessibleName('News');
+  await expect(mentions(second)).toHaveAccessibleName('Mentions');
+  await entry(mobile).tap();
   await expect(spaces(mobile)).toContainText('Release / Launch');
   await expect(mobile.getByRole('dialog', { name: 'Review launch' })).toBeVisible();
   await expect(mobile.getByText('Please review', { exact: true })).toHaveCount(1);
@@ -796,9 +808,9 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
   const desktop = await page.context().newPage();
   await desktop.goto('/join/summary');
   await expect(spaces(desktop)).toContainText('Private board');
-  await expect(bell(desktop)).toHaveAccessibleName('Notifications, 1 unread');
-  await bell(desktop).click();
-  // Archive after the inbox is rendered, exactly when Open task resolves the board.
+  await expect(updates(desktop)).toHaveAccessibleName('Updates 1 Unread');
+  await expect(entry(desktop)).toContainText('Review launch');
+  // Archive after the entry is rendered, exactly when opening it resolves the board.
   const [team] = await (await desktop.request.get('/api/join/teams/')).json();
   const headers = { 'X-Join-Team': team.id };
   const [project] = await (await desktop.request.get('/api/join/projects/', { headers })).json();
@@ -819,13 +831,13 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
     },
     { times: 1 },
   );
-  await button(desktop, 'Open task').click();
-  await expect(desktop.getByRole('dialog').getByRole('alert')).toContainText('Could not access');
+  await entry(desktop).click();
+  await expect(desktop.getByText('This entry is no longer available.')).toBeVisible();
   await expect(spaces(desktop)).toContainText('Private board');
   await archive(false);
-  await button(desktop, 'Refresh').click();
-  await expect(button(desktop, 'Mark as read')).toBeVisible();
-  await button(desktop, 'Open task').click();
+  await updates(desktop).click();
+  await expect(updates(desktop)).toHaveAccessibleName('Updates 1 Unread');
+  await entry(desktop).click();
   await expect(spaces(desktop)).toContainText('Release / Launch');
   await expect(desktop.getByRole('dialog', { name: 'Review launch' })).toBeVisible();
   await expect(desktop.locator('article[aria-current="true"]')).toContainText('Ready to ship');
@@ -836,22 +848,152 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
   await expect(desktop.getByRole('article')).toHaveCount(32);
   await expect(button(desktop, 'Load earlier comments')).toHaveCount(0);
   await desktop.keyboard.press('Escape');
-  await expect(bell(desktop)).toHaveAccessibleName('Notifications, 0 unread');
-  await bell(desktop).click();
-  const staleInbox = desktop.getByRole('dialog', { name: 'Notifications' });
-  await expect(staleInbox.getByText('Review launch')).toBeVisible();
+  await expect(updates(desktop)).toHaveAccessibleName('Updates');
+  await updates(desktop).click();
+  await mentions(desktop).click();
+  await expect(entry(desktop)).toBeVisible();
   await button(mobile, 'Delete').tap();
   await expect(mobile.getByRole('dialog')).toHaveCount(0);
-  await button(desktop, 'Open task').click();
-  await expect(staleInbox.getByRole('alert')).toContainText('Could not access');
-  await expect(staleInbox.getByText('Review launch')).toHaveCount(0);
-  await button(desktop, 'Refresh').click();
-  await expect(staleInbox.getByText('No mentions yet.')).toBeVisible();
-  await desktop.keyboard.press('Escape');
-  await expect(bell(desktop)).toBeFocused();
+  await entry(desktop).click();
+  await expect(desktop.getByText('This entry is no longer available.')).toBeVisible();
+  await expect(entry(desktop)).toHaveCount(0);
+  await expect(desktop.getByText('No mentions yet.')).toBeVisible();
   await desktop.close();
   await second.close();
   await mobile.context().close();
+});
+
+test('teammates chat in the team and directly, and deleted messages vanish', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90000);
+  const phone = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const mobile = await phone.newPage();
+  const password = 'Test-Chat-123!';
+  const owner = 'chat-owner-' + Date.now() + '@example.com';
+  const reader = 'chat-reader-' + Date.now() + '@example.com';
+  await register(page, owner, password);
+  await register(mobile, reader, password);
+  await login(page, owner, password);
+  await login(mobile, reader, password);
+  await page.goto('/join/messages');
+  await expect(page.getByText(/Messages work within a team/)).toBeVisible();
+  await page.getByRole('link', { name: 'Manage teams' }).last().click();
+  await page.getByLabel('Team name').fill('Chat team');
+  await page.getByRole('button', { name: 'Create team' }).click();
+  await page.getByLabel('Invite by email').fill(reader);
+  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await expect(page.getByText(/Invitation sent/)).toBeVisible();
+  const mail = await mobile.request.get('/test-inbox/', { params: { email: reader } });
+  await mobile.goto((await mail.json()).url);
+  await mobile.getByRole('button', { name: 'Join team' }).click();
+  await expect(mobile).toHaveURL(/\/summary$/);
+
+  const editor = (p: Page) => p.getByRole('textbox', { name: 'Message', exact: true });
+  const history = (p: Page) => p.getByRole('log', { name: 'Chat history' });
+  const chats = (p: Page) => p.getByRole('navigation', { name: 'Chats' }).getByRole('button');
+  await page.goto('/join/messages');
+  await expect(chats(page).first()).toContainText('Chat team');
+  await expect(history(page)).toContainText('No messages yet');
+  // The server stores the message, but the answer gets lost. The second try must not double it.
+  await page.route(
+    '**/messages/',
+    async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      await route.fetch();
+      await route.abort();
+    },
+    { times: 1 },
+  );
+  await editor(page).fill('Hello team');
+  await editor(page).press('Shift+Enter');
+  await editor(page).pressSequentially('Second line');
+  await editor(page).press('Enter');
+  await expect(page.getByText(/Could not send the message/)).toBeVisible();
+  await editor(page).press('Enter');
+  await expect(history(page).getByText('Second line')).toHaveCount(1);
+  await expect(editor(page)).toHaveValue('');
+  await page.reload();
+  await expect(history(page).getByText('Second line')).toHaveCount(1);
+
+  await mobile.reload();
+  const chatLink = mobile.getByRole('link', { name: /^Chats/ });
+  await expect(chatLink).toHaveAccessibleName('Chats 1 Unread');
+  await chatLink.tap();
+  await expect(history(mobile)).toContainText('Hello team');
+  await expect(chatLink).toHaveAccessibleName('Chats');
+  await editor(mobile).fill('Hello back');
+  await mobile.getByRole('button', { name: 'Send' }).tap();
+  await expect(history(mobile)).toContainText('Hello back');
+  await expect(editor(mobile)).toBeFocused();
+  // The open chat asks every few seconds.
+  await expect(history(page)).toContainText('Hello back', { timeout: 15000 });
+
+  page.on('dialog', (dialog) => dialog.accept());
+  await history(page)
+    .locator('.message', { hasText: 'Hello team' })
+    .getByRole('button', { name: 'Delete message' })
+    .click();
+  await expect(history(page)).not.toContainText('Hello team');
+  await expect(history(mobile)).not.toContainText('Hello team', { timeout: 15000 });
+
+  await chats(page).nth(1).click();
+  await expect(page.getByRole('heading', { name: 'Test Member' })).toBeVisible();
+  await expect(history(page)).not.toContainText('Hello back');
+  await editor(page).fill('Only for you');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(history(page)).toContainText('Only for you');
+  // Coming back to the window asks at once instead of after a minute.
+  await mobile.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(chatLink).toHaveAccessibleName('Chats 1 Unread');
+  await phone.close();
+});
+
+test('guest tries the sample chat, which starts again after a reload', async ({ page }) => {
+  await page.goto('/join/');
+  await page.getByRole('button', { name: 'Guest login' }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+  await page.getByRole('link', { name: 'Messages 4 Unread' }).click();
+  await expect(page.getByText(/Sample chat: Only you see your messages/)).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Chats' })
+    .getByRole('button', { name: /^Mia/ })
+    .click();
+  const history = page.getByRole('log');
+  await expect(history).toContainText('Wie findest du die neue Startseite?');
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill('My sample message');
+  await page.keyboard.press('Enter');
+  await expect(history).toContainText('My sample message');
+  await page.getByRole('link', { name: /^Updates/ }).click();
+  await expect(page).toHaveURL(/\/news$/);
+  await page.goBack();
+  await expect(history).toContainText('My sample message');
+  await page.reload();
+  await expect(history).toContainText('Wie findest du die neue Startseite?');
+  await expect(history).not.toContainText('My sample message');
+
+  await page.getByRole('link', { name: 'Updates 3 Unread' }).click();
+  await page.getByRole('button', { name: /Jonas Weber finished a task/ }).click();
+  await expect(page).toHaveURL(/\/board/);
+  await expect(page.getByRole('dialog', { name: 'App-Icons austauschen' })).toBeVisible();
+});
+
+test('members see no chats while the operator keeps them switched off', async ({ page }) => {
+  await page.route('**/auth/session/', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), chat_enabled: false } });
+  });
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  const email = 'quiet-' + Date.now() + '@example.com';
+  await register(page, email, 'Test-Quiet-123!');
+  await login(page, email, 'Test-Quiet-123!');
+  await expect(page.getByRole('link', { name: 'Updates' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Messages/ })).toHaveCount(0);
+  await page.goto('/join/messages');
+  await expect(page).toHaveURL(/\/summary$/);
+  expect(requests.filter((url) => url.includes('/chats/'))).toEqual([]);
 });
 
 test('forms and dialogs work with the keyboard alone', async ({ page }) => {
@@ -993,7 +1135,9 @@ test('guest finds a task by keyboard and never asks for notifications', async ({
   await page.keyboard.type('push');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: 'Push-Nachrichten testen' })).toBeVisible();
-  expect(requests.filter((url) => /notifications|mentions/.test(url))).toEqual([]);
+  expect(
+    requests.filter((url) => /\/api\/join\/(notifications|news|updates|chats)\//.test(url)),
+  ).toEqual([]);
 });
 
 test('mobile menu works with the keyboard and gives the focus back', async ({ page }) => {
@@ -1039,6 +1183,7 @@ test('guest works in all sample projects and survives a reset of the demo', asyn
   await expect(page.getByRole('dialog').getByLabel('Status')).toHaveValue('done');
   await page.reload();
   await expect(banner).toContainText('Website / Relaunch');
+  await expect(page.getByRole('button', { name: 'Mobile Navigation prüfen' })).toBeVisible();
 
   // Another guest login after 24 hours replaces every board.
   expect(await (await page.request.get('/test-demo-reset/')).json()).toEqual({ reset: true });

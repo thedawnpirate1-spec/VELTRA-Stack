@@ -105,10 +105,6 @@
   gap: 3vw;
   margin-top: clamp(18px, 2vw, 34px);
 
-  &.single {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   header {
     display: flex;
     align-items: center;
@@ -137,98 +133,31 @@
   color: var(--color-text-muted);
 }
 
-.more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 6px;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--color-accent);
-  background: none;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  app-icon {
-    width: 17px;
-    height: 17px;
-  }
-}
-
-.mentions {
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(20px, 2vw, 34px);
   padding-left: 3vw;
   border-left: 1px solid var(--color-line);
 }
 
-.mention {
-  display: flex;
-  align-items: flex-start;
-  gap: 13px;
-  /* The hover area is wider than the text, so the text keeps its line with the heading. */
-  width: calc(100% + 20px);
-  padding: 14px 10px;
-  margin-inline: -10px;
-  border: none;
-  border-top: 1px solid var(--color-line);
-  text-align: left;
-  color: var(--color-text-muted);
-  background: none;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--color-surface-hover);
-  }
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
-
-  .text {
-    flex: 1;
-    min-width: 0;
-    font-size: 15px;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
+.row {
+  align-items: center;
+  text-decoration: none;
 
   b {
     display: block;
     font-weight: 600;
-    color: var(--color-accent);
+    color: var(--color-text);
   }
 
   small {
-    font-size: 13px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-}
-
-.initials {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  font-size: 13px;
-  font-weight: 680;
-  color: var(--color-avatar-text);
-  background: linear-gradient(145deg, #d8e1ff, var(--color-fill));
-}
-
-.unread {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 8px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px var(--color-accent);
 }
 
 @media (max-width: 1024px) {
@@ -241,7 +170,7 @@
     gap: 28px;
   }
 
-  .mentions {
+  .side {
     padding: 20px 0 0;
     border-top: 1px solid var(--color-line);
     border-left: none;
@@ -251,7 +180,7 @@
 @media (max-width: $drawer-breakpoint - 1px) {
   .hero {
     align-items: flex-end;
-    min-height: clamp(300px, 88vw, 400px);
+    min-height: clamp(270px, 68vw, 340px);
 
     &::after {
       background: linear-gradient(0deg, #141933 22%, #141933c4 48%, transparent 85%);
@@ -267,7 +196,8 @@
     mask-image: linear-gradient(0deg, transparent, #000 45%);
   }
 
-  .figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .figures a {
+    padding: 8px 10px;
+    font-size: 13px;
   }
 }

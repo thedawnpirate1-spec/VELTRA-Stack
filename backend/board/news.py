@@ -37,23 +37,24 @@ def last_seen(user):
 
 
 def count_unread_news(user):
-    """A comment with a mention counts once, as a mention."""
+    """The news include the mentions. A comment with a mention counts once."""
     mentions = visible_notifications(user).filter(read=False).count()
     mentioned = Notification.objects.filter(recipient__user=user).values("comment")
     events = visible_events(open_places(user)).filter(pk__gt=last_seen(user)).exclude(actor=user)
-    return mentions + events.exclude(comment__in=mentioned).count()
+    return {"news": mentions + events.exclude(comment__in=mentioned).count(), "mentions": mentions}
 
 
 def describe(event, board, mention, reader, seen):
     project = board.project if board else event.project
     return {
         "id": event.pk, "kind": "mentioned" if mention else event.kind,
-        "actor": display_name(event.actor), "own": event.actor_id == reader.pk,
+        "actor": display_name(event.actor),
         "title": event.task.title if event.task else event.project.name,
         "status": event.status, "created_at": event.created_at,
         "team": str(event.team_id), "team_name": event.team.name,
         "project_name": project.name if project else None,
         "board": str(board.pk) if board else None,
+        "project": str(event.project_id) if event.project_id else None,
         "task": str(event.task_id) if event.task_id else None, "comment": event.comment,
         "notification": mention.pk if mention else None,
         "unread": not mention.read if mention else event.pk > seen and event.actor_id != reader.pk,

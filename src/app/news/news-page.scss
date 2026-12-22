@@ -1,0 +1,52 @@
+.page {
+  max-width: 900px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+
+  .more {
+    margin: 0;
+  }
+}
+
+.filters {
+  display: flex;
+  gap: 4px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 560;
+    color: var(--color-text-muted);
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text);
+      background: var(--color-surface-hover);
+    }
+
+    &.active {
+      color: var(--color-accent);
+      background: var(--color-tint);
+    }
+  }
+}
+
+p {
+  margin-block: 16px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}

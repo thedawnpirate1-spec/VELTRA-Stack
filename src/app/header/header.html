@@ -43,9 +43,6 @@
   >
     <app-icon name="search" />
   </button>
-  @if (auth.member()) {
-    <app-inbox />
-  }
   @if (!readOnly()) {
     <a routerLink="/add-task" appButton class="add-task" [attr.aria-label]="t('Add task')">
       <app-icon name="add" />

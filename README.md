@@ -1,12 +1,14 @@
 # VELTRA Stack
 
-VELTRA Stack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share a seeded demo board. Each account has a private board and contact directory. Teams share projects, boards, discussions and notifications.
+VELTRA Stack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share three sample projects. Each account has a private board and contact directory. Teams share projects, boards, discussions, news and chats.
 
 ## Interface
 
-- **Overview** greets you with the open tasks and the key figures of the selected board. Tick a task to finish it.
-- **Today** lists what is due today or overdue.
-- The sidebar switches between boards and projects. On phones it is a drawer with a bottom bar.
+- **Overview** shows the open tasks and key figures of all projects in the workspace, the latest news and the chats. Tick a task to finish it.
+- **Today** lists what is due today or overdue in all projects.
+- **Updates** lists what teammates have changed, with a filter for mentions.
+- **Messages** has one chat per team and direct chats between teammates.
+- The sidebar switches between projects and chats. On phones it is a drawer with a bottom bar.
 - **Ctrl + K** searches the tasks of the board.
 - The interface speaks German and English. The browser language decides first. Change it in the profile menu or on the login page. The choice lasts as long as the tab.
 
@@ -63,9 +65,29 @@ Optionally include `mention_ids` with up to 100 positive membership IDs from the
 
 A successful post returns HTTP 201 with `id`, `text`, `author` (display name), `created_at` and `mentions` (membership ID and current display name). Leaving the team removes the corresponding mention links. Rejoining does not restore them. GET returns up to 30 entries in `results`, oldest ID first. Pass `next_after` as `?after=...` for later comments or `previous_before` as `?before=...` for earlier comments. Use one cursor per request. Deleting the task or team removes comments. Deleting an account replaces its author attribution with "Deleted user" while preserving the original text.
 
-## Notifications
+## News
 
-Open the bell in the header to see mentions across your teams. **Mark as read** keeps you on the current board. **Open task** checks the destination team and board before marking the item read, then opens the mentioned comment in this tab. The task can still become unavailable after acknowledgement. Save any edits first. The list refreshes when opened, on window focus and once a minute while visible. Read changes refresh other open tabs in browsers supporting BroadcastChannel. No email is sent.
+**Updates** shows created and moved tasks, comments, projects and mentions from all your teams. Own changes are not listed. Selecting an entry checks the destination team and board, marks a mention as read and opens the task or project in this tab. Save any edits first. **Mark all as read** only confirms the entries that were loaded. The app asks `GET /api/join/updates/` once a minute while visible and on window focus, and loads the lists again only when that answer changes. Other open tabs follow in browsers supporting BroadcastChannel. No email is sent.
+
+## Chats
+
+Every team has one chat, and two teammates can have one direct chat per team. All roles can write, including viewers. Authors delete their own messages. Owners and admins can delete any message in the team chat. Text is shown as plain text and can have up to 2,000 characters. Messages share the posting limit with comments. After somebody has left, their direct chats stay readable for the other person, but nobody can write there.
+
+Chats between accounts are **off by default**. Set `JOIN_CHAT=1` in the service environment to switch them on, after clarifying the legal duties of a messaging service. While they are off, the API answers 404 below `chats/` and the app hides everything about them. Guests always have a sample chat that lives only in the memory of their tab.
+
+An open chat asks for changes every 5 seconds, then every 15 seconds after two quiet minutes and every 60 seconds after ten. Hidden tabs do not ask. News and messages are hidden after 90 days and removed by a cleanup that runs at most once an hour.
+
+| Request                            | Purpose                                                                          |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `GET updates/`                     | Unread news, mentions and messages by chat                                       |
+| `GET news/?before=`                | 20 entries, newest first                                                         |
+| `POST news/seen/`                  | Mark as read up to `last_event` and `last_notification`                          |
+| `GET chats/`                       | Own chats and teammates without a direct chat                                    |
+| `POST chats/direct/`               | Find or start a direct chat with `team` and `membership`                         |
+| `GET chats/{id}/messages/`         | Newest 30 messages, older ones with `?before=`, changes with `?since=<revision>` |
+| `POST chats/{id}/messages/`        | Send `text` with a UUID `request_id`, which makes retries safe                   |
+| `DELETE chats/{id}/messages/{id}/` | Delete a message                                                                 |
+| `POST chats/{id}/read/`            | Mark as read up to `last_read`                                                   |
 
 ## Posting limits
 
@@ -73,7 +95,7 @@ Each signed-in author can post 20 new comments and deliver 200 mentions across a
 
 HTTP 429 rejects the entire post. `Retry-After` gives the delay in seconds until both limits allow it, assuming no further posts. Keep the dialog open to retain your text and mentions. Select **Post comment** yourself when it becomes available. Closing the dialog or switching boards discards the draft. An unchanged retry reuses its request ID. A previously committed, authorized replay is free, even at the limit.
 
-Apply migrations through `0014_comment_recipient_key` before using this version. SQLite workers share the same database and IMMEDIATE write transaction. The limits are constants in `backend/board/comment_limits.py`. Each charge stores the author, timestamp and delivery count. Expired charges are pruned on the author's next successful new post. Deleting a task does not refund usage. Deleting the account removes its charges.
+SQLite workers share the same database and IMMEDIATE write transaction. The limits are constants in `backend/board/comment_limits.py`. Each charge stores the author, timestamp and delivery count. Expired charges are pruned on the author's next successful new post. Deleting a task does not refund usage. Deleting the account removes its charges.
 
 ## Notification API
 
@@ -97,7 +119,7 @@ Take a consistent SQLite backup before switching. The former `members` records h
 
 ## Guest demo
 
-The first guest login starts a 24-hour window without deleting existing data. The first guest login at or after the deadline restores the three example tasks, their subtasks and Alex's contact. Logins inside the window do not extend it. A reset affects all guests, including open tabs. Reload the board if a card has disappeared. Only use sample data. Private boards are unaffected.
+The first guest login starts a 24-hour window without deleting existing data. The first guest login at or after the deadline restores three German sample projects with their boards, tasks and contacts. Due dates are relative to the current day. Logins inside the window do not extend it. A reset affects all guests, including open tabs. The app then loads again and opens another sample board. Only use sample data. Private boards are unaffected.
 
 ## Local development
 
@@ -159,6 +181,8 @@ The [CGI entry point](deploy/join.cgi) and the migration script share [the hosti
 
 The configuration reads `~/join-private/state/mail.json` with the keys `host`, `port`, `user`, `password`, `from` and `reply_to`. It refuses to start if a value is missing or, on POSIX, if the file is readable by group or others (use `chmod 600`). Account, verification and invitation mails name the controller, link the privacy policy and set Reply-To. Expired invitations, sign-ups still unconfirmed 24 hours after the latest verification link was issued and expired sessions are removed during cleanup. Cleanup runs at most once per hour on successful sign-in or sign-up and can be delayed when idle. Account deletion leaves the private legacy archive intact. Handle requests about archived records separately after verifying ownership.
 
-The entry point requires a fully migrated database and fails closed otherwise. To upgrade, stop the old release from writing (switch the document root to the new release, which refuses requests until migrated) and run `python3 ~/<release folder>/join-migrate.py <label>` over SSH with a new label. It takes a process lock, writes a verified SQLite backup to `state/before-<label>.sqlite3` and applies all pending migrations. It refuses to reuse an existing backup name, so retry a failed upgrade with a new label. Migration 0014 runs in one transaction and keeps the schema compatible with the previous release (migrations through 0013), so rolling back only means switching the document root back. Restore the backup only if the database itself is damaged, with the API offline: it brings back deleted accounts, revoked access and old passwords. Delete the backup within 14 days, as the privacy policy states. The old demo-only upgrade is retained for migration tests.
+The entry point requires a fully migrated database and fails closed otherwise. To upgrade, stop the old release from writing (switch the document root to the new release, which refuses requests until migrated) and run `python3 ~/<release folder>/join-migrate.py <label>` over SSH with a new label. It takes a process lock, writes a verified SQLite backup to `state/before-<label>.sqlite3` and applies all pending migrations. It refuses to reuse an existing backup name, so retry a failed upgrade with a new label. The migrations keep the schema compatible with the previous release (migrations through 0013), so rolling back only means switching the document root back. The older release does not know chats and never deletes them. If it stays online for longer, empty the chat tables by hand to keep the 90 days. Restore the backup only if the database itself is damaged, with the API offline: it brings back deleted accounts, revoked access and old passwords. Delete the backup within 14 days, as the privacy policy states. The old demo-only upgrade is retained for migration tests.
 
-Run `python backend/check_concurrent_guests.py` to test simultaneous logins. On Linux this also checks the upgrade and the snapshot against a disposable database.
+Run `python backend/check_rollback.py <folder of the older release>` to prove that the older release still works on the upgraded database.
+
+Run `python backend/check_concurrent_guests.py` to test simultaneous logins, posts and chats. On Linux this also checks the upgrade and the snapshot against a disposable database.

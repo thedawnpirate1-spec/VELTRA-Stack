@@ -64,9 +64,10 @@ class News(TestCase):
         rows = self.read()["results"]
         self.assertEqual([row["kind"] for row in rows], ["commented", "task_moved", "task_created", "project_created"])
         self.assertEqual(rows[1]["status"], "done")
-        self.assertEqual({(row["project_name"], row["actor"], row["unread"], row["own"]) for row in rows},
-                         {("Website", "Ada", True, False)})
+        self.assertEqual({(row["project_name"], row["actor"], row["unread"]) for row in rows},
+                         {("Website", "Ada", True)})
         self.assertEqual([row["board"] for row in rows], [board["id"]] * 3 + [None])
+        self.assertEqual([row["project"] for row in rows], [None] * 3 + [project["id"]])
         self.assertEqual([row["title"] for row in rows], ["Plan"] * 3 + ["Website"])
         self.assertNotIn("Secret", str(rows))
         self.assertEqual((self.unread(), self.unread(self.writer)), (4, 0))
@@ -89,7 +90,7 @@ class News(TestCase):
         path = f"tasks/{self.add_task()['id']}/comments/"
         self.see(self.read())
         self.write(path, {"text": "Look", "mention_ids": [self.member.pk]})
-        self.assertEqual(self.unread(), 1)
+        self.assertEqual(self.reader.get("/api/join/updates/").json(), {"news": 1, "mentions": 1, "chats": {}})
         page = self.read()
         row = page["results"][0]
         self.assertEqual((row["kind"], row["unread"]), ("mentioned", True))

@@ -173,7 +173,7 @@ class Chats(ChatTest):
                 self.call(client, ROOT + "direct/", {}, status)
                 self.assert_hidden(client, chat, message, status)
         with override_settings(JOIN_CHAT=False):
-            self.assertEqual(self.call(self.ben, "/api/join/updates/"), {"news": 0, "chats": {}})
+            self.assertEqual(self.call(self.ben, "/api/join/updates/"), {"news": 0, "mentions": 0, "chats": {}})
             self.assertFalse(self.call(self.ben, "/api/join/auth/session/")["chat_enabled"])
         self.assertTrue(self.call(self.ben, "/api/join/auth/session/")["chat_enabled"])
 

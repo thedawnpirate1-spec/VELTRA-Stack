@@ -1,0 +1,49 @@
+<div class="page">
+  <div class="tools">
+    <div class="filters" role="group" [attr.aria-label]="t('Updates')">
+      @for (filter of filters; track filter.key) {
+        <button
+          type="button"
+          [class.active]="news.filter() === filter.key"
+          [attr.aria-pressed]="news.filter() === filter.key"
+          (click)="news.show(filter.key)"
+        >
+          {{ t(filter.label) }}
+          @if (filter.key === 'mentions') {
+            <app-unread-count [value]="news.unreadMentions()" />
+          }
+        </button>
+      }
+    </div>
+    @if (news.unread()) {
+      <button type="button" class="more" [disabled]="news.busy()" (click)="news.markAllRead()">
+        {{ t('Mark all as read') }}
+      </button>
+    }
+  </div>
+  @if (news.state() === 'loading') {
+    <p role="status">{{ t('Loading updates…') }}</p>
+  } @else if (news.state() === 'failed') {
+    <p role="alert">{{ t('Could not load updates. Try again.') }}</p>
+    <button type="button" appButton="secondary" (click)="news.refresh()">
+      {{ t('Try again') }}
+    </button>
+  } @else {
+    <app-news-list [entries]="news.entries()" />
+    @if (!news.entries().length) {
+      @if (news.filter() === 'mentions') {
+        <p>{{ t('No mentions yet.') }}</p>
+      } @else {
+        <p>
+          {{ t('Nothing new yet. As soon as you work in a team, its latest changes appear here.') }}
+        </p>
+        <a routerLink="/workspaces" appButton="secondary">{{ t('Manage teams') }}</a>
+      }
+    }
+    @if (news.next()) {
+      <button type="button" class="more" (click)="news.loadOlder()">
+        {{ t('Show older updates') }}
+      </button>
+    }
+  }
+</div>

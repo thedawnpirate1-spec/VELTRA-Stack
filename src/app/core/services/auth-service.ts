@@ -13,6 +13,7 @@ import {
 import { api, onBoardLost } from './api';
 import { TaskService } from './task.service';
 import { ToastService } from './toast.service';
+import { Updates } from './updates';
 import { getInitials } from '../utils/contact-utils';
 import { ContactService } from './contact.service';
 
@@ -21,8 +22,11 @@ export class AuthService {
   private tasks = inject(TaskService);
   private contacts = inject(ContactService);
   private toast = inject(ToastService);
+  private updates = inject(Updates);
   private name = signal<string | null>(null);
   readonly member = signal(false);
+  /** Whether the operator allows chats between real accounts. */
+  readonly chatEnabled = signal(false);
   readonly isLoggedIn = computed(() => this.name() !== null);
   readonly userName = computed(() => this.name() ?? 'Guest User');
   readonly userInitials = computed(() => getInitials(this.userName()));
@@ -45,7 +49,7 @@ export class AuthService {
 
   private async restore() {
     try {
-      const session = await api<{ name: string | null; member: boolean }>('auth/session/');
+      const session = await this.fetchSession();
       if (!session.name) selectTeam();
       else if (!session.member) await this.openDemo();
       else if (activeTeam()) {
@@ -61,6 +65,14 @@ export class AuthService {
     } catch {
       this.name.set(null);
     }
+  }
+
+  private async fetchSession() {
+    const session = await api<{ name: string | null; member: boolean; chat_enabled: boolean }>(
+      'auth/session/',
+    );
+    this.chatEnabled.set(session.chat_enabled);
+    return session;
   }
 
   /** Guests have no team, but always a board of the sample projects. */
@@ -94,7 +106,7 @@ export class AuthService {
 
   private async startSession(kind: string, body?: unknown) {
     await this.ready;
-    await api('auth/session/');
+    await this.fetchSession();
     const session = await api<{ name: string }>(`auth/${kind}/`, 'POST', body);
     this.clearCaches();
     if (kind === 'guest') await this.openDemo();
@@ -129,6 +141,7 @@ export class AuthService {
 
   leftTeam(id: string) {
     this.channel?.postMessage(id);
+    this.updates.announce();
     if (activeTeam() === id) {
       selectTeam();
       this.tasks.clearCache();

@@ -1,0 +1,139 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.log {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  /* The component keeps the reading position itself. */
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  padding: 20px 4px;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.earlier {
+  flex: none;
+  align-self: center;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.message {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  --avatar-size: 30px;
+
+  &.own {
+    flex-direction: row-reverse;
+  }
+}
+
+.bubble {
+  position: relative;
+  min-width: 0;
+  max-width: min(80%, 720px);
+  padding: 11px 16px 9px;
+  border-radius: 16px 16px 16px 3px;
+  overflow-wrap: anywhere;
+  background: var(--color-line);
+
+  p {
+    margin: 0;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    color: inherit;
+  }
+
+  time {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+}
+
+.author {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.own .bubble {
+  border-radius: 16px 16px 3px;
+  color: var(--color-on-fill);
+  background: var(--color-fill);
+
+  time {
+    text-align: right;
+    color: inherit;
+  }
+}
+
+.remove {
+  align-self: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+
+  app-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .message:hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  /* Without a mouse there is no hover, so the button stays visible. */
+  @media (hover: none) {
+    opacity: 0.75;
+  }
+}
+
+p {
+  margin-block: 10px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.hint p {
+  margin-block: 0 8px;
+  font-size: 14px;
+}
+
+.hint .error {
+  color: var(--color-error);
+}
+
+form {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+
+  textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 30dvh;
+    resize: none;
+    field-sizing: content;
+  }
+
+  button {
+    flex: none;
+    width: 52px;
+    padding: 0;
+  }
+}

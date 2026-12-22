@@ -51,7 +51,6 @@ export const GERMAN = {
   'Good afternoon': 'Guten Tag',
   'Good evening': 'Guten Abend',
   'Open tasks: {count}': 'Offene Aufgaben: {count}',
-  'Unread mentions: {count}': 'Ungelesene Erwähnungen: {count}',
   'My day': 'Mein Tag',
   'Key figures': 'Kennzahlen',
   'Next deadline': 'Nächste Frist',
@@ -67,7 +66,6 @@ export const GERMAN = {
   'The guest board was reset. Here are fresh sample tasks.':
     'Das Gäste-Board wurde zurückgesetzt. Hier sind frische Beispielaufgaben.',
   Unread: 'Ungelesen',
-  'Show all mentions': 'Alle Erwähnungen anzeigen',
   'Due today or overdue': 'Heute fällig oder überfällig',
   'Nothing is due today. Enjoy the calm.': 'Heute ist nichts fällig. Genieß die Ruhe.',
   'Go to the board': 'Zum Board',
@@ -197,24 +195,68 @@ export const GERMAN = {
   'Team membership changed. Select mentions again before posting.':
     'Das Team hat sich geändert. Wähle die Erwähnungen vor dem Senden neu aus.',
 
-  // Notifications
-  Notifications: 'Benachrichtigungen',
-  'Notifications, {count} unread': 'Benachrichtigungen, {count} ungelesen',
-  'Close notifications': 'Benachrichtigungen schließen',
-  Refresh: 'Aktualisieren',
-  '{count} unread': '{count} ungelesen',
-  '{name} mentioned you': '{name} hat dich erwähnt',
-  'Open task': 'Aufgabe öffnen',
-  'Mark as read': 'Als gelesen markieren',
-  'No older mentions.': 'Keine älteren Erwähnungen.',
+  // News
+  Updates: 'Neuigkeiten',
+  News: 'News',
+  Start: 'Start',
+  All: 'Alle',
+  'Mark all as read': 'Alle lesen',
+  'Unread updates: {count}': 'Neuigkeiten: {count}',
+  'mentioned you in a comment': 'hat dich in einem Kommentar erwähnt',
+  commented: 'hat kommentiert',
+  'created a task': 'hat eine Aufgabe angelegt',
+  'finished a task': 'hat eine Aufgabe erledigt',
+  'moved a task to {status}': 'hat eine Aufgabe nach „{status}“ verschoben',
+  'created a project': 'hat ein Projekt angelegt',
+  'just now': 'gerade eben',
+  'Show all updates': 'Alle Neuigkeiten anzeigen',
+  'Show older updates': 'Ältere anzeigen',
   'No mentions yet.': 'Noch keine Erwähnungen.',
-  Newest: 'Neueste',
-  Older: 'Ältere',
-  'Loading notifications…': 'Benachrichtigungen werden geladen …',
-  'Could not load notifications. Try again.':
-    'Benachrichtigungen konnten nicht geladen werden. Versuche es noch einmal.',
-  'Could not access this notification. Refresh to check your access.':
-    'Kein Zugriff auf diese Benachrichtigung. Aktualisiere, um deinen Zugriff zu prüfen.',
+  'Nothing new yet. As soon as you work in a team, its latest changes appear here.':
+    'Noch nichts Neues. Sobald du in einem Team arbeitest, stehen hier die letzten Änderungen.',
+  'Loading updates…': 'Neuigkeiten werden geladen …',
+  'Could not load updates. Try again.':
+    'Neuigkeiten konnten nicht geladen werden. Versuche es noch einmal.',
+  'This entry is no longer available.': 'Dieser Eintrag ist nicht mehr verfügbar.',
+
+  // Messages
+  Messages: 'Nachrichten',
+  Chats: 'Chats',
+  'Team chat': 'Team-Chat',
+  'Direct messages': 'Direktnachrichten',
+  'Open messages': 'Nachrichten öffnen',
+  'You: {text}': 'Du: {text}',
+  '{name}: {text}': '{name}: {text}',
+  'No messages yet.': 'Noch keine Nachrichten.',
+  'No messages yet. Write the first one.': 'Noch keine Nachrichten. Schreib die erste.',
+  'Messages work within a team. Create one or accept an invitation, then you can write to each other here.':
+    'Nachrichten gibt es innerhalb eines Teams. Lege eins an oder nimm eine Einladung an, dann könnt ihr euch hier schreiben.',
+  'Sample chat: Only you see your messages. They are gone after a reload.':
+    'Beispiel-Chat: Deine Nachrichten siehst nur du. Nach dem Neuladen sind sie weg.',
+  'Chat history': 'Chatverlauf',
+  Message: 'Nachricht',
+  'Write a message …': 'Nachricht schreiben …',
+  Send: 'Senden',
+  'Loading messages…': 'Nachrichten werden geladen …',
+  'Could not load messages. Try again.':
+    'Nachrichten konnten nicht geladen werden. Versuche es noch einmal.',
+  'Load earlier messages': 'Frühere Nachrichten laden',
+  'Delete message': 'Nachricht löschen',
+  'Delete this message for everybody?': 'Diese Nachricht für alle löschen?',
+  'No connection. New messages appear as soon as it is back.':
+    'Keine Verbindung. Neue Nachrichten erscheinen, sobald sie wieder da ist.',
+  'This chat is no longer available.': 'Dieser Chat ist nicht mehr verfügbar.',
+  'Your unsent text': 'Dein nicht gesendeter Text',
+  'This person is no longer in the team. You can still read the chat.':
+    'Diese Person ist nicht mehr im Team. Den Chat kannst du weiter lesen.',
+  'Too many messages at once. Your text is still here, try again in a minute.':
+    'Zu viele Nachrichten auf einmal. Dein Text ist noch da, versuche es in einer Minute wieder.',
+  'Could not send the message. Your text is still here.':
+    'Die Nachricht konnte nicht gesendet werden. Dein Text ist noch da.',
+  'Could not delete the message. Please try again.':
+    'Die Nachricht konnte nicht gelöscht werden. Bitte versuche es noch einmal.',
+  'Could not open the chat. Please try again.':
+    'Der Chat konnte nicht geöffnet werden. Bitte versuche es noch einmal.',
 
   // Contacts
   'Add new contact': 'Neuer Kontakt',
@@ -287,10 +329,11 @@ export const GERMAN = {
   Revoke: 'Zurückziehen',
   'Delete team': 'Team löschen',
   'Leave team': 'Team verlassen',
-  'This permanently deletes every project, board, task and contact in this team, including archived items.':
-    'Das löscht endgültig alle Projekte, Boards, Aufgaben und Kontakte dieses Teams, auch archivierte.',
+  'This permanently deletes every project, board, task, contact and chat in this team, including archived items.':
+    'Das löscht endgültig alle Projekte, Boards, Aufgaben, Kontakte und Chats dieses Teams, auch archivierte.',
   'Type DELETE to confirm': 'Zum Bestätigen DELETE eintippen',
-  'You will lose access to this team.': 'Du verlierst den Zugriff auf dieses Team.',
+  'You will lose access to this team and its chats. Your messages stay visible to the others for up to 90 days. Delete them first if you do not want that.':
+    'Du verlierst den Zugriff auf dieses Team und seine Chats. Deine Nachrichten bleiben für die anderen bis zu 90 Tage sichtbar. Lösche sie vorher, wenn du das nicht möchtest.',
   '{name} will become owner and pending invitations will be revoked.':
     '{name} wird Inhaber und offene Einladungen werden zurückgezogen.',
   'Transfer ownership before leaving a team of viewers.':
@@ -301,8 +344,8 @@ export const GERMAN = {
     'Erstelle ein Team oder öffne eine Einladung aus deinem Postfach.',
   'Transfer ownership to {name}? You will become a member and all pending invitations will be revoked.':
     'Team an {name} übertragen? Du wirst Mitglied und alle offenen Einladungen werden zurückgezogen.',
-  'Remove {name} from {team}? They will lose board access.':
-    '{name} aus {team} entfernen? Der Zugriff auf die Boards geht verloren.',
+  'Remove {name} from {team}? They will lose access to its boards and chats.':
+    '{name} aus {team} entfernen? Der Zugriff auf Boards und Chats geht verloren.',
   'Please check your details and try again.':
     'Bitte prüfe deine Angaben und versuche es noch einmal.',
   'Could not load workspaces. Reload the page to try again.':
@@ -354,8 +397,8 @@ export const GERMAN = {
   'Hide password': 'Passwort verbergen',
   'Logging in…': 'Anmeldung läuft …',
   'Guest login': 'Als Gast',
-  'Guests share one public board. After 24 hours, the next guest login resets it. Use sample data only.':
-    'Alle Gäste teilen sich ein öffentliches Board. Nach 24 Stunden setzt die nächste Gastanmeldung es zurück. Bitte nur Beispieldaten eingeben.',
+  'All guests share the same sample projects. After 24 hours, the next guest login resets them. Use sample data only. Sample chats stay in your browser.':
+    'Alle Gäste teilen sich dieselben Beispielprojekte. Nach 24 Stunden setzt die nächste Gastanmeldung sie zurück. Bitte nur Beispieldaten eingeben. Der Beispiel-Chat bleibt in deinem Browser.',
   'No account yet?': 'Noch kein Konto?',
   'Forgot password?': 'Passwort vergessen?',
   'Check your email and password. Please try again.':
@@ -389,8 +432,8 @@ export const GERMAN = {
   'Name saved.': 'Name gespeichert.',
   'Delete account': 'Konto löschen',
   'Delete account?': 'Konto löschen?',
-  'This deletes your account and all private boards and projects, including archived items. You leave shared teams and the longest-standing remaining admin or member takes over teams you own. Viewers never take over automatically. The old shared archive is separate.':
-    'Das löscht dein Konto und alle privaten Boards und Projekte, auch archivierte. Du verlässt gemeinsame Teams. Teams, die dir gehören, übernimmt der dienstälteste Admin oder das dienstälteste Mitglied. Betrachter übernehmen nie automatisch. Das alte gemeinsame Archiv ist davon getrennt.',
+  'This deletes your account, your chat messages and all private boards and projects, including archived items. You leave shared teams and the longest-standing remaining admin or member takes over teams you own. Viewers never take over automatically. The old shared archive is separate.':
+    'Das löscht dein Konto, deine Chat-Nachrichten und alle privaten Boards und Projekte, auch archivierte. Du verlässt gemeinsame Teams. Teams, die dir gehören, übernimmt der dienstälteste Admin oder das dienstälteste Mitglied. Betrachter übernehmen nie automatisch. Das alte gemeinsame Archiv ist davon getrennt.',
   'Current password': 'Aktuelles Passwort',
   'Permanently delete account': 'Konto endgültig löschen',
   'Check your password and type DELETE to confirm.':
@@ -419,8 +462,8 @@ export const GERMAN = {
     '{name} ordnet Aufgaben auf Boards, allein oder im Team. Es begann als Ausbildungsprojekt und dient zur Vorführung, nicht für den Geschäftsbetrieb.',
   'How it works': 'So funktioniert es',
   'Overview and Today': 'Übersicht und Heute',
-  'The overview shows the next tasks of the board that is open. Tick a task to finish it, tick it again to reopen it. Today lists everything that is due today or overdue.':
-    'Die Übersicht zeigt die nächsten Aufgaben des geöffneten Boards. Hake eine Aufgabe ab, um sie zu erledigen. Noch einmal anklicken öffnet sie wieder. Unter Heute steht alles, was heute fällig oder überfällig ist.',
+  'The overview shows the next tasks of all your projects, the latest updates and your chats. Tick a task to finish it, tick it again to reopen it. Today lists everything that is due today or overdue.':
+    'Die Übersicht zeigt die nächsten Aufgaben aus allen Projekten, die letzten Neuigkeiten und deine Chats. Hake eine Aufgabe ab, um sie zu erledigen. Noch einmal anklicken öffnet sie wieder. Unter Heute steht alles, was heute fällig oder überfällig ist.',
   'The board': 'Das Board',
   'The board has four columns: To do, In progress, Await feedback and Done. Drag a card into another column, or open it and change its status there. That also works with the keyboard.':
     'Das Board hat vier Spalten: Zu erledigen, In Arbeit, Feedback offen und Erledigt. Ziehe eine Karte in eine andere Spalte oder öffne sie und ändere dort den Status. Das geht auch mit der Tastatur.',
@@ -430,11 +473,16 @@ export const GERMAN = {
   'Contacts are an address book for each board. You can assign them to tasks. They do not get access to the board.':
     'Kontakte sind das Adressbuch eines Boards. Du kannst sie Aufgaben zuweisen. Zugriff auf das Board bekommen sie dadurch nicht.',
   'Teams, projects and boards': 'Teams, Projekte und Boards',
-  'Create a team under Workspaces and invite people by email. Every team can have several projects, and each project its own boards. Guests only see the shared demo board.':
-    'Erstelle unter Arbeitsbereiche ein Team und lade Leute per E-Mail ein. Jedes Team kann mehrere Projekte haben und jedes Projekt eigene Boards. Gäste sehen nur das gemeinsame Demo-Board.',
+  'Create a team under Workspaces and invite people by email. Every team can have several projects, and each project its own boards. Guests only see the shared sample projects.':
+    'Erstelle unter Arbeitsbereiche ein Team und lade Leute per E-Mail ein. Jedes Team kann mehrere Projekte haben und jedes Projekt eigene Boards. Gäste sehen nur die gemeinsamen Beispielprojekte.',
   'Comments and mentions': 'Kommentare und Erwähnungen',
-  'In a team, open a task to write comments and mention people. Mentioned people find it under Mentions.':
-    'Öffne in einem Team eine Aufgabe, um Kommentare zu schreiben und Leute zu erwähnen. Sie finden das unter Erwähnungen.',
+  'In a team, open a task to write comments and mention people. Mentioned people find it under Updates.':
+    'Öffne in einem Team eine Aufgabe, um Kommentare zu schreiben und Leute zu erwähnen. Sie finden das unter Neuigkeiten.',
+  'News and messages': 'Neuigkeiten und Nachrichten',
+  'Updates show what your teammates have changed. Under Messages, every team has a chat, and you can write to each teammate directly. Messages are deleted after 90 days. You can delete your own messages at any time.':
+    'Unter Neuigkeiten steht, was dein Team geändert hat. Unter Nachrichten hat jedes Team einen Chat, und du kannst jedem Teammitglied direkt schreiben. Nachrichten werden nach 90 Tagen gelöscht. Eigene Nachrichten kannst du jederzeit löschen.',
+  'Updates show what your teammates have changed.':
+    'Unter Neuigkeiten steht, was dein Team geändert hat.',
   'Delete or archive': 'Löschen oder archivieren',
   'Deleting a task cannot be undone. Projects and boards are only archived and can be restored.':
     'Eine gelöschte Aufgabe ist endgültig weg. Projekte und Boards werden nur archiviert und lassen sich wiederherstellen.',

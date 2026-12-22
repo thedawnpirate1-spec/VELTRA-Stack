@@ -74,3 +74,27 @@ export function formatDue(isoDay: string, time: string | null): string {
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
 }
+
+/** Time of a message: only the clock time for today, otherwise with the day. */
+export function formatMoment(iso: string): string {
+  const moment = new Date(iso);
+  const isToday = moment.toDateString() === new Date().toDateString();
+  return isToday
+    ? moment.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
+    : formatDateTime(iso);
+}
+
+/** Age for news such as "8 min ago" or "yesterday". Older entries show their date. */
+export function formatAge(iso: string): string {
+  const moment = new Date(iso);
+  const minutes = Math.max(0, Math.floor((Date.now() - moment.getTime()) / 60_000));
+  const relative = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto', style: 'short' });
+  if (minutes < 1) return t('just now');
+  if (minutes < 60) return relative.format(-minutes, 'minute');
+  const days = Math.round(
+    (new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86_400_000,
+  );
+  if (days === 0) return relative.format(-Math.floor(minutes / 60), 'hour');
+  if (days === 1) return relative.format(-1, 'day');
+  return moment.toLocaleDateString(locale(), { dateStyle: 'medium' });
+}

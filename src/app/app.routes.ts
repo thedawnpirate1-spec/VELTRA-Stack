@@ -13,6 +13,14 @@ const memberGuard: CanActivateFn = async (route) => {
   return auth.member() || router.createUrlTree(['/login']);
 };
 
+/** Without chats between accounts there is no messages page. Guests always have the sample chats. */
+const chatGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await auth.ready;
+  return !auth.member() || auth.chatEnabled() || router.createUrlTree(['/summary']);
+};
+
 /** Checks at build time that a route title has a translation. */
 const pageTitle = (text: Text) => text;
 
@@ -56,6 +64,18 @@ export const routes: Routes = [
     title: pageTitle('Today'),
     loadComponent: () => import('./today/today').then((m) => m.Today),
     canActivate: [authGuard],
+  },
+  {
+    path: 'news',
+    title: pageTitle('Updates'),
+    loadComponent: () => import('./news/news-page').then((m) => m.NewsPage),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'messages',
+    title: pageTitle('Messages'),
+    loadComponent: () => import('./messages/messages').then((m) => m.Messages),
+    canActivate: [authGuard, chatGuard],
   },
   {
     path: 'contacts',

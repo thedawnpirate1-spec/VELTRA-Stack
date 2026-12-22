@@ -11,12 +11,11 @@ import { Search } from '../search/search';
 import { Button } from '../shared/button/button';
 import { Icon } from '../shared/icon/icon';
 import { LanguageSwitch } from '../shared/language-switch/language-switch';
-import { Inbox } from './inbox';
 
-/** Bar above every page: page title, current board, search, mentions and the profile menu. */
+/** Bar above every page: page title, current board, search and the profile menu. */
 @Component({
   selector: 'app-header',
-  imports: [Button, Icon, Inbox, LanguageSwitch, RouterLink, Search],
+  imports: [Button, Icon, LanguageSwitch, RouterLink, Search],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })

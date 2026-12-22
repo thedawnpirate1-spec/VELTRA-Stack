@@ -147,10 +147,43 @@ def check_inbox_snapshot(user):
     print("Inbox snapshot left the SQLite writer reservation available.")
 
 
+def check_chat_load(team_id, users):
+    """Many open chats must not lock out the people who write."""
+    from uuid import uuid4
+    from board.models import CommentCharge, Conversation
+
+    readers, writers = 20, 5
+    chat = Conversation.objects.get(team_id=team_id, kind="team")
+    CommentCharge.objects.all().delete()
+    barrier = Barrier(readers + writers, timeout=30)
+    path = f"/api/join/chats/{chat.pk}/messages/"
+
+    def run(index):
+        try:
+            client = Client()
+            client.force_login(users[index % len(users)])
+            barrier.wait()
+            if index < writers:
+                return client.post(path, {"text": f"Message {index}", "request_id": str(uuid4())},
+                                   content_type="application/json").status_code
+            return [client.get(url).status_code for url in (path, "/api/join/updates/", "/api/join/chats/")]
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=readers + writers) as pool:
+        results = list(pool.map(run, range(readers + writers)))
+    if results != [201] * writers + [[200] * 3] * readers:
+        raise AssertionError(f"Chat failed under load: {results}")
+    revisions = list(chat.message_set.order_by("revision").values_list("revision", flat=True))
+    if revisions != list(range(1, writers + 1)):
+        raise AssertionError(f"Simultaneous messages share a revision: {revisions}")
+    print("20 readers and 5 writers used one chat at the same time without a locked database.")
+
+
 def main():
     with TemporaryDirectory() as tmp:
         os.environ.update(
-            DJANGO_SETTINGS_MODULE="board.settings", JOIN_LOCAL="1",
+            DJANGO_SETTINGS_MODULE="board.settings", JOIN_LOCAL="1", JOIN_CHAT="1",
             JOIN_HOSTS="testserver", JOIN_DATABASE=str(Path(tmp) / "race.sqlite3"),
         )
         django.setup()
@@ -265,6 +298,7 @@ def main():
             check_comment_race(team.pk, board.pk, upgraded, writers)
             check_inbox_snapshot(writers[1])
             check_catalog_races(writers[0])
+            check_chat_load(team.pk, writers)
             with ThreadPoolExecutor(max_workers=2) as pool:
                 results = [pool.submit(login) for _ in range(2)]
                 first, second = [future.result() for future in results]

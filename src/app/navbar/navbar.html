@@ -16,20 +16,12 @@
 
   <nav class="pages" [attr.aria-label]="t('Main navigation')">
     @if (auth.isLoggedIn()) {
-      @for (link of links; track link.path) {
+      @for (link of links(); track link.path) {
         <a [routerLink]="link.path" routerLinkActive="active" class="item" [title]="t(link.label)">
           <app-icon [name]="link.icon" />
           <span class="label">{{ t(link.label) }}</span>
+          <app-unread-count [value]="unread()[link.path] ?? 0" />
         </a>
-      }
-      @if (auth.member()) {
-        <button type="button" class="item" [title]="t('Mentions')" (click)="openMentions()">
-          <app-icon name="bell" />
-          <span class="label">{{ t('Mentions') }}</span>
-          @if (mentions.unread(); as unread) {
-            <span class="count">{{ unread > 99 ? '99+' : unread }}</span>
-          }
-        </button>
       }
     } @else {
       <a routerLink="/login" class="item" [title]="t('Log in')">
@@ -86,6 +78,34 @@
           <span class="label">{{ t('Manage teams') }}</span>
         </a>
       }
+      @for (group of chatGroups(); track group.title) {
+        <h2>{{ t(group.title) }}</h2>
+        @for (chat of group.chats; track chat.id) {
+          <a
+            class="item"
+            routerLink="/messages"
+            [queryParams]="{ chat: chat.id }"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="exactChat"
+            [title]="chat.name + ' · ' + chat.team_name"
+          >
+            <app-avatar [name]="chat.name" aria-hidden="true" />
+            <span class="label">{{ chat.name }}</span>
+            <app-unread-count [value]="chat.unread" />
+          </a>
+        }
+        @for (person of group.people; track person.membership) {
+          <button
+            type="button"
+            class="item"
+            [title]="person.name + ' · ' + person.team_name"
+            (click)="startChat(person)"
+          >
+            <app-avatar [name]="person.name" aria-hidden="true" />
+            <span class="label">{{ person.name }}</span>
+          </button>
+        }
+      }
     </section>
   }
 
@@ -98,11 +118,14 @@
 
 @if (auth.isLoggedIn()) {
   <nav class="bottom-bar" [attr.aria-label]="t('Main navigation')" [inert]="drawerOpen()">
-    @for (link of links; track link.path) {
-      <a [routerLink]="link.path" routerLinkActive="active">
-        <app-icon [name]="link.icon" />
-        {{ t(link.label) }}
-      </a>
+    @for (link of links(); track link.path) {
+      @if (link.short; as name) {
+        <a [routerLink]="link.path" routerLinkActive="active">
+          <app-icon [name]="link.icon" />
+          {{ t(name) }}
+          <app-unread-count [value]="unread()[link.path] ?? 0" />
+        </a>
+      }
     }
   </nav>
 }

@@ -21,7 +21,7 @@ sys.path.insert(0, str(root / "backend"))
 # File-backed SQLite uses the same lock timeout as normal Join installations.
 sandbox = TemporaryDirectory(prefix="join-e2e-")
 os.environ.update(DJANGO_SETTINGS_MODULE="board.settings", JOIN_DATABASE=str(Path(sandbox.name) / "test.sqlite3"),
-                  JOIN_LOCAL="1", JOIN_HOSTS="127.0.0.1")
+                  JOIN_LOCAL="1", JOIN_CHAT="1", JOIN_HOSTS="127.0.0.1")
 os.environ["JOIN_PUBLIC_URL"] = f"http://127.0.0.1:{port}/join"
 django.setup()
 from django.conf import settings

@@ -16,6 +16,6 @@ class UpdatesView(APIView):
     def get(self, request):
         purge_expired_occasionally()
         with read_snapshot():
-            content = {"news": count_unread_news(request.user),
+            content = {**count_unread_news(request.user),
                        "chats": count_unread_chats(request.user) if settings.JOIN_CHAT else {}}
         return Response(content, headers={"Cache-Control": "no-store"})

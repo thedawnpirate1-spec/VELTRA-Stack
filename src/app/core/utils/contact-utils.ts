@@ -28,14 +28,15 @@ export function getInitials(name: string): string {
 /**
  * Derives a stable avatar color for a contact.
  * Saved contacts use their `color_index` on a golden-angle hue wheel;
- * unsaved contacts (no id yet) fall back to a hash of their name.
+ * unsaved contacts (no id yet) and plain names fall back to a hash of the name.
  */
-export function getContactColor(contact: Contact | NewContact | null): string {
+export function getContactColor(contact: Contact | NewContact | string | null): string {
   if (!contact) return avatarColor(0);
-  if ('color_index' in contact) {
+  if (typeof contact === 'object' && 'color_index' in contact) {
     return avatarColor(contact.color_index * GOLDEN_ANGLE);
   }
-  const name = (contact.first_name || '') + (contact.last_name || '');
+  const name =
+    typeof contact === 'string' ? contact : (contact.first_name || '') + (contact.last_name || '');
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);

@@ -228,7 +228,7 @@
             <p>
               {{
                 t(
-                  'This permanently deletes every project, board, task and contact in this team, including archived items.'
+                  'This permanently deletes every project, board, task, contact and chat in this team, including archived items.'
                 )
               }}
             </p>
@@ -238,7 +238,11 @@
             /></label>
           } @else {
             <p>
-              {{ t('You will lose access to this team.') }}
+              {{
+                t(
+                  'You will lose access to this team and its chats. Your messages stay visible to the others for up to 90 days. Delete them first if you do not want that.'
+                )
+              }}
               @if (team.owner) {
                 {{
                   team.successor

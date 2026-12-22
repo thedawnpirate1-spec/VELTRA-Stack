@@ -1,0 +1,20 @@
+strong {
+  display: block;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+b {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.unread {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent);
+}

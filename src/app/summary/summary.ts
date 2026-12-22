@@ -1,28 +1,34 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatDateTime, formatDay, formatShortDay, t, Text } from '../core/i18n/language';
+import { formatDay, formatShortDay, t, Text } from '../core/i18n/language';
 import { TaskStatus } from '../core/models/task.model';
 import { AuthService } from '../core/services/auth-service';
-import { Mentions } from '../core/services/mentions';
+import { Conversation } from '../core/services/chat-backend';
+import { Chats } from '../core/services/chats';
+import { News } from '../core/services/news';
+import { Updates } from '../core/services/updates';
 import { readOnly } from '../core/services/workspace';
 import { WorkspaceTasks } from '../core/services/workspace-tasks';
-import { getInitials } from '../core/utils/contact-utils';
 import { getTodayIsoString } from '../core/utils/date.utils';
 import { STATUS_LABELS } from '../core/utils/task.utils';
+import { Avatar } from '../shared/avatar/avatar';
 import { Button } from '../shared/button/button';
 import { Icon } from '../shared/icon/icon';
 import { MoonScene } from '../shared/moon-scene/moon-scene';
+import { NewsList } from '../shared/news-list/news-list';
 import { TaskChecklist } from '../shared/task-checklist/task-checklist';
+import { UnreadCount } from '../shared/unread-count/unread-count';
 
 const VISIBLE_OPEN = 6;
 const VISIBLE_DONE = 2;
-const VISIBLE_MENTIONS = 4;
+const VISIBLE_NEWS = 3;
+const VISIBLE_CHATS = 4;
 const STATUSES = Object.keys(STATUS_LABELS) as TaskStatus[];
 
-/** Start page: greeting, key figures, next tasks of all projects and the latest mentions. */
+/** Start page: greeting, key figures, next tasks of all projects, news and chats. */
 @Component({
   selector: 'app-summary',
-  imports: [Button, Icon, MoonScene, RouterLink, TaskChecklist],
+  imports: [Avatar, Button, Icon, MoonScene, NewsList, RouterLink, TaskChecklist, UnreadCount],
   providers: [WorkspaceTasks],
   templateUrl: './summary.html',
   styleUrl: './summary.scss',
@@ -30,10 +36,10 @@ const STATUSES = Object.keys(STATUS_LABELS) as TaskStatus[];
 export class Summary implements OnInit {
   protected readonly auth = inject(AuthService);
   protected readonly list = inject(WorkspaceTasks);
-  protected readonly mentions = inject(Mentions);
+  protected readonly news = inject(News);
+  protected readonly chats = inject(Chats);
+  private readonly updates = inject(Updates);
   protected readonly t = t;
-  protected readonly formatDateTime = formatDateTime;
-  protected readonly getInitials = getInitials;
   protected readonly readOnly = readOnly;
 
   protected readonly date = computed(() =>
@@ -71,9 +77,25 @@ export class Summary implements OnInit {
     return day === getTodayIsoString() ? t('Today') : formatShortDay(day);
   }
 
-  protected readonly latestMentions = computed(() =>
-    this.mentions.latest()?.slice(0, VISIBLE_MENTIONS),
+  protected readonly latestNews = computed(() => this.news.entries().slice(0, VISIBLE_NEWS));
+  protected readonly latestChats = computed(() =>
+    this.chats.conversations().slice(0, VISIBLE_CHATS),
   );
+
+  constructor() {
+    effect(() => {
+      this.updates.changes();
+      untracked(() => void this.news.show('all'));
+    });
+  }
+
+  /** Last message with its author where that is not clear from the name of the chat. */
+  protected previewOf({ kind, last }: Conversation): string {
+    if (!last) return t('No messages yet.');
+    if (last.own) return t('You: {text}', { text: last.text });
+    const name = last.author.split(' ')[0];
+    return kind === 'team' ? t('{name}: {text}', { name, text: last.text }) : last.text;
+  }
 
   ngOnInit() {
     void this.list.load('overview/');

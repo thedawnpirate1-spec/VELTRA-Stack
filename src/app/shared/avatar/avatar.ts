@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { Contact, NewContact } from '../../core/models/contact.model';
-import { getContactColor, getContactInitials } from '../../core/utils/contact-utils';
+import { getContactColor, getContactInitials, getInitials } from '../../core/utils/contact-utils';
 
-/** Colored circle with the initials of a contact. Set `--avatar-size` to change its size. */
+/** Colored circle with the initials of a contact, or of a person known only by `name`. Set `--avatar-size` to change its size. */
 @Component({
   selector: 'app-avatar',
   template: '{{ initials() }}',
@@ -23,6 +23,9 @@ import { getContactColor, getContactInitials } from '../../core/utils/contact-ut
 })
 export class Avatar {
   readonly contact = input<Contact | NewContact | null>(null);
-  protected readonly color = computed(() => getContactColor(this.contact()));
-  protected readonly initials = computed(() => getContactInitials(this.contact()));
+  readonly name = input('');
+  protected readonly color = computed(() => getContactColor(this.contact() ?? this.name()));
+  protected readonly initials = computed(() =>
+    this.name() ? getInitials(this.name()) : getContactInitials(this.contact()),
+  );
 }

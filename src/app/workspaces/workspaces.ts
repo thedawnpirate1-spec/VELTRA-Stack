@@ -14,6 +14,7 @@ import {
 import { serverMessage, t, Text } from '../core/i18n/language';
 import { Button } from '../shared/button/button';
 import { api } from '../core/services/api';
+import { Updates } from '../core/services/updates';
 
 @Component({
   selector: 'app-workspaces',
@@ -23,6 +24,7 @@ import { api } from '../core/services/api';
 })
 export class Workspaces {
   private auth = inject(AuthService);
+  private updates = inject(Updates);
   protected readonly t = t;
   protected readonly roleLabels = ROLE_LABELS;
   active = activeTeam;
@@ -72,6 +74,7 @@ export class Workspaces {
       if (result === undefined) return;
       await this.refresh();
       this.message.set(result);
+      if (result) this.updates.announce();
     } catch (error) {
       this.message.set(serverMessage(error, 'Please check your details and try again.'));
       if ([403, 409].includes((error as { status?: number }).status ?? 0)) {
@@ -126,7 +129,7 @@ export class Workspaces {
     if (
       action === 'remove' &&
       !confirm(
-        t('Remove {name} from {team}? They will lose board access.', {
+        t('Remove {name} from {team}? They will lose access to its boards and chats.', {
           name: person.name,
           team: team.name,
         }),

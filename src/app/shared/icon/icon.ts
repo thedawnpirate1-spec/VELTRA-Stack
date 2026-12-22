@@ -8,9 +8,9 @@ const ICON_PATHS = {
   'add-task': 'M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8M9 15l1-4 8-8 3 3-8 8z',
   'arrow-left': 'M20 12H4M10 6l-6 6 6 6',
   'arrow-right': 'M4 12h16M14 6l6 6-6 6',
-  bell: 'M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 21h4M12 2v1',
   board: 'M4 4h16v16H4zM9.3 4v16M14.7 4v16',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  chat: 'M21 11a9 8 0 0 1-12 8l-6 2 2-5A9 8 0 1 1 21 11zM8 11h.01M12 11h.01M16 11h.01',
   check: 'M5 12.5l4.5 4.5L19 7',
   checkbox: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z',
   'checkbox-checked':
@@ -29,6 +29,7 @@ const ICON_PATHS = {
   mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
   menu: 'M4 6h16M4 12h16M4 18h16',
   more: 'M12 5v.01M12 12v.01M12 19v.01',
+  news: 'M3 5h18v14H3zM7 9h4v6H7zM15 9h2M15 13h2',
   panel: 'M3 4h18v16H3zM9 4v16',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5',
   phone:
@@ -37,6 +38,7 @@ const ICON_PATHS = {
   'priority-medium': 'M5 9h14M5 15h14',
   'priority-urgent': 'M5 11l7-5 7 5M5 18l7-5 7 5',
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5L21 21',
+  send: 'M3 3l18 9-18 9 3-9zM6 12h14',
   summary: 'M3 10l9-7 9 7v10h-6v-6H9v6H3z',
   team: 'M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M5 20c0-3.6 3-5.8 7-5.8s7 2.2 7 5.8M4 12a2.5 2.5 0 0 1 0-5M20 12a2.5 2.5 0 0 0 0-5',
   today: 'M20 11v9H4V4h12M9 11l3 3 9-10',

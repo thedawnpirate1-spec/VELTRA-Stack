@@ -1,0 +1,113 @@
+@if (room().state() === 'gone') {
+  <p role="alert">{{ t('This chat is no longer available.') }}</p>
+  @if (room().draft(); as draft) {
+    <label for="lost-draft">{{ t('Your unsent text') }}</label>
+    <textarea id="lost-draft" class="field-control" rows="4" readonly [value]="draft"></textarea>
+  }
+} @else {
+  <div
+    #log
+    class="log"
+    role="log"
+    tabindex="0"
+    [attr.aria-label]="t('Chat history')"
+    [attr.aria-busy]="room().state() === 'loading'"
+    (scroll)="rememberPosition()"
+  >
+    @if (room().before()) {
+      <button
+        type="button"
+        appButton="secondary"
+        class="earlier"
+        [disabled]="room().isLoadingEarlier()"
+        (click)="room().loadEarlier()"
+      >
+        {{ t('Load earlier messages') }}
+      </button>
+    }
+    @for (message of room().rows(); track message.id) {
+      <div class="message" [class.own]="message.own">
+        @if (isTeam() && !message.own) {
+          <app-avatar [name]="message.author" aria-hidden="true" />
+        }
+        <div class="bubble">
+          <span [class]="isTeam() && !message.own ? 'author' : 'visually-hidden'"
+            >{{ message.own ? t('You') : message.author
+            }}<span class="visually-hidden">:</span></span
+          >
+          <p>{{ message.text }}</p>
+          <time [attr.datetime]="message.created_at" [title]="formatDateTime(message.created_at)">{{
+            formatMoment(message.created_at)
+          }}</time>
+        </div>
+        @if (canDelete(message)) {
+          <button
+            type="button"
+            class="square-button remove"
+            [attr.aria-label]="t('Delete message')"
+            [title]="t('Delete message')"
+            (click)="remove(message)"
+          >
+            <app-icon name="delete" />
+          </button>
+        }
+      </div>
+    } @empty {
+      @switch (room().state()) {
+        @case ('loading') {
+          <p role="status">{{ t('Loading messages…') }}</p>
+        }
+        @case ('ready') {
+          <p>{{ t('No messages yet. Write the first one.') }}</p>
+        }
+        @case ('failed') {
+          <p>{{ t('Could not load messages. Try again.') }}</p>
+          <button type="button" appButton="secondary" class="earlier" (click)="room().poll()">
+            {{ t('Try again') }}
+          </button>
+        }
+      }
+    }
+  </div>
+  <div class="hint" role="status">
+    @if (room().error(); as error) {
+      <p class="error">{{ t(error) }}</p>
+    } @else if (room().isOffline()) {
+      <p>{{ t('No connection. New messages appear as soon as it is back.') }}</p>
+    }
+  </div>
+  @if (room().canWrite()) {
+    <form (submit)="$event.preventDefault(); send()">
+      <textarea
+        #editor
+        class="field-control"
+        rows="1"
+        maxlength="2000"
+        [attr.aria-label]="t('Message')"
+        [placeholder]="t('Write a message …')"
+        [value]="room().draft()"
+        (input)="room().draft.set(editor.value)"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      <button
+        appButton
+        [attr.aria-label]="t('Send')"
+        [title]="t('Send')"
+        [disabled]="!room().draft().trim() || room().isSending()"
+      >
+        <app-icon name="send" />
+      </button>
+    </form>
+  } @else {
+    <p>{{ t('This person is no longer in the team. You can still read the chat.') }}</p>
+    @if (room().draft(); as draft) {
+      <textarea
+        class="field-control"
+        rows="2"
+        readonly
+        [attr.aria-label]="t('Your unsent text')"
+        [value]="draft"
+      ></textarea>
+    }
+  }
+}

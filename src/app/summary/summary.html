@@ -8,9 +8,7 @@
         @if (progress(); as count) {
           {{ t('Open tasks: {count}', { count: count.open }) }}
         }
-        @if (auth.member()) {
-          · {{ t('Unread mentions: {count}', { count: mentions.unread() }) }}
-        }
+        · {{ t('Unread updates: {count}', { count: news.unread() }) }}
       </p>
       <a routerLink="/today" appButton class="pill">
         {{ t('My day') }}
@@ -44,7 +42,7 @@
     </ul>
   }
 
-  <div class="columns" [class.single]="!auth.member()">
+  <div class="columns">
     <section aria-labelledby="tasks-heading">
       <header>
         <h2 id="tasks-heading">{{ t('Tasks from all projects') }}</h2>
@@ -94,46 +92,69 @@
       }
     </section>
 
-    @if (auth.member()) {
-      <section class="mentions" aria-labelledby="mentions-heading">
+    <div class="side">
+      <section aria-labelledby="news-heading">
         <header>
-          <h2 id="mentions-heading">{{ t('Mentions') }}</h2>
+          <h2 id="news-heading">{{ t('Updates') }}</h2>
+          <a
+            routerLink="/news"
+            class="square-button framed"
+            [attr.aria-label]="t('Show all updates')"
+            [title]="t('Show all updates')"
+          >
+            <app-icon name="arrow-right" />
+          </a>
         </header>
-        @if (mentions.error(); as error) {
-          <p role="alert">{{ t(error) }}</p>
-          <button type="button" appButton="secondary" (click)="mentions.refresh()">
-            {{ t('Try again') }}
-          </button>
-        } @else if (latestMentions(); as rows) {
-          @for (item of rows; track item.id) {
-            <button
-              type="button"
-              class="mention"
-              [disabled]="mentions.saving()"
-              (click)="mentions.read(item, true)"
-            >
-              <span class="initials" aria-hidden="true">{{ getInitials(item.author) }}</span>
-              <span class="text">
-                {{ t('{name} mentioned you', { name: item.author }) }}
-                <b>{{ item.title }}</b>
-                <small>{{ formatDateTime(item.created_at) }} · {{ item.team_name }}</small>
-              </span>
-              @if (!item.read) {
-                <span class="unread" role="img" [attr.aria-label]="t('Unread')"></span>
-              }
-            </button>
-          } @empty {
-            <p>{{ t('No mentions yet.') }}</p>
+        @switch (news.state()) {
+          @case ('loading') {
+            <p role="status">{{ t('Loading updates…') }}</p>
           }
-          @if (rows.length) {
-            <button type="button" class="more" (click)="mentions.open()">
-              {{ t('Show all mentions') }} <app-icon name="arrow-right" />
+          @case ('failed') {
+            <p role="alert">{{ t('Could not load updates. Try again.') }}</p>
+            <button type="button" appButton="secondary" (click)="news.refresh()">
+              {{ t('Try again') }}
             </button>
           }
-        } @else {
-          <p role="status">{{ t('Loading notifications…') }}</p>
+          @default {
+            <app-news-list [entries]="latestNews()" />
+            @if (!latestNews().length) {
+              <p>
+                {{
+                  t(
+                    'Nothing new yet. As soon as you work in a team, its latest changes appear here.'
+                  )
+                }}
+              </p>
+            }
+          }
         }
       </section>
-    }
+
+      @if (chats.isEnabled() && latestChats().length) {
+        <section aria-labelledby="chats-heading">
+          <header>
+            <h2 id="chats-heading">{{ t('Messages') }}</h2>
+            <a
+              routerLink="/messages"
+              class="square-button framed"
+              [attr.aria-label]="t('Open messages')"
+              [title]="t('Open messages')"
+            >
+              <app-icon name="arrow-right" />
+            </a>
+          </header>
+          @for (chat of latestChats(); track chat.id) {
+            <a class="row" routerLink="/messages" [queryParams]="{ chat: chat.id }">
+              <app-avatar [name]="chat.name" aria-hidden="true" />
+              <span class="text">
+                <b>{{ chat.name }}</b>
+                <small>{{ previewOf(chat) }}</small>
+              </span>
+              <app-unread-count [value]="chat.unread" />
+            </a>
+          }
+        </section>
+      }
+    </div>
   </div>
 </div>
