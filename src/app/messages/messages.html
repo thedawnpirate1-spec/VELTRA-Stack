@@ -4,61 +4,63 @@
   <p role="alert">{{ t('Could not load messages. Try again.') }}</p>
   <button type="button" appButton="secondary" (click)="chats.load()">{{ t('Try again') }}</button>
 } @else {
-  @if (chats.conversations().length) {
-    <nav [attr.aria-label]="t('Chats')">
-      @for (item of chats.conversations(); track item.id) {
-        <button
-          type="button"
-          [class.active]="item.id === chat()?.id"
-          [attr.aria-current]="item.id === chat()?.id ? 'true' : null"
-          [title]="item.name + ' · ' + item.team_name"
-          (click)="show(item.id)"
-        >
-          <app-avatar [name]="item.name" aria-hidden="true" />
-          {{ item.kind === 'team' ? item.name : firstName(item.name) }}
-          <app-unread-count [value]="item.unread" />
-        </button>
-      }
-      @for (person of chats.newPeople(); track person.membership) {
-        <button
-          type="button"
-          [title]="person.name + ' · ' + person.team_name"
-          (click)="start(person)"
-        >
-          <app-avatar [name]="person.name" aria-hidden="true" />
-          {{ firstName(person.name) }}
-        </button>
-      }
-    </nav>
-  } @else if (!room()) {
-    <p>
-      {{
-        t(
-          'Messages work within a team. Create one or accept an invitation, then you can write to each other here.'
-        )
-      }}
-    </p>
-    <a routerLink="/workspaces" appButton="secondary">{{ t('Manage teams') }}</a>
-  }
-  @if (room(); as room) {
-    @if (chat(); as chat) {
-      <header>
-        <app-avatar [name]="chat.name" aria-hidden="true" />
-        <h2>{{ chat.name }}</h2>
-        <small>{{
-          chat.kind === 'team' ? t('{count} people', { count: chat.size }) : chat.team_name
-        }}</small>
-      </header>
-    }
-    @if (chats.isDemo()) {
-      <p class="notice">
-        {{ t('Sample chat: Only you see your messages. They are gone after a reload.') }}
+  <div class="chats">
+    @if (chats.conversations().length) {
+      <nav [attr.aria-label]="t('Chats')">
+        @for (item of chats.conversations(); track item.id) {
+          <button
+            type="button"
+            [class.active]="item.id === chat()?.id"
+            [attr.aria-current]="item.id === chat()?.id ? 'true' : null"
+            [title]="item.name + ' · ' + item.team_name"
+            (click)="show(item.id)"
+          >
+            <app-avatar [name]="item.name" aria-hidden="true" />
+            {{ item.kind === 'team' ? item.name : firstName(item.name) }}
+            <app-unread-count [value]="item.unread" />
+          </button>
+        }
+        @for (person of chats.newPeople(); track person.membership) {
+          <button
+            type="button"
+            [title]="person.name + ' · ' + person.team_name"
+            (click)="start(person)"
+          >
+            <app-avatar [name]="person.name" aria-hidden="true" />
+            {{ firstName(person.name) }}
+          </button>
+        }
+      </nav>
+    } @else if (!room()) {
+      <p>
+        {{
+          t(
+            'Messages work within a team. Create one or accept an invitation, then you can write to each other here.'
+          )
+        }}
       </p>
+      <a routerLink="/workspaces" appButton="secondary">{{ t('Manage teams') }}</a>
     }
-    <app-chat-history
-      [room]="room"
-      [isTeam]="chat()?.kind === 'team'"
-      [canModerate]="!!chat()?.can_moderate"
-    />
-  }
+    @if (room(); as room) {
+      @if (chat(); as chat) {
+        <header>
+          <app-avatar [name]="chat.name" aria-hidden="true" />
+          <h2>{{ chat.name }}</h2>
+          <small>{{
+            chat.kind === 'team' ? t('{count} people', { count: chat.size }) : chat.team_name
+          }}</small>
+        </header>
+      }
+      @if (chats.isDemo()) {
+        <p class="notice">
+          {{ t('Sample chat: Only you see your messages. They are gone after a reload.') }}
+        </p>
+      }
+      <app-chat-history
+        [room]="room"
+        [isTeam]="chat()?.kind === 'team'"
+        [canModerate]="!!chat()?.can_moderate"
+      />
+    }
+  </div>
 }

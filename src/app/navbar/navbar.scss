@@ -246,8 +246,10 @@ aside {
 
     app-unread-count {
       position: absolute;
-      top: 1px;
-      left: calc(50% + 6px);
+      top: 2px;
+      left: calc(50% + 5px);
+      --count-text: var(--color-on-fill);
+      --count-fill: var(--color-fill);
     }
   }
 }

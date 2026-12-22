@@ -214,8 +214,8 @@ h2 {
   font-weight: 680;
   line-height: 1.4;
   text-align: center;
-  color: var(--color-accent);
-  background: var(--color-tint);
+  color: var(--count-text, var(--color-accent));
+  background: var(--count-fill, var(--color-tint));
 }
 
 /* Text link with an arrow below a list. */

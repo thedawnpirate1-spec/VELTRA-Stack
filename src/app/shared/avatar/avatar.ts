@@ -6,7 +6,7 @@ import { getContactColor, getContactInitials, getInitials } from '../../core/uti
 @Component({
   selector: 'app-avatar',
   template: '{{ initials() }}',
-  host: { '[style.background-color]': 'color()' },
+  host: { '[style.background]': 'color()' },
   styles: `
     :host {
       flex: none;

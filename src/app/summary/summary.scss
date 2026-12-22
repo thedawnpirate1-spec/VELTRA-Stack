@@ -4,7 +4,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: clamp(214px, 18vw, 330px);
+  min-height: clamp(200px, 14vw, 290px);
   overflow: hidden;
   border: 1px solid #353d68;
   border-radius: var(--radius);
@@ -29,7 +29,7 @@
   z-index: 1;
   /* Ends before the moon, so the greeting stays readable. */
   max-width: 60%;
-  padding: clamp(20px, 2.6vw, 44px);
+  padding: clamp(18px, 1.6vw, 36px) clamp(20px, 2.6vw, 44px);
 
   h2 {
     overflow-wrap: anywhere;
@@ -180,7 +180,7 @@
 @media (max-width: $drawer-breakpoint - 1px) {
   .hero {
     align-items: flex-end;
-    min-height: clamp(270px, 68vw, 340px);
+    min-height: clamp(230px, 54vw, 300px);
 
     &::after {
       background: linear-gradient(0deg, #141933 22%, #141933c4 48%, transparent 85%);

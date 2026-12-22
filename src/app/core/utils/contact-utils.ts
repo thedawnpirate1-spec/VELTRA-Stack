@@ -1,10 +1,12 @@
 import { Contact, NewContact } from '../models/contact.model';
 
-const GOLDEN_ANGLE = 137.508;
+/** Soft tones that suit the night colors: violet, cyan, peach, pink, blue and mint. */
+const AVATAR_HUES = [258, 195, 24, 328, 222, 165];
 
-/** Light, evenly saturated tone, so dark initials stay readable on every hue. */
-function avatarColor(hue: number): string {
-  return `hsl(${hue % 360}, 70%, 74%)`;
+/** Light gradient, so dark initials stay readable on every tone. */
+function avatarColor(index: number): string {
+  const hue = AVATAR_HUES[index % AVATAR_HUES.length];
+  return `linear-gradient(145deg, hsl(${hue}, 85%, 86%), hsl(${hue}, 72%, 74%))`;
 }
 
 /** Builds a two-letter initials string (e.g. "SM") from a contact's name. */
@@ -33,7 +35,7 @@ export function getInitials(name: string): string {
 export function getContactColor(contact: Contact | NewContact | string | null): string {
   if (!contact) return avatarColor(0);
   if (typeof contact === 'object' && 'color_index' in contact) {
-    return avatarColor(contact.color_index * GOLDEN_ANGLE);
+    return avatarColor(contact.color_index);
   }
   const name =
     typeof contact === 'string' ? contact : (contact.first_name || '') + (contact.last_name || '');
