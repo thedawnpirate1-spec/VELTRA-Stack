@@ -23,9 +23,15 @@ export class TaskService {
       }
       return this.tasksCache;
     }
-    const data = await api<Task[]>('tasks/');
-    this.tasksCache = this.sortTasks(data as Task[]);
+    this.tasksCache = this.sortTasks(await this.fetchTasks());
     return this.tasksCache;
+  }
+
+  /** Reads again when tasks or the account changed while the answer was on its way. */
+  private async fetchTasks(): Promise<Task[]> {
+    const changes = this.changes;
+    const tasks = await api<Task[]>('tasks/');
+    return changes === this.changes ? tasks : this.fetchTasks();
   }
 
   /** Fetches a single task by id, preferring the in-memory cache when available. */

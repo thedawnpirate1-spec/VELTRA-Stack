@@ -8,6 +8,8 @@
           [attr.aria-label]="t('Done: {title}', { title: task.title })"
           [checked]="task.status === 'done'"
           [disabled]="readOnly()"
+          [attr.aria-disabled]="board.saving().has(task.id)"
+          (click)="ignoreWhileSaving(task, $event)"
           (change)="toggle(task, box)"
         />
       </label>

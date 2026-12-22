@@ -189,6 +189,7 @@ test('two members switch boards, reset a password and remove only one account', 
   await expect(page.getByText('Name saved.')).toBeVisible();
   await logout(page);
   await page.getByText('Forgot password?').click();
+  await expect(page.getByRole('heading', { name: 'Forgot password?' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(second);
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByText(/If an active account/)).toBeVisible();
@@ -528,6 +529,18 @@ test('private and team projects keep data and tab selections separate', async ({
   await spaces.click();
   await click('Private projects');
   await click('Open board');
+  await expect(spaces).toContainText('Private client / Notes');
+  const sidebar = page.getByRole('region', { name: 'Projects and boards' });
+  await expect(sidebar).toContainText('Private client');
+  await logout(page);
+  const stranger = 'stranger-' + Date.now() + '@example.com';
+  await register(page, stranger, password);
+  await login(page, stranger, password);
+  await expect(sidebar).toContainText('Private board');
+  await expect(sidebar).not.toContainText('Private client');
+  await logout(page);
+  await login(page, email, password);
+  await sidebar.getByRole('button', { name: 'Private client Notes' }).click();
   await expect(spaces).toContainText('Private client / Notes');
   const other = await page.context().newPage();
   await other.goto('/join/board');
@@ -923,7 +936,9 @@ test('member finishes tasks in Today, recovers from a conflict and switches the 
   await expect(check).not.toBeChecked();
   await expect(page.getByText('Far away task')).toHaveCount(0);
 
-  // Someone else changes the task after this page loaded it.
+  // Someone else changes the task after this page loaded it. The page reads its tasks once more in
+  // the background, so wait for that. Otherwise it may already know the new version.
+  await page.waitForLoadState('networkidle');
   const tasks = await (await page.request.get('/api/join/tasks/')).json();
   const task = tasks.find((row: { title: string }) => row.title === 'Water the plants');
   const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'join_csrf');
@@ -949,6 +964,7 @@ test('member finishes tasks in Today, recovers from a conflict and switches the 
   await page.getByRole('button', { name: 'Deutsch' }).click();
   await expect(page.getByRole('heading', { name: '\u00dcbersicht' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page).toHaveTitle(/\u00dcbersicht/);
   await page.goto('/join/workspaces');
   await page.getByRole('button', { name: 'Privates Board \u00f6ffnen' }).click();
   await expect(page).toHaveURL(/\/summary$/);
@@ -971,6 +987,11 @@ test('guest finds a task by keyboard and never asks for notifications', async ({
   await expect(page.getByRole('dialog', { name: 'Plan the portfolio relaunch' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('Control+k');
+  await expect(search.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.type('mobile');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Test the mobile board' })).toBeVisible();
   expect(requests.filter((url) => /notifications|mentions/.test(url))).toEqual([]);
 });
 
@@ -988,4 +1009,10 @@ test('mobile menu works with the keyboard and gives the focus back', async ({ pa
   await page.keyboard.press('Escape');
   await expect(footer).toBeHidden();
   await expect(toggle).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(footer).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.getByRole('link', { name: 'Add task' }).click();
+  await expect(page).toHaveURL(/\/add-task$/);
 });

@@ -17,11 +17,11 @@ import { drawerOpen, sidebarCollapsed, toggleSidebar } from '../core/services/sh
 import {
   activeBoard,
   activeName,
-  activeTeam,
   catalog,
   openBoard,
   Project,
   updateBoard,
+  watchCatalogOwner,
 } from '../core/services/workspace';
 import { Icon, IconName } from '../shared/icon/icon';
 import { Logo } from '../shared/logo/logo';
@@ -75,7 +75,7 @@ export class Navbar {
       .subscribe(() => drawerOpen.set(false));
 
     effect(() => {
-      if (this.auth.member() && catalog() === null) void this.loadProjects(activeTeam());
+      if (this.auth.member() && catalog() === null) void this.loadProjects();
     });
   }
 
@@ -102,10 +102,11 @@ export class Navbar {
     this.mentions.open();
   }
 
-  private async loadProjects(team: string | null) {
+  private async loadProjects() {
+    const isSameOwner = watchCatalogOwner();
     try {
       const projects = await api<Project[]>('projects/');
-      if (team === activeTeam()) updateBoard(projects);
+      if (isSameOwner()) updateBoard(projects);
     } catch {
       // The page itself reports connection problems. The list stays empty until the next reload.
     }

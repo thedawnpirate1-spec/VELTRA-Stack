@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
+  clearCatalog,
   selectTeam,
   activeTeam,
   Team,
@@ -103,6 +104,7 @@ export class AuthService {
   }
   private clearCaches() {
     selectTeam();
+    clearCatalog();
     this.channel?.postMessage('changed');
     this.member.set(false);
     this.tasks.clearCache();

@@ -8,7 +8,8 @@ import {
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../core/services/toast.service';
@@ -34,6 +35,7 @@ export class Board implements OnInit {
   savingOrder = false;
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
   private changeDetectorRef = inject(ChangeDetectorRef);
 
   searchTerm = '';
@@ -50,11 +52,15 @@ export class Board implements OnInit {
   columns = this.groupByStatus([]);
 
   ngOnInit() {
-    const params = this.route.snapshot.queryParamMap;
-    const comment = Number(params.get('comment'));
-    if (params.get('task') && Number.isSafeInteger(comment) && comment > 0)
-      this.commentId = comment;
-    void this.loadTasks(params.get('task'));
+    if (!this.route.snapshot.queryParamMap.has('task')) void this.loadTasks();
+    // The search can ask for a task while the board is already open.
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const task = params.get('task');
+      if (!task) return;
+      const comment = Number(params.get('comment'));
+      this.commentId = Number.isSafeInteger(comment) && comment > 0 ? comment : null;
+      void this.loadTasks(task);
+    });
   }
 
   /** Loads all tasks and re-groups the columns whenever a background revalidation refreshes them. */

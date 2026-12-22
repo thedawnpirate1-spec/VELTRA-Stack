@@ -26,6 +26,11 @@ export class TaskChecklist {
     return task.status !== 'done' && !!task.due_date && task.due_date < getTodayIsoString();
   }
 
+  /** Keeps the box as it is, but focusable, until the previous change has arrived. */
+  protected ignoreWhileSaving(task: Task, click: Event): void {
+    if (this.board.saving().has(task.id)) click.preventDefault();
+  }
+
   protected async toggle(task: Task, checkbox: HTMLInputElement) {
     await this.board.setDone(task, checkbox.checked);
     // The browser ticks the box right away. If saving failed, show the stored state again.

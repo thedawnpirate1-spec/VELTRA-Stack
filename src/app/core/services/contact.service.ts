@@ -6,6 +6,8 @@ import { Contact, NewContact } from '../models/contact.model';
 @Injectable({ providedIn: 'root' })
 export class ContactService {
   private contactsCache: Contact[] | null = null;
+  /** Counts resets, so a late answer never fills the cache of the next account or team. */
+  private resets = 0;
 
   /**
    * Returns cached contacts immediately (revalidating in the background), or fetches fresh.
@@ -23,9 +25,10 @@ export class ContactService {
       }
       return this.contactsCache;
     }
-    const data = await api<Contact[]>('contacts/');
-    this.contactsCache = this.sortContacts(data as Contact[]);
-    return this.contactsCache;
+    const resets = this.resets;
+    const contacts = this.sortContacts(await api<Contact[]>('contacts/'));
+    if (resets === this.resets) this.contactsCache = contacts;
+    return contacts;
   }
 
   /** Creates a contact and keeps the in-memory cache in sync. */
@@ -66,6 +69,7 @@ export class ContactService {
 
   /** Drops the in-memory contacts cache, forcing the next read to hit the database. */
   clearCache() {
+    this.resets++;
     this.contactsCache = null;
   }
 
@@ -83,8 +87,10 @@ export class ContactService {
    * the cache and notifies the caller.
    */
   private async revalidateContacts(onRevalidate: (contacts: Contact[]) => void): Promise<void> {
+    const resets = this.resets;
     try {
       const data = await api<Contact[]>('contacts/');
+      if (resets !== this.resets) return;
       const freshContacts = this.sortContacts(data as Contact[]);
 
       const hasChanged = JSON.stringify(this.contactsCache) !== JSON.stringify(freshContacts);

@@ -12,6 +12,7 @@ import {
   selectTeam,
   Team,
   updateBoard,
+  watchCatalogOwner,
 } from '../core/services/workspace';
 
 @Component({
@@ -43,6 +44,7 @@ export class Projects implements OnInit {
     this.busy.set(true);
     this.message.set('');
     const teamId = this.team()?.id ?? null;
+    const isSameOwner = watchCatalogOwner();
     try {
       if (path) {
         await api(path, method, values, teamId);
@@ -55,7 +57,7 @@ export class Projects implements OnInit {
       }
       const rows = await api<Project[]>('projects/', 'GET', undefined, teamId);
       this.projects.set(rows);
-      if (teamId === activeTeam()) updateBoard(rows);
+      if (teamId === activeTeam() && isSameOwner()) updateBoard(rows);
       if (path) this.message.set('Changes saved.');
     } catch (error) {
       this.message.set(

@@ -2,7 +2,7 @@
   class="select"
   (appClickOutside)="isOpen.set(false)"
   (focusout)="onFocusOut($event)"
-  (keydown.escape)="isOpen() && closeToTrigger($event)"
+  (keydown.escape)="onEscape($event)"
 >
   <button
     #trigger

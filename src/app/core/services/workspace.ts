@@ -54,6 +54,19 @@ export function selectBoard(project?: Project, board?: Board) {
 
 /** Projects of the selected workspace, `null` until they are loaded. */
 export const catalog = signal<Project[] | null>(null);
+let catalogGeneration = 0;
+
+/** Forgets the projects. Needed for every change of team or account. */
+export function clearCatalog() {
+  catalogGeneration++;
+  catalog.set(null);
+}
+
+/** Returns a check that turns false as soon as the team or the account has changed. */
+export function watchCatalogOwner(): () => boolean {
+  const generation = catalogGeneration;
+  return () => generation === catalogGeneration;
+}
 
 /** Opens a board of the selected workspace. The reload drops all data of the previous board. */
 export function openBoard(project?: Project, board?: Board) {
@@ -84,7 +97,7 @@ export function selectTeam(team?: Team, refresh = false) {
   const lostAccess = refresh && !!activeTeam() && !team;
   if (!refresh || (team?.id ?? null) !== activeTeam()) selectBoard();
   if (lostAccess) unavailable.set(true);
-  if ((team?.id ?? null) !== activeTeam()) catalog.set(null);
+  if ((team?.id ?? null) !== activeTeam()) clearCatalog();
   if (team) {
     sessionStorage.setItem('joinTeam', team.id);
     sessionStorage.setItem('joinTeamName', team.name);

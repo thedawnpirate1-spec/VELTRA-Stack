@@ -84,8 +84,9 @@ export class Mentions {
 
   dismiss() {
     this.opened.set(false);
-    // Closing a slow request must not navigate away after the dialog is dismissed.
-    if (this.saving()) {
+    // Closing a slow request must not navigate away later. Leaving an older page returns to the
+    // newest mentions, which the overview shows.
+    if (this.saving() || this.olderPage) {
       this.generation++;
       this.saving.set(false);
       void this.refresh();

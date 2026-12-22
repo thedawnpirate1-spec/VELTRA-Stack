@@ -95,8 +95,14 @@ export class SelectList {
   }
 
   /** Closes the list and puts the focus back, so keyboard users keep their place. */
-  protected closeToTrigger(event?: Event) {
-    event?.stopPropagation();
+  /** Escape closes an open list first. Only the next Escape reaches the dialog around it. */
+  protected onEscape(event: Event): void {
+    if (!this.isOpen()) return;
+    event.stopPropagation();
+    this.closeToTrigger();
+  }
+
+  protected closeToTrigger() {
     this.isOpen.set(false);
     this.trigger().nativeElement.focus();
   }
