@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatDateTime, formatDay, t, Text } from '../core/i18n/language';
+import { formatDateTime, formatDay, formatShortDay, t, Text } from '../core/i18n/language';
 import { TaskStatus } from '../core/models/task.model';
 import { AuthService } from '../core/services/auth-service';
 import { BoardTasks } from '../core/services/board-tasks';
@@ -32,7 +32,6 @@ export class Summary implements OnInit {
   protected readonly mentions = inject(Mentions);
   protected readonly t = t;
   protected readonly formatDateTime = formatDateTime;
-  protected readonly formatDay = formatDay;
   protected readonly getInitials = getInitials;
   protected readonly readOnly = readOnly;
 
@@ -52,7 +51,10 @@ export class Summary implements OnInit {
     () => this.openTasks().filter((task) => task.priority === 'urgent').length,
   );
   /** Tasks are sorted by date, so the first one with a date is due next. */
-  readonly nextDeadline = computed(() => this.openTasks().find((task) => task.due_date)?.due_date);
+  readonly nextDeadline = computed(() => {
+    const day = this.openTasks().find((task) => task.due_date)?.due_date;
+    return day ? formatShortDay(day) : '–';
+  });
 
   readonly statusCounts = computed(() =>
     STATUSES.map((status) => ({

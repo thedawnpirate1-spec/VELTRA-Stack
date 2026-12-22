@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { APP_NAME } from '../../core/brand';
 
+const [FAMILY, PRODUCT] = APP_NAME.split(' ');
+
 /** Name and mark of the product. The V is a solid arm and a stack of task cards; public/favicon.svg shows the same mark. */
 @Component({
   selector: 'app-logo',
@@ -11,7 +13,9 @@ import { APP_NAME } from '../../core/brand';
       <polygon fill="#94adff" points="19.38,12.5 26.88,12.5 23.47,18.8 15.97,18.8" />
       <polygon fill="#5f76dc" points="16.85,20.5 22.55,20.5 19.7,25.78" />
     </svg>
-    <span class="name" [class.hidden]="markOnly()">{{ name }}</span>
+    <span class="name" [class.hidden]="markOnly()"
+      >{{ family }} <span class="product">{{ product }}</span></span
+    >
   `,
   styles: `
     :host {
@@ -28,10 +32,15 @@ import { APP_NAME } from '../../core/brand';
     }
 
     .name {
-      font: 600 clamp(16px, 1.3vw, 22px) / 1.1 var(--font-heading);
-      letter-spacing: -0.03em;
+      font: 700 clamp(16px, 1.25vw, 21px) / 1.1 var(--font-family);
+      letter-spacing: -0.01em;
       white-space: nowrap;
       color: var(--color-text);
+    }
+
+    .product {
+      font-weight: 450;
+      color: var(--color-accent);
     }
 
     .hidden {
@@ -45,5 +54,6 @@ import { APP_NAME } from '../../core/brand';
 })
 export class Logo {
   readonly markOnly = input(false);
-  protected readonly name = APP_NAME;
+  protected readonly family = FAMILY;
+  protected readonly product = PRODUCT;
 }

@@ -52,6 +52,16 @@ export function formatDay(
   return isNaN(day.getTime()) ? isoDay : day.toLocaleDateString(locale(), options);
 }
 
+/** Compact day for lists such as "14 Feb". Other years are spelled out, so a far date is not mistaken for a near one. */
+export function formatShortDay(isoDay: string): string {
+  const isThisYear = isoDay.startsWith(`${new Date().getFullYear()}-`);
+  return formatDay(isoDay, {
+    day: 'numeric',
+    month: 'short',
+    year: isThisYear ? undefined : 'numeric',
+  });
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
 }

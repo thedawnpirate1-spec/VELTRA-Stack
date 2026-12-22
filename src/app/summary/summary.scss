@@ -58,30 +58,38 @@
 
 .figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
-  gap: 4px 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 0.8vw, 14px);
   margin-top: clamp(12px, 1.4vw, 22px);
   list-style: none;
 
   a {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    min-height: 44px;
-    padding: 9px 10px;
-    border-radius: 10px;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    padding: clamp(10px, 0.9vw, 16px) clamp(12px, 1.1vw, 20px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
     font-size: 14px;
     text-decoration: none;
     color: var(--color-text-muted);
+    background: var(--color-surface);
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
 
     &:hover {
-      color: var(--color-accent);
+      border-color: var(--color-accent);
       background: var(--color-tint);
     }
   }
 
   strong {
-    font: 400 clamp(19px, 1.6vw, 22px)/1.2 var(--font-heading);
+    font-size: clamp(19px, 1.5vw, 26px);
+    font-weight: 620;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     color: var(--color-text);
   }
@@ -162,8 +170,10 @@
   display: flex;
   align-items: flex-start;
   gap: 13px;
-  width: 100%;
-  padding: 14px 6px;
+  /* The hover area is wider than the text, so the text keeps its line with the heading. */
+  width: calc(100% + 20px);
+  padding: 14px 10px;
+  margin-inline: -10px;
   border: none;
   border-top: 1px solid var(--color-line);
   text-align: left;
@@ -222,6 +232,10 @@
 }
 
 @media (max-width: 1024px) {
+  .figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;

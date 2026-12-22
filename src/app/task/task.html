@@ -30,9 +30,7 @@
     <div class="bottom">
       <app-avatar-row [contacts]="assignedContacts" />
       @if (task.due_date; as date) {
-        <time [attr.datetime]="date">{{
-          formatDay(date, { day: 'numeric', month: 'short' })
-        }}</time>
+        <time [attr.datetime]="date">{{ formatShortDay(date) }}</time>
       }
     </div>
   }

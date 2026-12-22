@@ -23,21 +23,21 @@
     <ul class="figures" [attr.aria-label]="t('Key figures')">
       @for (entry of statusCounts(); track entry.label) {
         <li>
-          <a routerLink="/board"
-            ><strong>{{ entry.count }}</strong> {{ t(entry.label) }}</a
-          >
+          <a routerLink="/board">
+            <strong>{{ entry.count }}</strong>
+            {{ t(entry.label) }}
+          </a>
         </li>
       }
       <li>
-        <a routerLink="/board"
-          ><strong class="urgent">{{ urgentCount() }}</strong> {{ t('Urgent') }}</a
-        >
+        <a routerLink="/board">
+          <strong [class.urgent]="urgentCount() > 0">{{ urgentCount() }}</strong>
+          {{ t('Urgent') }}
+        </a>
       </li>
       <li>
         <a routerLink="/board">
-          <strong>{{
-            nextDeadline() ? formatDay(nextDeadline()!, { day: 'numeric', month: 'short' }) : '–'
-          }}</strong>
+          <strong>{{ nextDeadline() }}</strong>
           {{ t('Next deadline') }}
         </a>
       </li>

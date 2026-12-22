@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatDay, t } from '../../core/i18n/language';
+import { formatShortDay, t } from '../../core/i18n/language';
 import { Task } from '../../core/models/task.model';
 import { BoardTasks } from '../../core/services/board-tasks';
 import { readOnly } from '../../core/services/workspace';
@@ -20,7 +20,7 @@ export class TaskChecklist {
   protected readonly board = inject(BoardTasks);
   protected readonly readOnly = readOnly;
   protected readonly t = t;
-  protected readonly formatDay = formatDay;
+  protected readonly formatShortDay = formatShortDay;
 
   protected isOverdue(task: Task): boolean {
     return task.status !== 'done' && !!task.due_date && task.due_date < getTodayIsoString();

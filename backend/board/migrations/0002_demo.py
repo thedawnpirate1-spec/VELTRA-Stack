@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.db import migrations
+from django.utils import timezone
 
 
 def seed_demo(apps, schema_editor):
@@ -8,7 +11,7 @@ def seed_demo(apps, schema_editor):
     contact = Contact.objects.create(workspace="demo", first_name="Alex", email="alex@example.com")
     for status, title in [("todo", "Plan the portfolio relaunch"), ("in_progress", "Test the mobile board"), ("done", "Connect the board API")]:
         task = Task.objects.create(workspace="demo", title=title, priority="medium", status=status,
-                                   category="technical_task", due_date="2031-02-14")
+                                   category="technical_task", due_date=timezone.localdate() + timedelta(days=7))
         task.contacts.add(contact)
         Subtask.objects.create(workspace="demo", title="Review with the team", task=task, done=status == "done")
 

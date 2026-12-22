@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from 'vitest';
 import { GERMAN } from './german';
-import { formatDay, serverMessage, setLanguage, t } from './language';
+import { formatDay, formatShortDay, serverMessage, setLanguage, t } from './language';
 
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
@@ -37,4 +37,10 @@ it('formats a calendar day without shifting it', () => {
   expect(formatDay('2031-02-14')).toBe('14/02/2031');
   setLanguage('de');
   expect(formatDay('2031-02-14')).toBe('14.02.2031');
+});
+
+it('names the year of a short day unless it is the current one', () => {
+  setLanguage('de');
+  expect(formatShortDay(`${new Date().getFullYear()}-02-14`)).toBe('14. Feb.');
+  expect(formatShortDay('2031-02-14')).toBe('14. Feb. 2031');
 });
