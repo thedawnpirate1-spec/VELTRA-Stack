@@ -15,7 +15,7 @@ import { Subtask } from '../core/models/subtask.model';
 import { Contact } from '../core/models/contact.model';
 import { SubtaskService } from '../core/services/subtask.service';
 import { TaskService } from '../core/services/task.service';
-import { formatShortDay, t } from '../core/i18n/language';
+import { formatDue, t } from '../core/i18n/language';
 import { getPriorityIcon, PRIORITY_LABELS } from '../core/utils/task.utils';
 import { AvatarRow } from '../shared/avatar/avatar-row';
 import { CategoryTag } from '../shared/category-tag/category-tag';
@@ -35,7 +35,7 @@ export class Task implements OnChanges, OnInit, OnDestroy {
   private subtaskSub?: Subscription;
 
   protected readonly t = t;
-  protected readonly formatShortDay = formatShortDay;
+  protected readonly formatDue = formatDue;
   protected readonly getPriorityIcon = getPriorityIcon;
   protected readonly priorityLabels = PRIORITY_LABELS;
 

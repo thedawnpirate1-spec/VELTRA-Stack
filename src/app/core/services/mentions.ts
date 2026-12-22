@@ -121,7 +121,9 @@ export class Mentions {
     const teams = await api<Team[]>('teams/');
     const team = teams.find((t) => t.id === item.team);
     if (!team) throw new Error('Membership unavailable');
-    const projects = item.board ? await api<Project[]>('projects/', 'GET', undefined, team.id) : [];
+    const projects = item.board
+      ? await api<Project[]>('projects/', 'GET', undefined, { team: team.id })
+      : [];
     const project = projects.find(
       (p) => !p.archived && p.boards.some((b) => b.id === item.board && !b.archived),
     );

@@ -2,7 +2,13 @@
  * Returns today's date formatted as YYYY-MM-DD for standard date input [min] attribute.
  */
 export function getTodayIsoString(): string {
+  return getIsoDay(0);
+}
+
+/** Local calendar day as YYYY-MM-DD, `offset` days from today. */
+export function getIsoDay(offset: number): string {
   const date = new Date();
+  date.setDate(date.getDate() + offset);
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const dd = String(date.getDate()).padStart(2, '0');

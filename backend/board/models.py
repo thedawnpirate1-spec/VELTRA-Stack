@@ -29,6 +29,7 @@ class Task(BoardRow):
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
     due_date = models.DateField(null=True, blank=True)
+    due_time = models.TimeField(null=True, blank=True)
     priority = models.CharField(max_length=8, choices={x: x for x in ("urgent", "medium", "low")})
     status = models.CharField(max_length=20, default="todo", choices={x: x for x in ("todo", "in_progress", "await_feedback", "done")})
     category = models.CharField(max_length=20, blank=True, null=True, choices={x: x for x in ("user_story", "technical_task")})
@@ -149,6 +150,7 @@ class NamedItem(models.Model):
 
 class Project(NamedItem):
     workspace = models.CharField(max_length=64, db_index=True)
+    due_date = models.DateField(null=True, blank=True)
 
 
 class Board(NamedItem):

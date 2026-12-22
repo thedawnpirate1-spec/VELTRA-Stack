@@ -54,7 +54,6 @@ import { formatDay, t, Text } from '../core/i18n/language';
 })
 export class EditTask implements OnInit {
   protected readonly t = t;
-  protected readonly formatDay = formatDay;
   protected readonly getPriorityIcon = getPriorityIcon;
   protected readonly priorityLabels = PRIORITY_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
@@ -118,6 +117,7 @@ export class EditTask implements OnInit {
   editTitle = '';
   editDescription = '';
   editDueDate = '';
+  editDueTime = '';
   editPriority: Priority = 'medium';
   editContactIds: string[] = [];
   isAssignedDropdownOpen = false;
@@ -140,6 +140,12 @@ export class EditTask implements OnInit {
     } catch (e) {
       this.failed(e);
     }
+  }
+
+  /** Full due date with the time, if there is one. */
+  protected get dueLabel(): string {
+    if (!this.task?.due_date) return t('No due date');
+    return [formatDay(this.task.due_date), this.task.due_time].filter(Boolean).join(', ');
   }
 
   /** Today's date, used as the due-date input's minimum in edit mode. */
@@ -204,6 +210,7 @@ export class EditTask implements OnInit {
     this.editTitle = this.task.title;
     this.editDescription = this.task.description ?? '';
     this.editDueDate = this.task.due_date ?? '';
+    this.editDueTime = this.task.due_time ?? '';
     this.editPriority = this.task.priority;
     this.editContactIds = [...(this.task.contact_ids ?? [])];
     this.isEditMode = true;
@@ -284,6 +291,7 @@ export class EditTask implements OnInit {
         title: this.editTitle.trim(),
         description: this.editDescription.trim() || null,
         due_date: this.editDueDate || null,
+        due_time: (this.editDueDate && this.editDueTime) || null,
         priority: this.editPriority,
         contact_ids: this.editContactIds,
       });

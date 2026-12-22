@@ -1,4 +1,5 @@
 import { computed, signal } from '@angular/core';
+import { getIsoDay, getTodayIsoString } from '../utils/date.utils';
 import { GERMAN } from './german';
 
 export type Language = 'en' | 'de';
@@ -60,6 +61,14 @@ export function formatShortDay(isoDay: string): string {
     month: 'short',
     year: isThisYear ? undefined : 'numeric',
   });
+}
+
+/** Due date for lists: the time or "Today" for today, otherwise the day and the time if there is one. */
+export function formatDue(isoDay: string, time: string | null): string {
+  const today = getTodayIsoString();
+  if (isoDay === today) return time ?? t('Today');
+  const day = isoDay === getIsoDay(1) ? t('Tomorrow') : formatShortDay(isoDay);
+  return time ? `${day}, ${time}` : day;
 }
 
 export function formatDateTime(iso: string): string {

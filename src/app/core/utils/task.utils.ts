@@ -32,9 +32,18 @@ export function matchesSearch(task: Task, term: string): boolean {
   return `${task.title}\n${task.description ?? ''}`.toLowerCase().includes(needle);
 }
 
-/** Earliest due date first, tasks without a date last. Returns a new array. */
+/** Earliest first. Within a day tasks without a time come last, tasks without a date at the very end. */
+export function compareDue(a: Task, b: Task): number {
+  return dueKey(a).localeCompare(dueKey(b));
+}
+
+function dueKey(task: Task): string {
+  return `${task.due_date ?? '9999'} ${task.due_time ?? '99'}`;
+}
+
+/** Tasks that are due first come first. Returns a new array. */
 export function sortByDueDate(tasks: readonly Task[]): Task[] {
-  return [...tasks].sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'));
+  return [...tasks].sort(compareDue);
 }
 
 /** Due today or earlier. */

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
-import { t, Text } from '../core/i18n/language';
+import { formatShortDay, t, Text } from '../core/i18n/language';
 import { api } from '../core/services/api';
 import { AuthService } from '../core/services/auth-service';
 import { Mentions } from '../core/services/mentions';
@@ -50,6 +50,7 @@ export class Navbar {
   protected readonly auth = inject(AuthService);
   protected readonly mentions = inject(Mentions);
   protected readonly t = t;
+  protected readonly formatShortDay = formatShortDay;
   protected readonly links = MAIN_LINKS;
   protected readonly drawerOpen = drawerOpen;
   protected readonly collapsed = sidebarCollapsed;
@@ -62,6 +63,7 @@ export class Navbar {
   protected readonly projects = computed(() =>
     (catalog() ?? [])
       .filter((project) => !project.archived)
+      .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'))
       .map((project) => ({
         project,
         boards: project.boards.filter((board) => !board.archived),

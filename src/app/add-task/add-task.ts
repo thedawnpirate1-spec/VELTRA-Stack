@@ -70,6 +70,7 @@ export class AddTask implements OnInit {
   title = '';
   description = '';
   due_date = '';
+  due_time = '';
   priority: Priority = 'medium';
   category: Category | null = null;
   readonly categoryOptions = computed<SelectOption[]>(() =>
@@ -180,6 +181,7 @@ export class AddTask implements OnInit {
     this.title = '';
     this.description = '';
     this.due_date = '';
+    this.due_time = '';
     this.priority = 'medium';
     this.category = null;
     this.selectedContactIds = [];
@@ -224,6 +226,7 @@ export class AddTask implements OnInit {
       title: this.title.trim(),
       description: this.description.trim() || null,
       due_date: this.due_date || null,
+      due_time: (this.due_date && this.due_time) || null,
       priority: this.priority,
       category: this.category,
       status: this.initialStatus,

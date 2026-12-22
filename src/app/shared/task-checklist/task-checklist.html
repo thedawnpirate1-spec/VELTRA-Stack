@@ -20,7 +20,7 @@
           @if (isOverdue(task)) {
             <span class="hint">{{ t('Overdue') }}</span>
           }
-          {{ formatShortDay(date) }}
+          {{ formatDue(date, task.due_time) }}
         </time>
       }
     </li>

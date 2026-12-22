@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from 'vitest';
 import { GERMAN } from './german';
-import { formatDay, formatShortDay, serverMessage, setLanguage, t } from './language';
+import { getIsoDay } from '../utils/date.utils';
+import { formatDay, formatDue, formatShortDay, serverMessage, setLanguage, t } from './language';
 
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
@@ -43,4 +44,12 @@ it('names the year of a short day unless it is the current one', () => {
   setLanguage('de');
   expect(formatShortDay(`${new Date().getFullYear()}-02-14`)).toBe('14. Feb.');
   expect(formatShortDay('2031-02-14')).toBe('14. Feb. 2031');
+});
+
+it('shows the time of a due date, and names today and tomorrow', () => {
+  setLanguage('de');
+  expect(formatDue(getIsoDay(0), '09:30')).toBe('09:30');
+  expect(formatDue(getIsoDay(0), null)).toBe('Heute');
+  expect(formatDue(getIsoDay(1), '09:30')).toBe('Morgen, 09:30');
+  expect(formatDue('2031-02-14', null)).toBe('14. Feb. 2031');
 });

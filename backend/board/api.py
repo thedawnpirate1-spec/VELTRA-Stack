@@ -24,6 +24,22 @@ class TaskSerializer(serializers.ModelSerializer):
     subtask_titles = serializers.ListField(
         child=serializers.CharField(max_length=255), required=False, write_only=True,
     )
+    due_time = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"], required=False, allow_null=True)
+
+    def validate(self, values):
+        """A time needs a day. The previous release can leave a time behind when it clears the day."""
+        stored_date = self.instance.due_date if self.instance else None
+        if values.get("due_time") and not values.get("due_date", stored_date):
+            raise serializers.ValidationError({"due_time": "Choose a due date first."})
+        if stored_date is None or not values.get("due_date", stored_date):
+            values.setdefault("due_time", None)
+        return values
+
+    def to_representation(self, task):
+        data = super().to_representation(task)
+        if task.due_date is None:
+            data["due_time"] = None
+        return data
 
     def validate_subtask_titles(self, titles):
         if self.instance is not None:

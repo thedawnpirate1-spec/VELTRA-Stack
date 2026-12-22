@@ -96,6 +96,14 @@ aside {
     font-weight: 450;
     color: var(--color-text-muted);
   }
+
+  time {
+    flex: none;
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 450;
+    color: var(--color-text-muted);
+  }
 }
 
 .label {
@@ -188,6 +196,7 @@ aside {
 
     .label,
     .count,
+    time,
     .foot,
     .projects h2 {
       display: none;

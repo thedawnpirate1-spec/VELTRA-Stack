@@ -14,6 +14,8 @@ export interface Task {
   title: string;
   description: string | null;
   due_date: string | null;
+  /** Local time such as "14:30". Only set together with a due date. */
+  due_time: string | null;
   priority: Priority;
   status: TaskStatus;
   category: Category | null;

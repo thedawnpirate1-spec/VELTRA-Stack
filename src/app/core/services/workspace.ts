@@ -38,6 +38,7 @@ export interface Board {
   archived: boolean;
 }
 export interface Project extends Board {
+  due_date: string | null;
   boards: Board[];
 }
 export const activeBoard = signal(sessionStorage.getItem('joinBoard'));

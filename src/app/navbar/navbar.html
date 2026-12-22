@@ -67,6 +67,9 @@
             <span class="label"
               >{{ entry.project.name }}<small>{{ board.name }}</small></span
             >
+            @if (entry.project.due_date; as deadline) {
+              <time [attr.datetime]="deadline">{{ formatShortDay(deadline) }}</time>
+            }
           </button>
         }
       }

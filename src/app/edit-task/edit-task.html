@@ -36,7 +36,7 @@
       <dl>
         <div>
           <dt>{{ t('Due date') }}</dt>
-          <dd>{{ task.due_date ? formatDay(task.due_date) : t('No due date') }}</dd>
+          <dd>{{ dueLabel }}</dd>
         </div>
         <div>
           <dt>{{ t('Priority') }}</dt>
@@ -140,6 +140,15 @@
             name="dueDate"
             [min]="todayIso"
             [(ngModel)]="editDueDate"
+          />
+        </app-field>
+        <app-field label="Time (optional)">
+          <input
+            appFieldControl
+            type="time"
+            name="dueTime"
+            [(ngModel)]="editDueTime"
+            [disabled]="!editDueDate"
           />
         </app-field>
 

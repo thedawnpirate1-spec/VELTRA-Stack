@@ -1,33 +1,37 @@
 const prefix = '/api/join/';
 
+/** Reads or changes another workspace or board than the selected one. `null` means the private or main one. */
+export interface Scope {
+  team?: string | null;
+  board?: string | null;
+}
+
 export function api<T = void>(
   path: string,
   method?: string,
   body?: unknown,
-  catalogTeam?: string | null,
+  scope?: Scope,
 ): Promise<T>;
 export async function api(
   path: string,
   method = 'GET',
   body?: unknown,
-  catalogTeam?: string | null,
+  { team, board }: Scope = {},
 ): Promise<unknown> {
   const csrf = document.cookie
     .split('; ')
     .find((cookie) => cookie.startsWith('join_csrf='))
     ?.split('=')[1];
-  const team =
-    path.startsWith('projects/') && catalogTeam !== undefined
-      ? catalogTeam
-      : sessionStorage.getItem('joinTeam');
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'X-CSRFToken': csrf ?? '',
   };
-  const board = sessionStorage.getItem('joinBoard');
-  const data = /^(tasks|subtasks|contacts)\//.test(path);
-  if (team && (data || path.startsWith('projects/'))) headers['X-Join-Team'] = team;
-  if (data && board) headers['X-Join-Board'] = board;
+  const teamId = team === undefined ? sessionStorage.getItem('joinTeam') : team;
+  const boardId = board === undefined ? sessionStorage.getItem('joinBoard') : board;
+  const inBoard = /^(tasks|subtasks|contacts)\//.test(path);
+  const inWorkspace = inBoard || /^(projects|overview)\//.test(path);
+  if (inWorkspace && teamId) headers['X-Join-Team'] = teamId;
+  if (inBoard && boardId) headers['X-Join-Board'] = boardId;
   const response = await fetch(prefix + path, {
     method,
     headers,

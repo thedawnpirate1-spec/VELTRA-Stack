@@ -7,7 +7,7 @@
   <p role="status">{{ t(text) }}</p>
 }
 @if (canManage()) {
-  <form (ngSubmit)="run('projects/', { name: projectName })">
+  <form (ngSubmit)="run('projects/', { name: projectName, due_date: deadline || null })">
     <label
       >{{ t('Project name')
       }}<input
@@ -17,6 +17,10 @@
         required
         [(ngModel)]="projectName"
         [placeholder]="t('e.g. Studio website')"
+    /></label>
+    <label
+      >{{ t('Deadline (optional)')
+      }}<input class="field-control" type="date" name="deadline" [(ngModel)]="deadline"
     /></label>
     <button type="submit" appButton [disabled]="busy() || !projectName.trim()">
       {{ t('Create project') }}
@@ -31,18 +35,15 @@
         {{ project.name }}
         @if (project.archived) {
           <small>{{ t('Archived') }}</small>
+        } @else if (project.due_date) {
+          <small>{{ t('Deadline: {date}', { date: formatDay(project.due_date) }) }}</small>
         }
       </h4>
       @if (canManage()) {
         <div class="actions">
           @if (!project.archived) {
-            <button
-              type="button"
-              appButton="secondary"
-              [disabled]="busy()"
-              (click)="rename(project)"
-            >
-              {{ t('Rename project') }}
+            <button type="button" appButton="secondary" [disabled]="busy()" (click)="edit(project)">
+              {{ t('Edit project') }}
             </button>
           }
           <button
@@ -58,7 +59,7 @@
     </div>
     @if (!project.archived) {
       @if (editing() === project.id && canManage()) {
-        <form (ngSubmit)="run(path, { name: newName }, 'PATCH')">
+        <form (ngSubmit)="run(path, { name: newName, due_date: newDeadline || null }, 'PATCH')">
           <label
             >{{ t('New project name')
             }}<input
@@ -67,6 +68,10 @@
               maxlength="80"
               required
               [(ngModel)]="newName"
+          /></label>
+          <label
+            >{{ t('Deadline (optional)')
+            }}<input class="field-control" type="date" name="deadline" [(ngModel)]="newDeadline"
           /></label>
           <button type="submit" appButton [disabled]="busy() || !newName.trim()">
             {{ t('Save') }}
@@ -95,7 +100,7 @@
                     type="button"
                     appButton="secondary"
                     [disabled]="busy()"
-                    (click)="rename(board)"
+                    (click)="edit(board)"
                   >
                     {{ t('Rename board') }}
                   </button>

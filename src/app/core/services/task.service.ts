@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { api } from './api';
 import { Task, NewTask, TaskStatus } from '../models/task.model';
 import { Contact } from '../models/contact.model';
+import { compareDue } from '../utils/task.utils';
 
 /** Manages CRUD operations for tasks with a stale-while-revalidate in-memory cache. */
 @Injectable({ providedIn: 'root' })
@@ -165,12 +166,7 @@ export class TaskService {
     return tasks.sort((a, b) => {
       const posA = a.position ?? Number.MAX_SAFE_INTEGER;
       const posB = b.position ?? Number.MAX_SAFE_INTEGER;
-      if (posA !== posB) return posA - posB;
-
-      if (!a.due_date && !b.due_date) return 0;
-      if (!a.due_date) return 1;
-      if (!b.due_date) return -1;
-      return a.due_date.localeCompare(b.due_date);
+      return posA - posB || compareDue(a, b);
     });
   }
 

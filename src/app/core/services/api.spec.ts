@@ -74,12 +74,28 @@ it('can browse another catalog without changing the open board', async () => {
   vi.stubGlobal('fetch', request);
   sessionStorage.setItem('joinTeam', 'studio');
   sessionStorage.setItem('joinBoard', 'design');
-  await api('projects/', 'GET', undefined, null);
-  await api('projects/', 'GET', undefined, 'other');
+  await api('projects/', 'GET', undefined, { team: null });
+  await api('projects/', 'GET', undefined, { team: 'other' });
   await api('tasks/');
   const headers = request.mock.calls.map(([, options]) => options.headers);
   expect(headers[0]).not.toHaveProperty('X-Join-Team');
   expect(headers[1]['X-Join-Team']).toBe('other');
   expect(headers[1]).not.toHaveProperty('X-Join-Board');
   expect(headers[2]).toMatchObject({ 'X-Join-Team': 'studio', 'X-Join-Board': 'design' });
+});
+
+it('changes a task on another board or on the main board', async () => {
+  const request = vi.fn().mockImplementation(() => Promise.resolve(Response.json({})));
+  vi.stubGlobal('fetch', request);
+  sessionStorage.setItem('joinTeam', 'studio');
+  sessionStorage.setItem('joinBoard', 'design');
+  await api('tasks/1/', 'PATCH', {}, { board: 'launch' });
+  await api('tasks/1/', 'PATCH', {}, { board: null });
+  await api('overview/');
+  const headers = request.mock.calls.map(([, options]) => options.headers);
+  expect(headers[0]).toMatchObject({ 'X-Join-Team': 'studio', 'X-Join-Board': 'launch' });
+  expect(headers[1]['X-Join-Team']).toBe('studio');
+  expect(headers[1]).not.toHaveProperty('X-Join-Board');
+  expect(headers[2]['X-Join-Team']).toBe('studio');
+  expect(headers[2]).not.toHaveProperty('X-Join-Board');
 });

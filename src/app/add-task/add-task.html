@@ -67,6 +67,15 @@
           (blur)="markAsTouched('due_date')"
         />
       </app-field>
+      <app-field label="Time (optional)">
+        <input
+          appFieldControl
+          type="time"
+          name="due_time"
+          [(ngModel)]="due_time"
+          [disabled]="!due_date"
+        />
+      </app-field>
     </div>
 
     <div class="column">
