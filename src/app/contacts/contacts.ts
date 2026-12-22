@@ -6,7 +6,6 @@ import { t } from '../core/i18n/language';
 import { Button } from '../shared/button/button';
 import { ContactService } from '../core/services/contact.service';
 import { Contact, NewContact } from '../core/models/contact.model';
-import { isOwnContact as checkIsOwnContact } from '../core/utils/contact-utils';
 import { ContactDialog } from '../contact-dialog/contact-dialog';
 import { Avatar } from '../shared/avatar/avatar';
 
@@ -34,11 +33,6 @@ export class Contacts implements OnInit {
   dialogContact: Contact | null = null;
 
   selectedContact: Contact | null = null;
-
-  /** Whether a contact is the demo "logged in" contact, shown with a "(You)" label. */
-  isOwnContact(contact: Contact | null): boolean {
-    return checkIsOwnContact(contact);
-  }
 
   ngOnInit() {
     this.loadContacts();

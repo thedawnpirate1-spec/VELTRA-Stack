@@ -25,15 +25,6 @@ export function getInitials(name: string): string {
     .toUpperCase();
 }
 
-/** Identifies the demo "logged in" contact used to render the "(You)" label. */
-export function isOwnContact(contact: Contact | NewContact | null): boolean {
-  if (!contact) return false;
-  return (
-    (contact.first_name === 'Sofia' && contact.last_name === 'Müller') ||
-    contact.email === 'sofia@mueller.de'
-  );
-}
-
 /**
  * Derives a stable avatar color for a contact.
  * Saved contacts use their `color_index` on a golden-angle hue wheel;

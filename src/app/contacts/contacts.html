@@ -20,9 +20,6 @@
               <app-avatar [contact]="contact" />
               <span>
                 {{ contact.first_name }} {{ contact.last_name }}
-                @if (isOwnContact(contact)) {
-                  ({{ t('You') }})
-                }
                 <small>{{ contact.email }}</small>
               </span>
             </button>
@@ -42,12 +39,7 @@
       </button>
       <div class="person">
         <app-avatar [contact]="contact" />
-        <h2>
-          {{ contact.first_name }} {{ contact.last_name }}
-          @if (isOwnContact(contact)) {
-            ({{ t('You') }})
-          }
-        </h2>
+        <h2>{{ contact.first_name }} {{ contact.last_name }}</h2>
       </div>
       <dl>
         <dt>{{ t('Email') }}</dt>
