@@ -11,7 +11,7 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import upgrade
+from . import hosting, upgrade
 from .hosting import configure, mail_environment
 from .upgrade import backup_database, migrate_with_backup
 
@@ -25,8 +25,6 @@ class Hosting(SimpleTestCase):
         self.addCleanup(shutil.rmtree, self.home, ignore_errors=True)
         self.state = self.home / "join-private" / "state"
         self.state.mkdir(parents=True)
-        (self.home / "join-release" / "board").mkdir(parents=True)
-        (self.home / "join-release" / "board" / "wsgi.py").touch()
         (self.state / "secret").write_text("test-secret", encoding="ascii")
         self.database = self.state / "join.sqlite3"
         with closing(sqlite3.connect(self.database)) as db:
@@ -67,6 +65,7 @@ class Hosting(SimpleTestCase):
             self.assertEqual(os.environ["JOIN_SMTP_HOST"], "mail.example.test")
             self.assertEqual(os.environ["JOIN_REPLY_TO"], "kontakt@example.test")
             self.assertEqual(database, self.database)
+            self.assertEqual(sys.path[0], str(Path(hosting.__file__).resolve().parents[1]))
 
     def test_backup_is_verified_and_never_overwritten(self):
         target = self.state / "before-test.sqlite3"

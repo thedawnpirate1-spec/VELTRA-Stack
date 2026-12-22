@@ -22,13 +22,11 @@ def mail_environment(path):
 
 
 def configure(home=None):
-    """Point Django at the private state and code folders. Returns the database path."""
+    """Point Django at the private state and at the release folder this file belongs to. Returns the database path."""
     home = Path(home or Path.home())
-    private, release = home / "join-private", home / "join-release"
+    private, release = home / "join-private", Path(__file__).resolve().parents[1]
     state = private / "state"
     key, database = state / "secret", state / "join.sqlite3"
-    if not (release / "board" / "wsgi.py").is_file():
-        raise RuntimeError("Missing private Join installation")
     if not key.is_file() or not database.is_file():
         raise RuntimeError("Missing private Join state")
     os.environ.update(

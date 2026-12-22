@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Run once on the server during the maintenance window: python3 ~/join-release/join-migrate.py <label>"""
+"""Run once on the server during the maintenance window: python3 ~/<release folder>/join-migrate.py <label>"""
 import os
 import sys
 from pathlib import Path
@@ -7,7 +7,7 @@ from pathlib import Path
 
 def main():
     os.umask(0o077)
-    sys.path.insert(0, str(Path.home() / "join-release"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from board.hosting import configure
     database = configure()
     import django
@@ -15,7 +15,7 @@ def main():
     django.setup()
     from board.upgrade import migrate_with_backup
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python3 ~/join-release/join-migrate.py <new-label>")
+        raise SystemExit("Usage: python3 join-migrate.py <new-label>")
     print(migrate_with_backup(database, sys.argv[1]))
 
 
