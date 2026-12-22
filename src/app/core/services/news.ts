@@ -162,8 +162,11 @@ export class News {
   }
 
   private async fetchDownTo(oldest: number): Promise<NewsList> {
+    const request = this.request;
     let { results, next_before } = await this.fetchPage();
     for (let pages = 1; pages < MAX_PAGES && next_before && next_before > oldest; pages++) {
+      // Another filter or account is on screen by now, so this list is thrown away anyway.
+      if (request !== this.request) break;
       const older = await this.fetchPage(`?before=${next_before}`);
       results = [...results, ...older.results];
       next_before = older.next_before;

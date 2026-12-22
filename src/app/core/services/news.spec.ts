@@ -53,6 +53,23 @@ describe('News', () => {
     expect(news.next()).toBeNull();
   });
 
+  it('stops loading more pages when the filter changes in between', async () => {
+    request.mockResolvedValueOnce(page([4, 3], 3));
+    await news.show('all');
+    request.mockResolvedValueOnce(page([2, 1], null));
+    await news.loadOlder();
+    let answer!: (value: unknown) => void;
+    request.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const refreshing = news.refresh();
+    request.mockResolvedValueOnce({ results: [], next_before: null });
+    await news.show('mentions');
+    request.mockClear();
+    answer(page([4, 3], 3));
+    await refreshing;
+    expect(request).not.toHaveBeenCalled();
+    expect(news.entries()).toEqual([]);
+  });
+
   it('confirms only entries that were loaded', async () => {
     request.mockResolvedValueOnce(page([4, 3], 3));
     await news.show('all');
