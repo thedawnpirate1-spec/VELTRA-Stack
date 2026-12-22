@@ -36,7 +36,7 @@ export async function api(
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw Object.assign(new Error(error.detail ?? 'Join API request failed'), {
+    throw Object.assign(new Error(error.detail ?? 'API request failed'), {
       status: response.status,
       retryAfter: response.status === 429 ? Number(response.headers.get('Retry-After')) : undefined,
       body: error,

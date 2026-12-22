@@ -11,7 +11,7 @@ def seed_demo():
     for status, title in (
         ("todo", "Plan the portfolio relaunch"),
         ("in_progress", "Test the mobile board"),
-        ("done", "Connect the Join API"),
+        ("done", "Connect the board API"),
     ):
         task = Task.objects.create(
             workspace="demo", title=title, priority="medium", status=status,

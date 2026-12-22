@@ -954,6 +954,7 @@ test('member finishes tasks in Today, recovers from a conflict and switches the 
   await expect(check).toBeChecked();
 
   await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await page.waitForURL('**/summary');
   await expect(check).toBeChecked();
   await check.click();
   await expect(check).not.toBeChecked();
