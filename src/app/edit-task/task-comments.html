@@ -1,14 +1,14 @@
 @if (thread(); as discussion) {
   <section aria-labelledby="discussion-heading">
-    <h3 id="discussion-heading">Comments</h3>
+    <h3 id="discussion-heading">{{ t('Comments') }}</h3>
     @if (discussion.before() && !discussion.blocked()) {
       <button
         type="button"
-        class="secondary"
+        appButton="secondary"
         [disabled]="!!discussion.busy()"
         (click)="discussion.load(true)"
       >
-        Load earlier comments
+        {{ t('Load earlier comments') }}
       </button>
     }
     @for (row of discussion.rows(); track row.id) {
@@ -18,7 +18,7 @@
       >
         <header>
           <strong>{{ row.author }}</strong>
-          <time [attr.datetime]="row.created_at">{{ row.created_at | date: 'medium' }}</time>
+          <time [attr.datetime]="row.created_at">{{ formatDateTime(row.created_at) }}</time>
         </header>
         <p>{{ row.text }}</p>
         @for (person of row.mentions; track person.id) {
@@ -26,30 +26,31 @@
         }
       </article>
     }
-    @if (discussion.error()) {
-      <p role="alert">{{ discussion.error() }}</p>
+    @if (discussion.error(); as error) {
+      <p role="alert">{{ t(error) }}</p>
     }
     @if (!discussion.blocked()) {
       @if (discussion.busy() === 'load') {
-        <p role="status">Loading comments…</p>
+        <p role="status">{{ t('Loading comments…') }}</p>
       } @else if (discussion.loaded() && !discussion.rows().length) {
-        <p>No comments yet.</p>
+        <p>{{ t('No comments yet.') }}</p>
       }
       @if (discussion.more() || (!discussion.loaded() && discussion.error())) {
         <button
           type="button"
-          class="secondary"
+          appButton="secondary"
           [disabled]="!!discussion.busy()"
           (click)="discussion.load()"
         >
-          {{ discussion.loaded() ? 'Load more comments' : 'Retry' }}
+          {{ discussion.loaded() ? t('Load more comments') : t('Try again') }}
         </button>
       }
     }
     @let locked = readOnly() || discussion.blocked();
     @if (discussion.loaded() && (!locked || discussion.draft())) {
-      <label for="comment-text">{{ locked ? 'Your draft' : 'Add a comment' }}</label>
+      <label for="comment-text">{{ locked ? t('Your draft') : t('Add a comment') }}</label>
       <textarea
+        class="field-control"
         #editor
         id="comment-text"
         rows="3"
@@ -63,27 +64,32 @@
         <div role="status" aria-atomic="true">
           @if (discussion.waitSeconds(); as seconds) {
             <p>
-              Posting limit reached. Wait {{ seconds }} {{ seconds === 1 ? 'second' : 'seconds' }},
-              then select Post comment. Your draft is still here.
+              {{
+                t(
+                  'Posting limit reached. Seconds to wait: {seconds}. Then select Post comment. Your draft is still here.',
+                  { seconds }
+                )
+              }}
             </p>
           } @else if (discussion.waitSeconds() === 0) {
-            <p>You can try posting again.</p>
+            <p>{{ t('You can try posting again.') }}</p>
           }
         </div>
         <div class="actions">
           <span id="comment-count">{{ discussion.draft().length }} / 2000</span>
           <button
             type="button"
+            appButton
             [disabled]="!discussion.canPost()"
             (click)="editor.focus(); discussion.post()"
           >
-            {{ discussion.busy() === 'post' ? 'Posting…' : 'Post comment' }}
+            {{ discussion.busy() === 'post' ? t('Posting…') : t('Post comment') }}
           </button>
         </div>
         <div class="picker" (keydown.escape)="closePicker($event, discussion, editor)">
           <button
             type="button"
-            class="secondary"
+            appButton="secondary"
             [attr.aria-expanded]="discussion.options() !== null"
             [disabled]="
               (!!discussion.busy() && discussion.busy() !== 'people') ||
@@ -93,41 +99,45 @@
               discussion.options() === null ? discussion.openPicker() : discussion.cancelPicker()
             "
           >
-            &#64; Mention
+            &#64; {{ t('Mention') }}
           </button>
           @if (discussion.options(); as people) {
-            <div class="choices" role="group" aria-label="Team members">
+            <div class="choices" role="group" [attr.aria-label]="t('Team members')">
               @if (discussion.busy() === 'people') {
-                <span role="status">Loading teammates…</span>
+                <span role="status">{{ t('Loading teammates…') }}</span>
               } @else {
                 @for (person of people; track person.id) {
                   <button
                     type="button"
-                    class="secondary"
+                    appButton="secondary"
                     (click)="discussion.choose(person.id); editor.focus()"
                   >
-                    {{ person.name || 'Team member' }} &middot; {{ person.role }} #{{ person.id }}
+                    {{ nameOf(person) }} &middot; {{ t(roleLabels[person.role]) }} #{{ person.id }}
                   </button>
                 } @empty {
-                  <span role="status">No other teammates available.</span>
+                  <span role="status">{{ t('No other teammates available.') }}</span>
                 }
               }
             </div>
-            <button type="button" (click)="discussion.cancelPicker(); editor.focus()">
-              Cancel
+            <button
+              type="button"
+              appButton="secondary"
+              (click)="discussion.cancelPicker(); editor.focus()"
+            >
+              {{ t('Cancel') }}
             </button>
           }
           @for (person of discussion.selected(); track person.id) {
             <button
               type="button"
-              class="secondary"
+              appButton="secondary"
               [disabled]="!!discussion.busy()"
               [attr.aria-label]="
-                'Remove mention ' + (person.name || 'Team member') + ' #' + person.id
+                t('Remove mention {name}', { name: nameOf(person) }) + ' #' + person.id
               "
               (click)="discussion.remove(person.id); editor.focus()"
             >
-              &#64;{{ person.name || 'Team member' }} #{{ person.id }} &times;
+              &#64;{{ nameOf(person) }} #{{ person.id }} &times;
             </button>
           }
         </div>

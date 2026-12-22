@@ -4,6 +4,7 @@ import {
   CdkDrag,
   CdkDragDrop,
   CdkDropList,
+  CdkDropListGroup,
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
@@ -14,13 +15,15 @@ import { ToastService } from '../core/services/toast.service';
 import { TaskService } from '../core/services/task.service';
 import { Task, TaskStatus } from '../core/models/task.model';
 import { Task as TaskCard } from '../task/task';
+import { t } from '../core/i18n/language';
+import { matchesSearch, STATUS_LABELS } from '../core/utils/task.utils';
 import { AddTask } from '../add-task/add-task';
 import { EditTask } from '../edit-task/edit-task';
 
 /** Kanban board: groups tasks into columns by status and handles drag-and-drop reordering. */
 @Component({
   selector: 'app-board',
-  imports: [Icon, CdkDrag, CdkDropList, FormsModule, TaskCard, EditTask, AddTask],
+  imports: [Icon, CdkDrag, CdkDropList, CdkDropListGroup, FormsModule, TaskCard, EditTask, AddTask],
   templateUrl: './board.html',
   styleUrl: './board.scss',
 })
@@ -38,12 +41,13 @@ export class Board implements OnInit {
   addTaskStatus: TaskStatus = 'todo';
   commentId: number | null = null;
   selectedTaskId: string | null = null;
-  private isDragging = false;
+  isDragging = false;
 
-  todoTasks: Task[] = [];
-  inProgressTasks: Task[] = [];
-  awaitFeedbackTasks: Task[] = [];
-  doneTasks: Task[] = [];
+  protected readonly t = t;
+  protected readonly matchesSearch = matchesSearch;
+  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly statuses = Object.keys(STATUS_LABELS) as TaskStatus[];
+  columns = this.groupByStatus([]);
 
   ngOnInit() {
     const params = this.route.snapshot.queryParamMap;
@@ -57,10 +61,10 @@ export class Board implements OnInit {
   async loadTasks(destination: string | null = null) {
     try {
       const tasks = await this.taskService.getTasks((freshTasks) => {
-        this.groupTasksByStatus(freshTasks);
+        this.columns = this.groupByStatus(freshTasks);
         this.changeDetectorRef.detectChanges();
       }, !!destination);
-      this.groupTasksByStatus(tasks);
+      this.columns = this.groupByStatus(tasks);
       if (destination) {
         void this.router.navigate([], {
           relativeTo: this.route,
@@ -77,23 +81,23 @@ export class Board implements OnInit {
     }
   }
 
-  /** Splits the given tasks into the four column arrays by status. */
-  private groupTasksByStatus(tasks: Task[]) {
-    this.todoTasks = tasks.filter((task) => task.status === 'todo');
-    this.inProgressTasks = tasks.filter((task) => task.status === 'in_progress');
-    this.awaitFeedbackTasks = tasks.filter((task) => task.status === 'await_feedback');
-    this.doneTasks = tasks.filter((task) => task.status === 'done');
+  /** Splits the given tasks into one array per column. */
+  private groupByStatus(tasks: Task[]): Record<TaskStatus, Task[]> {
+    const inColumn = (status: TaskStatus) => tasks.filter((task) => task.status === status);
+    return {
+      todo: inColumn('todo'),
+      in_progress: inColumn('in_progress'),
+      await_feedback: inColumn('await_feedback'),
+      done: inColumn('done'),
+    };
   }
 
   /** Handles a task being dropped on a column: updates local arrays, then persists the new order. */
   async onTaskDropped(event: CdkDragDrop<Task[]>, newStatus: TaskStatus) {
     if (this.savingOrder || this.isNoOpReorder(event)) return;
-    const previous = [
-      ...this.todoTasks,
-      ...this.inProgressTasks,
-      ...this.awaitFeedbackTasks,
-      ...this.doneTasks,
-    ].map((task) => ({ ...task }));
+    const previous = Object.values(this.columns)
+      .flat()
+      .map((task) => ({ ...task }));
     this.savingOrder = true;
 
     this.applyDropToArrays(event, newStatus);
@@ -102,7 +106,7 @@ export class Board implements OnInit {
       await this.taskService.updateTaskPositions(updates);
     } catch (error) {
       this.taskService.clearCache();
-      this.groupTasksByStatus(previous);
+      this.columns = this.groupByStatus(previous);
       this.toast.showError(
         (error as { status?: number }).status === 409
           ? 'The board changed. Reloading the latest order.'
@@ -164,19 +168,16 @@ export class Board implements OnInit {
     }));
   }
 
-  /** Marks that a drag is in progress, so the following click doesn't reopen the task dialog. */
-  onDragStarted() {
-    this.isDragging = true;
+  /** The click that ends a drag comes right after this event and must not open the task. */
+  onDragEnded() {
+    setTimeout(() => (this.isDragging = false));
   }
 
   /**
    * Opens the task dialog, unless the click came from a finished drag.
    */
   openTaskDialog(task: Task) {
-    if (this.isDragging) {
-      this.isDragging = false;
-      return;
-    }
+    if (this.isDragging) return;
     this.commentId = null;
     this.selectedTaskId = task.id;
     this.changeDetectorRef.detectChanges();
@@ -189,19 +190,9 @@ export class Board implements OnInit {
     this.changeDetectorRef.detectChanges();
   }
 
-  /** Whether a task's title or description matches the current search term. */
-  matchesSearch(task: Task): boolean {
-    const searchTerm = this.searchTerm.trim().toLowerCase();
-    if (!searchTerm) return true;
-
-    const title = task.title.toLowerCase();
-    const description = (task.description ?? '').toLowerCase();
-    return title.includes(searchTerm) || description.includes(searchTerm);
-  }
-
   /** Whether any task in the list matches the current search term. */
   hasVisibleTasks(tasks: Task[]): boolean {
-    return tasks.some((task) => this.matchesSearch(task));
+    return tasks.some((task) => matchesSearch(task, this.searchTerm));
   }
 
   /** Whether the viewport is narrow enough to use the mobile layout. */

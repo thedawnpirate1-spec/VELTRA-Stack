@@ -2,6 +2,7 @@ import { Icon } from '../shared/icon/icon';
 import { ToastService } from '../core/services/toast.service';
 import {
   Component,
+  computed,
   OnInit,
   Input,
   Output,
@@ -9,7 +10,7 @@ import {
   inject,
   ChangeDetectorRef,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TaskService } from '../core/services/task.service';
@@ -19,13 +20,16 @@ import { Contact } from '../core/models/contact.model';
 import { Priority, Category, NewTask, TaskStatus } from '../core/models/task.model';
 import { Dialog } from '../shared/dialog/dialog';
 import { SelectList, SelectOption } from '../shared/select-list/select-list';
-import { getCategoryDisplayLabel } from '../core/utils/task.utils';
+import { t, Text } from '../core/i18n/language';
+import { CATEGORY_LABELS } from '../core/utils/task.utils';
+import { Button } from '../shared/button/button';
+import { Field, FieldControl } from '../shared/field/field';
 import { SubtaskList, SubtaskListItem } from '../shared/subtask-list/subtask-list';
 import { PrioritySelector } from '../shared/priority-selector/priority-selector';
 import { ContactAssignDropdown } from '../shared/contact-assign-dropdown/contact-assign-dropdown';
 import { getTodayIsoString, isPastDueDate, PAST_DUE_DATE_MESSAGE } from '../core/utils/date.utils';
 
-const CATEGORIES: Category[] = ['user_story', 'technical_task'];
+const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
 
 /** Component for creating and adding tasks. */
 @Component({
@@ -33,7 +37,10 @@ const CATEGORIES: Category[] = ['user_story', 'technical_task'];
   standalone: true,
   imports: [
     Icon,
-    CommonModule,
+    Button,
+    Field,
+    FieldControl,
+    NgTemplateOutlet,
     FormsModule,
     Dialog,
     SelectList,
@@ -47,7 +54,8 @@ const CATEGORIES: Category[] = ['user_story', 'technical_task'];
 export class AddTask implements OnInit {
   private feedback = inject(ToastService);
   private taskService = inject(TaskService);
-  private saving = false;
+  protected readonly t = t;
+  protected saving = false;
   private contactService = inject(ContactService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -64,10 +72,9 @@ export class AddTask implements OnInit {
   due_date = '';
   priority: Priority = 'medium';
   category: Category | null = null;
-  readonly categoryOptions: SelectOption[] = CATEGORIES.map((value) => ({
-    value,
-    label: getCategoryDisplayLabel(value),
-  }));
+  readonly categoryOptions = computed<SelectOption[]>(() =>
+    CATEGORIES.map((value) => ({ value, label: t(CATEGORY_LABELS[value]) })),
+  );
 
   contacts: Contact[] = [];
   selectedContactIds: string[] = [];
@@ -78,7 +85,6 @@ export class AddTask implements OnInit {
   subtasks: { title: string; done: boolean }[] = [];
 
   showValidationErrors = false;
-  showSuccessToast = false;
   today = '';
 
   touchedFields = {
@@ -107,7 +113,7 @@ export class AddTask implements OnInit {
   }
 
   /** Reason the due date cannot be used, or an empty string if it is fine. */
-  get dueDateError(): string {
+  get dueDateError(): Text | '' {
     if (!this.due_date) return 'This field is required';
     return isPastDueDate(this.due_date) ? PAST_DUE_DATE_MESSAGE : '';
   }
@@ -207,6 +213,7 @@ export class AddTask implements OnInit {
       this.showSuccessAndClose();
     } catch (error) {
       this.saving = false;
+      this.cdr.markForCheck();
       this.feedback.showError('Could not save this task. Check the fields and try again.');
     }
   }
@@ -223,19 +230,10 @@ export class AddTask implements OnInit {
     };
   }
 
-  /** Shows the success toast briefly, then closes the dialog or navigates back to the board. */
+  /** Confirms the new task, then closes the dialog or goes to the board. */
   private showSuccessAndClose(): void {
-    this.showSuccessToast = true;
-    this.cdr.detectChanges();
-
-    setTimeout(() => {
-      this.showSuccessToast = false;
-      this.cdr.detectChanges();
-      if (this.isDialog) {
-        this.close.emit();
-      } else {
-        this.router.navigate(['/board']);
-      }
-    }, 1500);
+    this.feedback.showSuccess('Task added to the board');
+    if (this.isDialog) this.close.emit();
+    else void this.router.navigate(['/board']);
   }
 }

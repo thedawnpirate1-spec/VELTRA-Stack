@@ -1,101 +1,63 @@
-<main class="login-page" [class.play-intro]="playIntroAnimation">
-  <header class="login-header">
-    <app-logo />
-  </header>
-
-  <section class="login-card">
-    <h1 class="login-title">Log in</h1>
-    <div class="title-underline"></div>
-
-    <form class="login-form" (ngSubmit)="onLogin()" novalidate>
-      <div class="field-wrapper">
-        <div class="input-group">
-          <input
-            type="email"
-            name="email"
-            autocomplete="username"
-            placeholder="Email"
-            [(ngModel)]="email"
-            class="login-input"
-            [class.input-error]="emailError()"
-            (blur)="validateEmail()"
-            (ngModelChange)="clearLoginError()"
-            required
-          />
-          <app-icon name="mail" class="input-icon" />
-        </div>
-        @if (emailError()) {
-          <p class="error-message">{{ emailError() }}</p>
-        }
-      </div>
-
-      <div class="field-wrapper">
-        <div class="input-group">
-          <input
-            [type]="showPassword() ? 'text' : 'password'"
-            name="password"
-            autocomplete="current-password"
-            placeholder="Password"
-            [(ngModel)]="password"
-            class="login-input"
-            [class.input-error]="passwordError()"
-            (blur)="validatePassword()"
-            (ngModelChange)="clearLoginError()"
-            required
-          />
-
-          @if (!password) {
-            <app-icon name="lock" class="input-icon" />
-          } @else {
-            <button
-              type="button"
-              class="password-toggle-btn"
-              (click)="togglePasswordVisibility()"
-              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-            >
-              <app-icon
-                [name]="showPassword() ? 'visible' : 'hidden'"
-                class="password-toggle-icon"
-              />
-            </button>
-          }
-        </div>
-        @if (passwordError()) {
-          <p class="error-message">{{ passwordError() }}</p>
-        }
-      </div>
-
-      <a routerLink="/forgot">Forgot password?</a>
-      <div class="button-row">
-        <button type="submit" appButton class="login-btn" [disabled]="isLoading()">
-          {{ isLoading() ? 'Logging in...' : 'Log in' }}
+<app-auth-frame>
+  <section class="panel auth-card">
+    <h1>{{ t('Log in') }}</h1>
+    <form (ngSubmit)="onLogin()" novalidate>
+      <app-field label="Email" [error]="emailError()">
+        <input
+          appFieldControl
+          type="email"
+          name="email"
+          autocomplete="username"
+          required
+          [(ngModel)]="email"
+          (ngModelChange)="clearErrors()"
+        />
+      </app-field>
+      <app-field label="Password" [error]="passwordError()">
+        <input
+          appFieldControl
+          class="with-toggle"
+          [type]="showPassword() ? 'text' : 'password'"
+          name="password"
+          autocomplete="current-password"
+          required
+          [(ngModel)]="password"
+          (ngModelChange)="clearErrors()"
+        />
+        <button
+          type="button"
+          class="square-button"
+          [attr.aria-label]="showPassword() ? t('Hide password') : t('Show password')"
+          (click)="showPassword.set(!showPassword())"
+        >
+          <app-icon [name]="showPassword() ? 'visible' : 'hidden'" />
         </button>
-
+      </app-field>
+      <a routerLink="/forgot" class="forgot">{{ t('Forgot password?') }}</a>
+      <div class="buttons">
+        <button type="submit" appButton [disabled]="isLoading()">
+          {{ isLoading() ? t('Logging in…') : t('Log in') }}
+        </button>
         <button
           type="button"
           appButton="secondary"
-          class="guest-btn"
           aria-describedby="guest-notice"
+          [disabled]="isLoading()"
           (click)="onGuestLogin()"
         >
-          Guest Log in
+          {{ t('Guest login') }}
         </button>
       </div>
-      <p class="guest-notice" id="guest-notice">
-        Guests share one public board. After 24 hours, the next guest login resets it. Use sample
-        data only.
+      <p id="guest-notice">
+        {{
+          t(
+            'Guests share one public board. After 24 hours, the next guest login resets it. Use sample data only.'
+          )
+        }}
       </p>
     </form>
+    <p class="signup">
+      {{ t('No account yet?') }} <a routerLink="/signup">{{ t('Sign up') }}</a>
+    </p>
   </section>
-
-  <div class="signup-area">
-    <span>Not a Join user?</span>
-
-    <button type="button" appButton class="signup-btn" (click)="goToSignup()">Sign up</button>
-  </div>
-
-  <footer class="login-footer">
-    <a routerLink="/privacy-policy">Privacy Policy</a>
-    <a routerLink="/legal-notice">Legal notice</a>
-  </footer>
-</main>
+</app-auth-frame>

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -10,16 +9,21 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { formatDateTime, t } from '../core/i18n/language';
+import { Button } from '../shared/button/button';
 import { CommentThread } from '../core/services/comment-thread';
-import { activeTeam, readOnly, unavailable } from '../core/services/workspace';
+import { activeTeam, Person, readOnly, ROLE_LABELS, unavailable } from '../core/services/workspace';
 
 @Component({
   selector: 'app-task-comments',
-  imports: [DatePipe],
+  imports: [Button],
   templateUrl: './task-comments.html',
   styleUrl: './task-comments.scss',
 })
 export class TaskComments {
+  protected readonly t = t;
+  protected readonly formatDateTime = formatDateTime;
+  protected readonly roleLabels = ROLE_LABELS;
   readonly commentId = input<number | null>(null);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly taskId = input.required<string>();
@@ -28,6 +32,10 @@ export class TaskComments {
   readonly thread = computed(() =>
     activeTeam() && !unavailable() ? new CommentThread(this.taskId(), this.commentId()) : null,
   );
+
+  protected nameOf(person: Pick<Person, 'name'>) {
+    return person.name || t('Team member');
+  }
 
   closePicker(event: Event, thread: CommentThread, editor: HTMLTextAreaElement) {
     if (thread.options() === null) return;

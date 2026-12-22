@@ -1,0 +1,48 @@
+<div class="overlay" (click)="closed.emit()"></div>
+<div class="dialog-panel" appDialog [attr.aria-label]="t('Search')" (dismissed)="closed.emit()">
+  <div class="field">
+    <app-icon name="search" />
+    <input
+      #field
+      type="search"
+      class="field-control"
+      cdkFocusInitial
+      [attr.aria-label]="t('Search tasks on this board')"
+      [placeholder]="t('Search tasks on this board')"
+      [value]="query()"
+      (input)="query.set(field.value)"
+      (keydown.enter)="openFirst()"
+    />
+    <button
+      type="button"
+      class="square-button"
+      [attr.aria-label]="t('Close')"
+      (click)="closed.emit()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  @switch (board.state()) {
+    @case ('loading') {
+      <p role="status">{{ t('Loading tasks…') }}</p>
+    }
+    @case ('failed') {
+      <p role="alert">{{ t('Could not load tasks. Please try again.') }}</p>
+    }
+    @default {
+      <p role="status" class="amount">
+        {{ t('Tasks found: {count}', { count: matches().length }) }}
+      </p>
+      <ul>
+        @for (task of results(); track task.id) {
+          <li>
+            <button type="button" (click)="open(task)">
+              <span>{{ task.title }}</span>
+              <small>{{ t(statusLabels[task.status]) }}</small>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

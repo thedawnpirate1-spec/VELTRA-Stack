@@ -1,45 +1,101 @@
-<nav class="sidebar">
-  <div class="logo-container">
-    <app-logo class="logo" />
+<div class="scrim" [class.open]="drawerOpen()" (click)="drawerOpen.set(false)"></div>
+<aside [class.open]="drawerOpen()" [class.collapsed]="collapsed()">
+  <div class="brand">
+    <app-logo [markOnly]="collapsed()" />
+    <button
+      type="button"
+      class="square-button collapse"
+      [attr.aria-label]="t('Toggle sidebar')"
+      [title]="t('Toggle sidebar')"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggleSidebar()"
+    >
+      <app-icon name="panel" />
+    </button>
   </div>
 
-  <div class="menu-container">
-    @if (authService.isLoggedIn()) {
-      <a
-        routerLink="/summary"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="menu-item"
-      >
-        <app-icon name="summary" class="menu-img" />
-        <span class="menu-text">Summary</span>
-      </a>
-      @if (!readOnly()) {
-        <a routerLink="/add-task" routerLinkActive="active" class="menu-item">
-          <app-icon name="add-task" class="menu-img" />
-          <span class="menu-text">Add Task</span>
+  <nav class="pages" [attr.aria-label]="t('Main navigation')">
+    @if (auth.isLoggedIn()) {
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" class="item" [title]="t(link.label)">
+          <app-icon [name]="link.icon" />
+          <span class="label">{{ t(link.label) }}</span>
         </a>
       }
-      <a routerLink="/board" routerLinkActive="active" class="menu-item">
-        <app-icon name="board" class="menu-img" />
-        <span class="menu-text">Board</span>
-      </a>
-      <a routerLink="/contacts" routerLinkActive="active" class="menu-item">
-        <app-icon name="contacts" class="menu-img" />
-        <span class="menu-text">Contacts</span>
-      </a>
+      @if (auth.member()) {
+        <button type="button" class="item" [title]="t('Mentions')" (click)="openMentions()">
+          <app-icon name="bell" />
+          <span class="label">{{ t('Mentions') }}</span>
+          @if (mentions.unread(); as unread) {
+            <span class="count">{{ unread > 99 ? '99+' : unread }}</span>
+          }
+        </button>
+      }
     } @else {
-      <a routerLink="/login" routerLinkActive="active" class="menu-item">
-        <app-icon name="login" class="menu-img" />
-        <span class="menu-text">Log In</span>
+      <a routerLink="/login" class="item" [title]="t('Log in')">
+        <app-icon name="login" />
+        <span class="label">{{ t('Log in') }}</span>
       </a>
     }
-  </div>
+  </nav>
 
-  <div class="footer-container">
-    <a routerLink="/privacy-policy" routerLinkActive="active" class="footer-link">
-      Privacy Policy
-    </a>
-    <a routerLink="/legal-notice" routerLinkActive="active" class="footer-link"> Legal Notice </a>
+  @if (auth.member()) {
+    <section class="projects" [attr.aria-label]="t('Projects and boards')">
+      <h2>{{ t('Projects') }}</h2>
+      <button
+        type="button"
+        class="item"
+        [class.active]="!activeBoard()"
+        [attr.aria-current]="activeBoard() ? null : true"
+        [title]="workspaceName()"
+        (click)="openBoard()"
+      >
+        <i class="dot"></i>
+        <span class="label">{{ workspaceName() }}</span>
+      </button>
+      @for (entry of projects(); track entry.project.id; let index = $index) {
+        @for (board of entry.boards; track board.id) {
+          <button
+            type="button"
+            class="item"
+            [class.active]="activeBoard() === board.id"
+            [attr.aria-current]="activeBoard() === board.id ? true : null"
+            [title]="entry.project.name + ' / ' + board.name"
+            (click)="openBoard(entry.project, board)"
+          >
+            <i class="dot" [attr.data-tone]="index % 3"></i>
+            <span class="label"
+              >{{ entry.project.name }}<small>{{ board.name }}</small></span
+            >
+          </button>
+        }
+      }
+      <a
+        routerLink="/workspaces"
+        routerLinkActive="active"
+        class="item"
+        [title]="t('Manage teams')"
+      >
+        <app-icon name="team" />
+        <span class="label">{{ t('Manage teams') }}</span>
+      </a>
+    </section>
+  }
+
+  <div class="foot">
+    <a routerLink="/help">{{ t('Help') }}</a>
+    <a routerLink="/privacy-policy">{{ t('Privacy Policy') }}</a>
+    <a routerLink="/legal-notice">{{ t('Legal notice') }}</a>
   </div>
-</nav>
+</aside>
+
+@if (auth.isLoggedIn()) {
+  <nav class="bottom-bar" [attr.aria-label]="t('Main navigation')" [inert]="drawerOpen()">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active">
+        <app-icon [name]="link.icon" />
+        {{ t(link.label) }}
+      </a>
+    }
+  </nav>
+}

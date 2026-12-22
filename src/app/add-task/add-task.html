@@ -1,164 +1,123 @@
 @if (isDialog) {
-  <div class="modal-backdrop" (click)="onBackdropClick()"></div>
+  <div class="overlay" (click)="onBackdropClick()"></div>
   <div
-    class="add-task-container dialog-mode"
+    class="dialog-panel wide"
     appDialog
     aria-labelledby="add-task-title"
     (dismissed)="close.emit()"
   >
+    <header>
+      <h2 id="add-task-title">{{ t('Add task') }}</h2>
+      <button
+        type="button"
+        class="square-button"
+        [attr.aria-label]="t('Close')"
+        [title]="t('Close')"
+        (click)="close.emit()"
+      >
+        <app-icon name="close" />
+      </button>
+    </header>
     <ng-container [ngTemplateOutlet]="content" />
   </div>
 } @else {
-  <div class="add-task-container">
+  <div class="page">
     <ng-container [ngTemplateOutlet]="content" />
   </div>
 }
 
 <ng-template #content>
-  @if (isDialog) {
-    <button type="button" class="modal-close-btn" (click)="close.emit()" title="Close">
-      <app-icon name="close" label="Close" />
-    </button>
-  }
-  <h1 class="page-title" id="add-task-title">Add Task</h1>
+  <form (ngSubmit)="onSubmit()" novalidate>
+    <div class="column">
+      <app-field
+        label="Title"
+        [required]="true"
+        [error]="isFieldInvalid('title') ? 'This field is required' : ''"
+      >
+        <input
+          appFieldControl
+          cdkFocusInitial
+          type="text"
+          name="title"
+          [(ngModel)]="title"
+          [placeholder]="t('Enter a title')"
+          (blur)="markAsTouched('title')"
+        />
+      </app-field>
+      <app-field label="Description">
+        <textarea
+          appFieldControl
+          name="description"
+          rows="5"
+          [(ngModel)]="description"
+          [placeholder]="t('Enter a description')"
+        ></textarea>
+      </app-field>
+      <app-field
+        label="Due date"
+        [required]="true"
+        [error]="isFieldInvalid('due_date') ? dueDateError : ''"
+      >
+        <input
+          appFieldControl
+          type="date"
+          name="due_date"
+          [(ngModel)]="due_date"
+          [min]="today"
+          (blur)="markAsTouched('due_date')"
+        />
+      </app-field>
+    </div>
 
-  <form (ngSubmit)="onSubmit()" #taskForm="ngForm" novalidate class="task-form">
-    <div class="form-content">
-      <div class="form-column left-column">
-        <div class="form-group">
-          <label for="task-title" class="form-label"
-            >Title<span class="required-asterisk">*</span></label
-          >
-          <input
-            type="text"
-            id="task-title"
-            cdkFocusInitial
-            name="title"
-            [(ngModel)]="title"
-            (blur)="markAsTouched('title')"
-            placeholder="Enter a title"
-            class="form-input title-input"
-            [class.input-error]="isFieldInvalid('title')"
-            required
-          />
-          <div class="form-error-slot">
-            @if (isFieldInvalid('title')) {
-              <span class="error-message">This field is required</span>
-            }
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="task-description" class="form-label">Description</label>
-          <textarea
-            id="task-description"
-            name="description"
-            [(ngModel)]="description"
-            placeholder="Enter a Description"
-            class="form-textarea"
-          ></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="task-due-date" class="form-label"
-            >Due date<span class="required-asterisk">*</span></label
-          >
-          <div class="date-input-wrapper">
-            <input
-              type="date"
-              id="task-due-date"
-              name="due_date"
-              [(ngModel)]="due_date"
-              (blur)="markAsTouched('due_date')"
-              [min]="today"
-              class="form-input date-input"
-              [class.input-error]="isFieldInvalid('due_date')"
-              [attr.aria-invalid]="isFieldInvalid('due_date')"
-              [attr.aria-describedby]="isFieldInvalid('due_date') ? 'task-due-date-error' : null"
-              required
-            /><app-icon name="calendar" class="date-icon" />
-          </div>
-          <div class="form-error-slot">
-            @if (isFieldInvalid('due_date')) {
-              <span id="task-due-date-error" class="error-message">{{ dueDateError }}</span>
-            }
-          </div>
-        </div>
+    <div class="column">
+      <div class="group">
+        <span class="label">{{ t('Priority') }}</span>
+        <app-priority-selector [(priority)]="priority" />
       </div>
-
-      <div class="vertical-divider"></div>
-
-      <div class="form-column right-column">
-        <div class="form-group">
-          <span class="form-label">Priority</span>
-          <app-priority-selector [(priority)]="priority"></app-priority-selector>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">Assigned to</span>
-          <app-contact-assign-dropdown
-            [contacts]="contacts"
-            [selectedIds]="selectedContactIds"
-            [(isOpen)]="isAssignedDropdownOpen"
-            (selectedIdsChange)="selectedContactIds = $event"
-          ></app-contact-assign-dropdown>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">Category<span class="required-asterisk">*</span></span>
-          <app-select-list
-            label="Category"
-            placeholder="Select task category"
-            [options]="categoryOptions"
-            [selected]="category ? [category] : []"
-            (selectedChange)="selectCategory($event)"
-            [(isOpen)]="isCategoryDropdownOpen"
-            [invalid]="isFieldInvalid('category')"
-            [describedBy]="isFieldInvalid('category') ? 'task-category-error' : null"
-          />
-          <div class="form-error-slot">
-            @if (isFieldInvalid('category')) {
-              <span id="task-category-error" class="error-message">This field is required</span>
-            }
-          </div>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">Subtasks</span>
-          <app-subtask-list
-            [subtasks]="subtaskItems"
-            (add)="onAddSubtask($event)"
-            (update)="onUpdateSubtask($event)"
-            (remove)="onRemoveSubtask($event)"
-          ></app-subtask-list>
-          <div class="required-info-mobile">
-            <span class="required-asterisk">*</span>This field is required
-          </div>
-        </div>
+      <div class="group">
+        <span class="label">{{ t('Assigned to') }}</span>
+        <app-contact-assign-dropdown
+          [contacts]="contacts"
+          [selectedIds]="selectedContactIds"
+          [(isOpen)]="isAssignedDropdownOpen"
+          (selectedIdsChange)="selectedContactIds = $event"
+        />
+      </div>
+      <div class="group">
+        <span class="label"
+          >{{ t('Category') }} <span class="star" aria-hidden="true">*</span></span
+        >
+        <app-select-list
+          label="Category"
+          placeholder="Select task category"
+          [options]="categoryOptions()"
+          [selected]="category ? [category] : []"
+          (selectedChange)="selectCategory($event)"
+          [(isOpen)]="isCategoryDropdownOpen"
+          [invalid]="isFieldInvalid('category')"
+          [describedBy]="isFieldInvalid('category') ? 'task-category-error' : null"
+        />
+        @if (isFieldInvalid('category')) {
+          <p id="task-category-error" class="error">{{ t('This field is required') }}</p>
+        }
+      </div>
+      <div class="group">
+        <span class="label">{{ t('Subtasks') }}</span>
+        <app-subtask-list
+          [subtasks]="subtaskItems"
+          (add)="onAddSubtask($event)"
+          (update)="onUpdateSubtask($event)"
+          (remove)="onRemoveSubtask($event)"
+        />
       </div>
     </div>
 
-    <div class="form-footer">
-      <div class="required-info-desktop">
-        <span class="required-asterisk">*</span>This field is required
-      </div>
-      <div class="action-buttons">
-        <button type="button" class="btn btn-secondary clear-btn" (click)="clearForm()">
-          Clear
-          <app-icon name="close" class="btn-icon" />
-        </button>
-        <button type="submit" class="btn btn-primary create-btn" [disabled]="!isFormValid()">
-          Create Task
-          <app-icon name="check" class="btn-icon" />
-        </button>
-      </div>
-    </div>
+    <footer>
+      <p><span class="star" aria-hidden="true">*</span> {{ t('Required field') }}</p>
+      <button type="button" appButton="secondary" (click)="clearForm()">{{ t('Clear') }}</button>
+      <button type="submit" appButton [disabled]="saving || !isFormValid()">
+        {{ t('Create task') }}
+      </button>
+    </footer>
   </form>
-
-  <div class="success-toast-overlay" [class.show]="showSuccessToast">
-    <div class="success-toast">
-      <span>Task added to board</span>
-      <app-icon name="board" class="toast-icon" />
-    </div>
-  </div>
 </ng-template>

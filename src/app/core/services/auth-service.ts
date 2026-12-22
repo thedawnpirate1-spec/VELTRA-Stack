@@ -10,6 +10,7 @@ import {
 } from './workspace';
 import { api } from './api';
 import { TaskService } from './task.service';
+import { getInitials } from '../utils/contact-utils';
 import { ContactService } from './contact.service';
 
 @Injectable({ providedIn: 'root' })
@@ -18,18 +19,9 @@ export class AuthService {
   private contacts = inject(ContactService);
   private name = signal<string | null>(null);
   readonly member = signal(false);
-  /** Set by the login page and cleared once the summary has greeted the user. */
-  justLoggedIn = false;
   readonly isLoggedIn = computed(() => this.name() !== null);
   readonly userName = computed(() => this.name() ?? 'Guest User');
-  readonly userInitials = computed(() =>
-    this.userName()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join('')
-      .toUpperCase(),
-  );
+  readonly userInitials = computed(() => getInitials(this.userName()));
   readonly ready = this.restore();
   private channel =
     typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('join-session');
@@ -113,13 +105,7 @@ export class AuthService {
     selectTeam();
     this.channel?.postMessage('changed');
     this.member.set(false);
-    this.justLoggedIn = false;
     this.tasks.clearCache();
     this.contacts.clearCache();
-  }
-
-  async getUserName() {
-    await this.ready;
-    return this.userName();
   }
 }

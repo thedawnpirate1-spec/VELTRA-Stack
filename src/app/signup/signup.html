@@ -1,104 +1,70 @@
-<main class="signup-page">
-  <header class="signup-header">
-    <app-logo />
-  </header>
-
-  <section class="signup-card">
-    <button type="button" class="back-btn" (click)="goBackToLogin()" aria-label="Back to login">
-      <app-icon name="arrow-left" />
-    </button>
-
-    <h1 class="signup-title">Sign up</h1>
-    <div class="title-underline"></div>
-
-    <form class="signup-form" (ngSubmit)="onSignup()" novalidate>
-      <div class="field-wrapper">
-        <div class="input-group">
-          <input
-            type="text"
-            name="name"
-            maxlength="150"
-            autocomplete="name"
-            placeholder="Name"
-            [(ngModel)]="name"
-            class="signup-input"
-            [class.input-error]="nameError()"
-            (blur)="validateNameField()"
-            (ngModelChange)="clearNameError()"
-            required
-          />
-
-          <app-icon name="person" class="input-icon" />
-        </div>
-
-        @if (nameError()) {
-          <p class="error-message">{{ nameError() }}</p>
-        }
+<app-auth-frame>
+  <section class="panel auth-card">
+    <h1>{{ t('Sign up') }}</h1>
+    <form (ngSubmit)="onSignup()" novalidate>
+      <app-field label="Name" [error]="nameError()">
+        <input
+          appFieldControl
+          type="text"
+          name="name"
+          maxlength="150"
+          autocomplete="name"
+          required
+          [(ngModel)]="name"
+          (ngModelChange)="nameError.set('')"
+        />
+      </app-field>
+      <app-field label="Email" [error]="emailError()">
+        <input
+          appFieldControl
+          type="email"
+          name="email"
+          maxlength="150"
+          autocomplete="email"
+          required
+          [(ngModel)]="email"
+          (ngModelChange)="emailError.set('')"
+        />
+      </app-field>
+      <p>
+        {{
+          t(
+            'You choose your password through a link by email. Your board and contacts are private to your account.'
+          )
+        }}
+      </p>
+      <div class="privacy">
+        <input
+          type="checkbox"
+          id="privacy-checkbox"
+          name="acceptedPrivacy"
+          required
+          [attr.aria-invalid]="privacyError() ? true : null"
+          [attr.aria-describedby]="privacyError() ? 'privacy-error' : null"
+          [(ngModel)]="acceptedPrivacy"
+          (ngModelChange)="privacyError.set('')"
+        />
+        <label for="privacy-checkbox">{{ t('I have read this document:') }}</label>
+        <a routerLink="/privacy-policy">{{ t('Privacy Policy') }}</a>
       </div>
-
-      <div class="field-wrapper">
-        <div class="input-group">
-          <input
-            type="email"
-            name="email"
-            maxlength="150"
-            autocomplete="email"
-            placeholder="Email"
-            [(ngModel)]="email"
-            class="signup-input"
-            [class.input-error]="emailError()"
-            (blur)="validateEmailField()"
-            (ngModelChange)="onEmailChange()"
-            required
-          />
-
-          <app-icon name="mail" class="input-icon" />
-        </div>
-
-        @if (emailError()) {
-          <p class="error-message">{{ emailError() }}</p>
+      <p id="privacy-error" class="error" aria-live="polite">
+        @if (privacyError(); as error) {
+          {{ t(error) }}
         }
-      </div>
-
-      <p>Choose your password via email. Your board and contacts are private to your account.</p>
-
-      <div class="privacy-wrapper">
-        <label class="privacy-row">
-          <input
-            type="checkbox"
-            name="acceptedPrivacy"
-            [(ngModel)]="acceptedPrivacy"
-            (ngModelChange)="clearPrivacyError()"
-            class="hidden-checkbox"
-            id="privacy-checkbox"
-          />
-          <label for="privacy-checkbox" class="custom-checkbox">
-            <app-icon [name]="acceptedPrivacy ? 'checkbox-checked' : 'checkbox'" />
-          </label>
-
-          <span>
-            I have read the
-            <a routerLink="/privacy-policy">Privacy policy</a>
-          </span>
-        </label>
-
-        @if (privacyError()) {
-          <p class="error-message privacy-error">{{ privacyError() }}</p>
-        }
-      </div>
-
-      @if (successMessage()) {
-        <p role="status" class="success-message">{{ successMessage() }}</p>
+      </p>
+      @if (linkSent()) {
+        <p role="status">
+          {{
+            t(
+              'Check your inbox if this address is new. The link expires in one hour. Wait a minute before resending.'
+            )
+          }}
+        </p>
       }
-
-      <button type="submit" appButton class="signup-btn" [disabled]="isLoading()">
-        {{ isLoading() ? 'Signing up...' : successMessage() ? 'Resend link' : 'Sign up' }}
+      <button type="submit" appButton [disabled]="isLoading()">
+        {{ isLoading() ? t('Signing up…') : linkSent() ? t('Resend link') : t('Sign up') }}
       </button>
     </form>
+    <a routerLink="/login" class="back">{{ t('Back to login') }}</a>
   </section>
-
-  <footer class="signup-footer">
-    <a routerLink="/privacy-policy">Privacy Policy</a>
-    <a routerLink="/legal-notice">Legal notice</a>
-  </footer>
-</main>
+</app-auth-frame>

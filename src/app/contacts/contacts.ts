@@ -2,9 +2,8 @@ import { Icon } from '../shared/icon/icon';
 import { readOnly } from '../core/services/workspace';
 import { ToastService } from '../core/services/toast.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { t } from '../core/i18n/language';
+import { Button } from '../shared/button/button';
 import { ContactService } from '../core/services/contact.service';
 import { Contact, NewContact } from '../core/models/contact.model';
 import { isOwnContact as checkIsOwnContact } from '../core/utils/contact-utils';
@@ -15,15 +14,15 @@ import { Avatar } from '../shared/avatar/avatar';
 @Component({
   selector: 'app-contacts',
   standalone: true,
-  imports: [Icon, FormsModule, ContactDialog, Avatar],
+  imports: [Button, Icon, ContactDialog, Avatar],
   templateUrl: './contacts.html',
   styleUrl: './contacts.scss',
 })
 export class Contacts implements OnInit {
+  protected readonly t = t;
   readonly readOnly = readOnly;
   private feedback = inject(ToastService);
   private contactService = inject(ContactService);
-  private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
   contacts: Contact[] = [];
@@ -35,26 +34,10 @@ export class Contacts implements OnInit {
   dialogContact: Contact | null = null;
 
   selectedContact: Contact | null = null;
-  showDetailsMobile = false;
-  isMobileMenuOpen = false;
-  showSuccessToast = false;
 
   /** Whether a contact is the demo "logged in" contact, shown with a "(You)" label. */
   isOwnContact(contact: Contact | null): boolean {
     return checkIsOwnContact(contact);
-  }
-
-  /** Resets the mobile detail/menu view whenever navigation returns to the plain /contacts route. */
-  constructor() {
-    this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => {
-        if (event.urlAfterRedirects === '/contacts') {
-          this.showDetailsMobile = false;
-          this.isMobileMenuOpen = false;
-          this.selectedContact = null;
-        }
-      });
   }
 
   ngOnInit() {
@@ -112,14 +95,10 @@ export class Contacts implements OnInit {
   /** Selects a contact to display details. */
   selectContact(contact: Contact) {
     this.selectedContact = contact;
-    this.showDetailsMobile = true;
-    this.isMobileMenuOpen = false;
   }
 
-  /** Closes mobile contact details view. */
-  closeDetailsMobile() {
-    this.showDetailsMobile = false;
-    this.isMobileMenuOpen = false;
+  /** Goes back from the details to the list on narrow screens. */
+  closeDetails() {
     this.selectedContact = null;
   }
 
@@ -132,14 +111,10 @@ export class Contacts implements OnInit {
   }
 
   /** Opens dialog modal in 'edit' mode. */
-  openEditModal(contact: Contact, event?: Event) {
-    if (event) {
-      event.stopPropagation();
-    }
+  openEditModal(contact: Contact) {
     this.dialogMode = 'edit';
     this.dialogContact = contact;
     this.isDialogOpen = true;
-    this.isMobileMenuOpen = false;
     this.cdr.detectChanges();
   }
 
@@ -166,14 +141,10 @@ export class Contacts implements OnInit {
     }
   }
 
-  /** Creates a contact and briefly shows a success toast. */
+  /** Creates a contact and confirms it. */
   private async addContactFromDialog(contactData: NewContact): Promise<void> {
     await this.contactService.addContact(contactData);
-    this.showSuccessToast = true;
-    setTimeout(() => {
-      this.showSuccessToast = false;
-      this.cdr.detectChanges();
-    }, 1500);
+    this.feedback.showSuccess('Contact created');
   }
 
   /** Updates a contact and refreshes the selected-contact detail view. */
@@ -200,27 +171,10 @@ export class Contacts implements OnInit {
     try {
       await this.contactService.deleteContact(id);
       this.selectedContact = null;
-      this.showDetailsMobile = false;
-      this.isMobileMenuOpen = false;
       await this.loadContacts();
       this.cdr.detectChanges();
     } catch (e) {
       this.feedback.showError('Could not delete contact. Please try again.');
     }
-  }
-
-  /** Toggles mobile options menu. */
-  toggleMobileMenu(event?: Event) {
-    if (event) {
-      event.stopPropagation();
-    }
-    this.isMobileMenuOpen = !this.isMobileMenuOpen;
-    this.cdr.detectChanges();
-  }
-
-  /** Closes mobile options menu. */
-  closeMobileMenu() {
-    this.isMobileMenuOpen = false;
-    this.cdr.detectChanges();
   }
 }

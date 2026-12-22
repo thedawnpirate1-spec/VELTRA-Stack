@@ -1,0 +1,12 @@
+.page {
+  max-width: 900px;
+}
+
+h2 {
+  margin-bottom: 20px;
+}
+
+p:not(.overline) {
+  margin-block: 16px;
+  color: var(--color-text-muted);
+}

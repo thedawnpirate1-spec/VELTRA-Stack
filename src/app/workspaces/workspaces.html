@@ -1,84 +1,123 @@
-<main>
-  <h1>Workspaces</h1>
-  <p>Choose where to work in this tab. Each board has its own tasks and contacts.</p>
-  <div role="status" aria-live="polite">{{ message() }}</div>
+<div class="page">
+  <p class="intro">
+    {{ t('Choose where to work in this tab. Each board has its own tasks and contacts.') }}
+  </p>
+  <div role="status" aria-live="polite">
+    @if (message(); as text) {
+      {{ t(text) }}
+    }
+  </div>
   @if (token) {
-    <section class="invitation">
-      <h2>Team invitation</h2>
+    <section class="panel invitation">
+      <h2>{{ t('Team invitation') }}</h2>
       @if (preview(); as info) {
         <p>
-          The team invited you to <strong>{{ info.name }}</strong
-          >. The owner is {{ info.owner }}. You join as a member and can edit shared tasks and
-          contacts. Your display name is visible to the team.
+          {{ t('{name} invited you to this team:', { name: info.owner }) }}
+          <strong>{{ info.name }}</strong>
         </p>
-        <button [disabled]="busy()" (click)="accept()">Join team</button>
+        <p>
+          {{
+            t(
+              'You join as a member and can edit shared tasks and contacts. Your display name is visible to the team.'
+            )
+          }}
+        </p>
       }
-      <button class="subtle" (click)="dismiss()" [disabled]="busy()">Dismiss</button>
+      <div class="actions">
+        @if (preview()) {
+          <button type="button" appButton [disabled]="busy()" (click)="accept()">
+            {{ t('Join team') }}
+          </button>
+        }
+        <button type="button" appButton="secondary" [disabled]="busy()" (click)="dismiss()">
+          {{ t('Dismiss') }}
+        </button>
+      </div>
     </section>
   }
   @if (unavailable()) {
-    <p role="alert">Your board is unavailable. Restore it in Projects or open another board.</p>
+    <p role="alert">
+      {{ t('Your board is unavailable. Restore it in Projects or open another board.') }}
+    </p>
   }
-  <section>
+
+  <section class="panel">
     <div class="row">
       <div>
-        <h2>Private board</h2>
-        <small>{{ !active() ? 'Current workspace · ' : '' }}Only you</small>
+        <h2>{{ t('Private board') }}</h2>
+        <small>{{ !active() ? t('Current workspace') + ' · ' : '' }}{{ t('Only you') }}</small>
       </div>
       <div class="actions">
         <button
-          class="subtle"
+          type="button"
+          appButton="secondary"
           [attr.aria-expanded]="catalog() === 'private'"
           (click)="catalog.set(catalog() === 'private' ? '' : 'private')"
         >
-          Private projects
+          {{ t('Private projects') }}
         </button>
-        <button (click)="open()" [disabled]="busy()">Open private board</button>
+        <button type="button" appButton [disabled]="busy()" (click)="open()">
+          {{ t('Open private board') }}
+        </button>
       </div>
     </div>
     @if (catalog() === 'private') {
       <app-projects />
     }
   </section>
-  <h2>Your teams</h2>
+
+  <h2 class="teams">{{ t('Your teams') }}</h2>
   <form (ngSubmit)="create()">
     <label
-      >Team name<input
+      >{{ t('Team name')
+      }}<input
+        class="field-control"
         name="team"
-        [(ngModel)]="name"
         maxlength="80"
-        placeholder="e.g. Studio North"
         required
+        [(ngModel)]="name"
+        [placeholder]="t('e.g. Studio North')"
     /></label>
-    <button [disabled]="busy() || !name.trim()">Create team</button>
+    <button type="submit" appButton [disabled]="busy() || !name.trim()">
+      {{ t('Create team') }}
+    </button>
   </form>
+
   @for (team of teams(); track team.id) {
-    <section>
+    @let isLastMember = team.members.length === 1;
+    <section class="panel">
       <div class="row">
         <div>
-          <h3>{{ team.name }}</h3>
+          <h2>{{ team.name }}</h2>
           <small
-            >{{ active() === team.id ? 'Current workspace · ' : '' }}{{ team.role | titlecase }} ·
-            {{ team.members.length }} {{ team.members.length === 1 ? 'person' : 'people' }}</small
+            >{{ active() === team.id ? t('Current workspace') + ' · ' : ''
+            }}{{ t(roleLabels[team.role]) | titlecase }} ·
+            {{
+              isLastMember ? t('1 person') : t('{count} people', { count: team.members.length })
+            }}</small
           >
         </div>
         <div class="actions">
           <button
-            class="subtle"
+            type="button"
+            appButton="secondary"
             [disabled]="busy()"
             [attr.aria-expanded]="expanded() === team.id"
             (click)="manage(team)"
           >
-            {{ expanded() === team.id ? 'Close' : 'Manage' }}
+            {{ expanded() === team.id ? t('Close') : t('Manage') }}
           </button>
           <button
-            class="subtle"
+            type="button"
+            appButton="secondary"
             [attr.aria-expanded]="catalog() === team.id"
             (click)="catalog.set(catalog() === team.id ? '' : team.id)"
           >
-            Team projects
+            {{ t('Team projects') }}
           </button>
-          <button (click)="open(team)" [disabled]="busy()">Open team board</button>
+          <button type="button" appButton [disabled]="busy()" (click)="open(team)">
+            {{ t('Open team board') }}
+          </button>
         </div>
       </div>
       @if (catalog() === team.id) {
@@ -86,17 +125,18 @@
       }
       @if (expanded() === team.id) {
         <hr />
-        <h3>Members</h3>
-        <small
-          >Viewers can read the board. Members can edit it. Admins also manage invitations, members
-          and viewers. Only the owner can appoint admins or transfer ownership.</small
-        >
+        <h3>{{ t('Members') }}</h3>
+        <small>{{
+          t(
+            'Viewers can read the board. Members can edit it. Admins also manage invitations, members and viewers. Only the owner can appoint admins or transfer ownership.'
+          )
+        }}</small>
         <ul>
           @for (person of team.people; track person.id) {
             <li class="row">
               <div>
-                <strong>{{ person.name }}{{ person.self ? ' (you)' : '' }}</strong>
-                <small> #{{ person.id }} &middot; {{ person.role | titlecase }}</small>
+                <strong>{{ person.name }}{{ person.self ? ' (' + t('You') + ')' : '' }}</strong>
+                <small>#{{ person.id }} · {{ t(roleLabels[person.role]) | titlecase }}</small>
               </div>
               @if (
                 !person.self &&
@@ -106,30 +146,35 @@
                 <div class="actions">
                   <select
                     #choice="ngModel"
+                    class="field-control"
                     [ngModel]="''"
-                    [attr.aria-label]="'Action for ' + person.name + ' #' + person.id"
+                    [attr.aria-label]="
+                      t('Action for {name}', { name: person.name }) + ' #' + person.id
+                    "
                     [disabled]="busy()"
                   >
-                    <option value="">Choose action</option>
+                    <option value="">{{ t('Choose action') }}</option>
                     @if (person.role !== 'viewer') {
-                      <option value="viewer">Make viewer</option>
+                      <option value="viewer">{{ t('Make viewer') }}</option>
                     }
                     @if (person.role !== 'member') {
-                      <option value="member">Make member</option>
+                      <option value="member">{{ t('Make member') }}</option>
                     }
                     @if (team.owner) {
                       @if (person.role !== 'admin') {
-                        <option value="admin">Make admin</option>
+                        <option value="admin">{{ t('Make admin') }}</option>
                       }
-                      <option value="transfer">Transfer ownership</option>
+                      <option value="transfer">{{ t('Transfer ownership') }}</option>
                     }
-                    <option value="remove">Remove from team</option>
+                    <option value="remove">{{ t('Remove from team') }}</option>
                   </select>
                   <button
+                    type="button"
+                    appButton="secondary"
                     [disabled]="busy() || !choice.value"
                     (click)="change(team, person, choice.value); choice.reset('')"
                   >
-                    Apply
+                    {{ t('Apply') }}
                   </button>
                 </div>
               }
@@ -139,66 +184,92 @@
         @if (team.owner || team.role === 'admin') {
           <form (ngSubmit)="invite(team)" #invitation="ngForm">
             <label
-              >Invite by email<input
+              >{{ t('Invite by email')
+              }}<input
+                class="field-control"
                 type="email"
                 name="email"
                 placeholder="name@example.com"
                 maxlength="150"
-                [(ngModel)]="email"
                 required
                 email
+                [(ngModel)]="email"
             /></label>
-            <button [disabled]="busy() || invitation.invalid">Send invitation</button>
+            <button type="submit" appButton [disabled]="busy() || invitation.invalid">
+              {{ t('Send invitation') }}
+            </button>
           </form>
           @for (address of team.pending; track address) {
             <p class="row">
-              <span>Pending · {{ address }}</span
-              ><button class="subtle" (click)="invite(team, address)" [disabled]="busy()">
-                Revoke
+              <span>{{ t('Pending') }} · {{ address }}</span>
+              <button
+                type="button"
+                appButton="secondary"
+                [disabled]="busy()"
+                (click)="invite(team, address)"
+              >
+                {{ t('Revoke') }}
               </button>
             </p>
           }
         }
         <hr />
         @if (leaving() !== team.id) {
-          <button class="danger" [disabled]="busy()" (click)="leaving.set(team.id)">
-            {{ team.members.length === 1 ? 'Delete team' : 'Leave team' }}
+          <button
+            type="button"
+            appButton="secondary"
+            [disabled]="busy()"
+            (click)="leaving.set(team.id)"
+          >
+            {{ isLastMember ? t('Delete team') : t('Leave team') }}
           </button>
         } @else {
-          @if (team.members.length === 1) {
+          @if (isLastMember) {
             <p>
-              This permanently deletes every project, board, task and contact in this team,
-              including archived items.
+              {{
+                t(
+                  'This permanently deletes every project, board, task and contact in this team, including archived items.'
+                )
+              }}
             </p>
             <label
-              >Type DELETE to confirm<input [(ngModel)]="confirmation" autocomplete="off"
+              >{{ t('Type DELETE to confirm')
+              }}<input class="field-control" autocomplete="off" [(ngModel)]="confirmation"
             /></label>
           } @else {
             <p>
-              You will lose access to this team.
+              {{ t('You will lose access to this team.') }}
               @if (team.owner) {
-                @if (team.successor) {
-                  {{ team.successor }} will become owner and pending invitations will be revoked.
-                } @else {
-                  Transfer ownership before leaving a team of viewers.
-                }
+                {{
+                  team.successor
+                    ? t('{name} will become owner and pending invitations will be revoked.', {
+                        name: team.successor,
+                      })
+                    : t('Transfer ownership before leaving a team of viewers.')
+                }}
               }
             </p>
           }
-          <div class="actions">
+          <div class="actions confirm">
             <button
-              class="danger"
+              type="button"
+              appButton="danger"
               [disabled]="
                 busy() ||
-                (team.owner && team.members.length > 1 && !team.successor) ||
-                (team.members.length === 1 && confirmation !== 'DELETE')
+                (team.owner && !isLastMember && !team.successor) ||
+                (isLastMember && confirmation !== 'DELETE')
               "
               (click)="leave(team)"
             >
-              Confirm {{ team.members.length === 1 ? 'deletion' : 'exit' }}
+              {{ isLastMember ? t('Confirm deletion') : t('Confirm exit') }}
             </button>
-            <button class="subtle" (click)="leaving.set(''); confirmation = ''" [disabled]="busy()">
-              Cancel
+            <button
+              type="button"
+              appButton="secondary"
+              [disabled]="busy()"
+              (click)="leaving.set(''); confirmation = ''"
+            >
+              {{ t('Cancel') }}
             </button>
           </div>
         }
@@ -206,7 +277,7 @@
     </section>
   } @empty {
     @if (!busy()) {
-      <p>Create a team or open an invitation from your inbox.</p>
+      <p>{{ t('Create a team or open an invitation from your inbox.') }}</p>
     }
   }
-</main>
+</div>

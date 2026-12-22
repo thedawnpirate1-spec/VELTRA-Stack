@@ -1,4 +1,4 @@
-import { Icon, IconName } from '../shared/icon/icon';
+import { Icon } from '../shared/icon/icon';
 import { TaskActivity } from './task-activity';
 import { TaskComments } from './task-comments';
 import { readOnly, activeTeam } from '../core/services/workspace';
@@ -24,22 +24,21 @@ import { Avatar } from '../shared/avatar/avatar';
 import { SubtaskList, SubtaskListItem } from '../shared/subtask-list/subtask-list';
 import { PrioritySelector } from '../shared/priority-selector/priority-selector';
 import { ContactAssignDropdown } from '../shared/contact-assign-dropdown/contact-assign-dropdown';
-import {
-  getTodayIsoString,
-  formatDueDate,
-  isPastDueDate,
-  PAST_DUE_DATE_MESSAGE,
-} from '../core/utils/date.utils';
-import {
-  getCategoryDisplayLabel,
-  getPriorityDisplayLabel,
-  getPriorityIcon,
-} from '../core/utils/task.utils';
+import { getTodayIsoString, isPastDueDate, PAST_DUE_DATE_MESSAGE } from '../core/utils/date.utils';
+import { getPriorityIcon, PRIORITY_LABELS, STATUS_LABELS } from '../core/utils/task.utils';
+import { Button } from '../shared/button/button';
+import { CategoryTag } from '../shared/category-tag/category-tag';
+import { Field, FieldControl } from '../shared/field/field';
+import { formatDay, t, Text } from '../core/i18n/language';
 
 /** Task detail dialog: view mode plus an in-place edit mode for the same task. */
 @Component({
   selector: 'app-edit-task',
   imports: [
+    Button,
+    CategoryTag,
+    Field,
+    FieldControl,
     Icon,
     TaskActivity,
     TaskComments,
@@ -54,6 +53,12 @@ import {
   styleUrl: './edit-task.scss',
 })
 export class EditTask implements OnInit {
+  protected readonly t = t;
+  protected readonly formatDay = formatDay;
+  protected readonly getPriorityIcon = getPriorityIcon;
+  protected readonly priorityLabels = PRIORITY_LABELS;
+  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly statuses = Object.keys(STATUS_LABELS) as TaskStatus[];
   readonly activeTeam = activeTeam;
   readonly readOnly = readOnly;
   private taskService = inject(TaskService);
@@ -67,7 +72,7 @@ export class EditTask implements OnInit {
   @Output() close = new EventEmitter<void>();
   @Output() changed = new EventEmitter<void>();
 
-  error = signal('');
+  error = signal<Text | ''>('');
   private failed(error: unknown) {
     const status = (error as { status?: number }).status;
     this.error.set(
@@ -143,32 +148,8 @@ export class EditTask implements OnInit {
   }
 
   /** Reason a newly chosen due date cannot be saved, or an empty string if it is fine. */
-  get dueDateError(): string {
+  get dueDateError(): Text | '' {
     return isPastDueDate(this.editDueDate, this.task?.due_date) ? PAST_DUE_DATE_MESSAGE : '';
-  }
-
-  /** Human-readable label for the task's category. */
-  get categoryLabel(): string {
-    return getCategoryDisplayLabel(this.task?.category || null);
-  }
-
-  /** Human-readable label for the task's priority. */
-  get priorityLabel(): string {
-    if (!this.task) return '';
-    return getPriorityDisplayLabel(this.task.priority);
-  }
-
-  /** Icon for the task's priority. */
-  get priorityIcon(): IconName {
-    return getPriorityIcon(this.task!.priority);
-  }
-
-  /**
-   * Returns the due date in the display format dd/mm/yyyy.
-   */
-  get formattedDueDate(): string {
-    if (!this.task?.due_date) return 'No due date';
-    return formatDueDate(this.task.due_date);
   }
 
   /** Closes the assigned-contacts dropdown if open, otherwise closes the whole dialog. */

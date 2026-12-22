@@ -1,4 +1,5 @@
 import { Component, Directive, inject, input } from '@angular/core';
+import { t, Text } from '../../core/i18n/language';
 
 let nextFieldId = 0;
 
@@ -7,13 +8,17 @@ let nextFieldId = 0;
   selector: 'app-field',
   template: `
     <label class="label" [for]="controlId">
-      {{ label() }}
+      {{ t(label()) }}
       @if (required()) {
         <span class="required" aria-hidden="true">*</span>
       }
     </label>
     <div class="control"><ng-content /></div>
-    <p class="error" [id]="errorId" aria-live="polite">{{ error() }}</p>
+    <p class="error" [id]="errorId" aria-live="polite">
+      @if (error(); as text) {
+        {{ t(text) }}
+      }
+    </p>
   `,
   styleUrl: './field.scss',
 })
@@ -22,8 +27,9 @@ export class Field {
   readonly controlId = `${this.id}-control`;
   readonly errorId = `${this.id}-error`;
 
-  readonly label = input.required<string>();
-  readonly error = input('');
+  protected readonly t = t;
+  readonly label = input.required<Text>();
+  readonly error = input<Text | ''>('');
   readonly required = input(false);
 }
 

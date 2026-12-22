@@ -1,20 +1,26 @@
 <hr />
-<h3>Projects</h3>
-<small>Each board has separate tasks and contacts. Archived boards keep their data.</small>
-@if (message()) {
-  <p role="status">{{ message() }}</p>
+<h3>{{ t('Projects') }}</h3>
+<small>{{
+  t('Each board has separate tasks and contacts. Archived boards keep their data.')
+}}</small>
+@if (message(); as text) {
+  <p role="status">{{ t(text) }}</p>
 }
 @if (canManage()) {
   <form (ngSubmit)="run('projects/', { name: projectName })">
     <label
-      >Project name<input
+      >{{ t('Project name')
+      }}<input
+        class="field-control"
         name="project"
         maxlength="80"
         required
         [(ngModel)]="projectName"
-        placeholder="e.g. Studio website"
+        [placeholder]="t('e.g. Studio website')"
     /></label>
-    <button [disabled]="busy() || !projectName.trim()">Create project</button>
+    <button type="submit" appButton [disabled]="busy() || !projectName.trim()">
+      {{ t('Create project') }}
+    </button>
   </form>
 }
 @for (project of projects(); track project.id) {
@@ -24,18 +30,28 @@
       <h4>
         {{ project.name }}
         @if (project.archived) {
-          <small>Archived</small>
+          <small>{{ t('Archived') }}</small>
         }
       </h4>
       @if (canManage()) {
         <div class="actions">
           @if (!project.archived) {
-            <button class="subtle" (click)="rename(project)" [disabled]="busy()">
-              Rename project
+            <button
+              type="button"
+              appButton="secondary"
+              [disabled]="busy()"
+              (click)="rename(project)"
+            >
+              {{ t('Rename project') }}
             </button>
           }
-          <button class="subtle" (click)="archive(path, project)" [disabled]="busy()">
-            {{ project.archived ? 'Restore' : 'Archive' }} project
+          <button
+            type="button"
+            appButton="secondary"
+            [disabled]="busy()"
+            (click)="archive(path, project)"
+          >
+            {{ project.archived ? t('Restore project') : t('Archive project') }}
           </button>
         </div>
       }
@@ -44,10 +60,20 @@
       @if (editing() === project.id && canManage()) {
         <form (ngSubmit)="run(path, { name: newName }, 'PATCH')">
           <label
-            >New project name<input name="rename" maxlength="80" [(ngModel)]="newName" required
+            >{{ t('New project name')
+            }}<input
+              class="field-control"
+              name="rename"
+              maxlength="80"
+              required
+              [(ngModel)]="newName"
           /></label>
-          <button [disabled]="busy() || !newName.trim()">Save</button>
-          <button type="button" class="subtle" (click)="editing.set('')">Cancel</button>
+          <button type="submit" appButton [disabled]="busy() || !newName.trim()">
+            {{ t('Save') }}
+          </button>
+          <button type="button" appButton="secondary" (click)="editing.set('')">
+            {{ t('Cancel') }}
+          </button>
         </form>
       }
       <ul>
@@ -57,52 +83,89 @@
             <div>
               {{ board.name }}
               @if (board.archived) {
-                <small>Archived</small>
+                <small>{{ t('Archived') }}</small>
               } @else if (current() === board.id) {
-                <small>Current board</small>
+                <small>{{ t('Current board') }}</small>
               }
             </div>
             <div class="actions">
               @if (canManage()) {
                 @if (!board.archived) {
-                  <button class="subtle" (click)="rename(board)" [disabled]="busy()">
-                    Rename board
+                  <button
+                    type="button"
+                    appButton="secondary"
+                    [disabled]="busy()"
+                    (click)="rename(board)"
+                  >
+                    {{ t('Rename board') }}
                   </button>
                 }
-                <button class="subtle" (click)="archive(detail, board)" [disabled]="busy()">
-                  {{ board.archived ? 'Restore' : 'Archive' }} board
+                <button
+                  type="button"
+                  appButton="secondary"
+                  [disabled]="busy()"
+                  (click)="archive(detail, board)"
+                >
+                  {{ board.archived ? t('Restore board') : t('Archive board') }}
                 </button>
               }
               @if (!board.archived) {
-                <button (click)="open(project, board)" [disabled]="busy()">Open board</button>
+                <button type="button" appButton [disabled]="busy()" (click)="open(project, board)">
+                  {{ t('Open board') }}
+                </button>
               }
             </div>
             @if (editing() === board.id && canManage() && !board.archived) {
               <form (ngSubmit)="run(detail, { name: newName }, 'PATCH')">
                 <label
-                  >New board name<input name="rename" maxlength="80" [(ngModel)]="newName" required
+                  >{{ t('New board name')
+                  }}<input
+                    class="field-control"
+                    name="rename"
+                    maxlength="80"
+                    required
+                    [(ngModel)]="newName"
                 /></label>
-                <button [disabled]="busy() || !newName.trim()">Save</button>
-                <button type="button" class="subtle" (click)="editing.set('')">Cancel</button>
+                <button type="submit" appButton [disabled]="busy() || !newName.trim()">
+                  {{ t('Save') }}
+                </button>
+                <button type="button" appButton="secondary" (click)="editing.set('')">
+                  {{ t('Cancel') }}
+                </button>
               </form>
             }
           </li>
         } @empty {
-          <li>No boards yet.</li>
+          <li>{{ t('No boards yet.') }}</li>
         }
       </ul>
       @if (canManage()) {
         @if (creating() === project.id) {
           <form (ngSubmit)="run(path + 'boards/', { name: boardName })">
             <label
-              >Board name<input name="board" maxlength="80" [(ngModel)]="boardName" required
+              >{{ t('Board name')
+              }}<input
+                class="field-control"
+                name="board"
+                maxlength="80"
+                required
+                [(ngModel)]="boardName"
             /></label>
-            <button [disabled]="busy() || !boardName.trim()">Create board</button>
-            <button type="button" class="subtle" (click)="creating.set('')">Cancel</button>
+            <button type="submit" appButton [disabled]="busy() || !boardName.trim()">
+              {{ t('Create board') }}
+            </button>
+            <button type="button" appButton="secondary" (click)="creating.set('')">
+              {{ t('Cancel') }}
+            </button>
           </form>
         } @else {
-          <button (click)="creating.set(project.id); boardName = ''" [disabled]="busy()">
-            Add board
+          <button
+            type="button"
+            appButton="secondary"
+            [disabled]="busy()"
+            (click)="creating.set(project.id); boardName = ''"
+          >
+            {{ t('Add board') }}
           </button>
         }
       }
@@ -110,6 +173,6 @@
   </article>
 } @empty {
   @if (!busy()) {
-    <p>No projects yet.</p>
+    <p>{{ t('No projects yet.') }}</p>
   }
 }

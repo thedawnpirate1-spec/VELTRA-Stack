@@ -1,216 +1,195 @@
-<div class="dialog-backdrop" (click)="onClose()"></div>
+<div class="overlay" (click)="onClose()"></div>
 <div
-  class="dialog-window"
+  class="dialog-panel"
   appDialog
-  [attr.aria-label]="task?.title || 'Task details'"
+  [attr.aria-label]="task?.title || t('Task details')"
   (dismissed)="onClose()"
 >
-  <div class="dialog-scroll" tabindex="-1" cdkFocusInitial>
-    @if (error()) {
-      <p role="alert">{{ error() }}</p>
-      @if (!task) {
-        <button (click)="onClose()">Close</button>
-      }
-    }
+  <header>
     @if (task && !isEditMode) {
-      <div class="dialog-head">
-        <span
-          class="category-pill"
-          [class.user-story]="task.category === 'user_story'"
-          [class.technical-task]="task.category === 'technical_task'"
+      <app-category-tag [category]="task.category" />
+    } @else if (isEditMode) {
+      <h2>{{ t('Edit task') }}</h2>
+    }
+    <button
+      type="button"
+      class="square-button close"
+      [attr.aria-label]="t('Close')"
+      [title]="t('Close')"
+      (click)="onClose()"
+    >
+      <app-icon name="close" />
+    </button>
+  </header>
+
+  <div class="content" tabindex="-1" cdkFocusInitial>
+    @if (error(); as message) {
+      <p role="alert">{{ t(message) }}</p>
+    }
+
+    @if (task && !isEditMode) {
+      <h2>{{ task.title }}</h2>
+      @if (task.description) {
+        <p class="description">{{ task.description }}</p>
+      }
+
+      <dl>
+        <div>
+          <dt>{{ t('Due date') }}</dt>
+          <dd>{{ task.due_date ? formatDay(task.due_date) : t('No due date') }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Priority') }}</dt>
+          <dd>
+            {{ t(priorityLabels[task.priority]) }}
+            <app-icon
+              [name]="getPriorityIcon(task.priority)"
+              class="priority"
+              [class]="task.priority"
+            />
+          </dd>
+        </div>
+      </dl>
+
+      <div class="status">
+        <label for="task-status">{{ t('Status') }}</label>
+        <select
+          id="task-status"
+          class="field-control"
+          [(ngModel)]="status"
+          [disabled]="readOnly() || moving()"
         >
-          {{ categoryLabel }}
-        </span>
-        <button type="button" class="close-btn" (click)="onClose()" title="Close">
-          <app-icon name="close" label="Close" />
-        </button>
+          @for (option of statuses; track option) {
+            <option [value]="option">{{ t(statusLabels[option]) }}</option>
+          }
+        </select>
+        @if (!readOnly()) {
+          <button
+            type="button"
+            appButton="secondary"
+            [disabled]="moving() || task.status === status"
+            (click)="move()"
+          >
+            {{ t('Move') }}
+          </button>
+        }
       </div>
 
-      <div class="task-body" tabindex="0" role="region" aria-label="Task details">
-        <h2 class="task-title">{{ task.title }}</h2>
+      @if (assignedContacts.length) {
+        <section>
+          <h3>{{ t('Assigned to') }}</h3>
+          <ul class="people">
+            @for (contact of assignedContacts; track contact.id) {
+              <li>
+                <app-avatar [contact]="contact" />
+                {{ contact.first_name }} {{ contact.last_name }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
-        <div class="detail-row">
-          <label class="detail-label" for="task-status">Status</label>
-          <select
-            id="task-status"
-            class="form-input"
-            [(ngModel)]="status"
-            [disabled]="readOnly() || moving()"
-          >
-            <option value="todo">To do</option>
-            <option value="in_progress">In progress</option>
-            <option value="await_feedback">Await feedback</option>
-            <option value="done">Done</option>
-          </select>
-          @if (!readOnly()) {
+      @if (subtasks.length) {
+        <section>
+          <h3>{{ t('Subtasks') }}</h3>
+          @for (subtask of subtasks; track subtask.id) {
             <button
               type="button"
-              class="footer-btn"
-              [disabled]="moving() || task.status === status"
-              (click)="move()"
+              class="subtask"
+              [disabled]="readOnly()"
+              [attr.aria-pressed]="subtask.done"
+              (click)="toggleSubtask(subtask)"
             >
-              Move
+              <app-icon [name]="subtask.done ? 'checkbox-checked' : 'checkbox'" />
+              <span>{{ subtask.title }}</span>
             </button>
           }
-        </div>
-        @if (task.description) {
-          <p class="task-description">{{ task.description }}</p>
-        }
+        </section>
+      }
 
-        <div class="detail-row">
-          <span class="detail-label">Due date:</span>
-          <span class="detail-value">{{ formattedDueDate }}</span>
-        </div>
-
-        <div class="detail-row">
-          <span class="detail-label">Priority:</span>
-          <span class="detail-value priority-value">
-            {{ priorityLabel }}
-            <app-icon [name]="priorityIcon" class="priority-icon" [class]="task.priority" />
-          </span>
-        </div>
-
-        @if (assignedContacts.length) {
-          <div class="detail-section">
-            <span class="detail-label">Assigned To:</span>
-            <div class="assigned-list">
-              @for (contact of assignedContacts; track contact.id) {
-                <div class="assigned-row">
-                  <app-avatar class="avatar" [contact]="contact"></app-avatar>
-                  <span class="assigned-name"
-                    >{{ contact.first_name }} {{ contact.last_name }}</span
-                  >
-                </div>
-              }
-            </div>
-          </div>
-        }
-
-        @if (subtasks.length) {
-          <div class="detail-section">
-            <span class="detail-label">Subtasks</span>
-            <div class="subtask-list">
-              @for (subtask of subtasks; track subtask.id) {
-                <button
-                  type="button"
-                  class="subtask-row"
-                  [disabled]="readOnly()"
-                  [attr.aria-pressed]="subtask.done"
-                  (click)="toggleSubtask(subtask)"
-                >
-                  <app-icon
-                    [name]="subtask.done ? 'checkbox-checked' : 'checkbox'"
-                    class="subtask-checkbox"
-                  />
-                  <span>{{ subtask.title }}</span>
-                </button>
-              }
-            </div>
-          </div>
-        }
-
-        <app-task-comments #discussion [commentId]="commentId" [taskId]="task.id" />
-        @if (!activeTeam() || !discussion.thread()?.blocked()) {
-          <app-task-activity [taskId]="task.id" />
-        }
-      </div>
-
-      @if (!readOnly()) {
-        <div class="dialog-footer">
-          <button type="button" class="footer-btn" (click)="deleteTask()">
-            <app-icon name="delete" class="footer-icon" />
-            Delete
-          </button>
-          <div class="footer-divider"></div>
-          <button type="button" class="footer-btn" (click)="startEdit()">
-            <app-icon name="edit" class="footer-icon" />
-            Edit
-          </button>
-        </div>
+      <app-task-comments #discussion [commentId]="commentId" [taskId]="task.id" />
+      @if (!activeTeam() || !discussion.thread()?.blocked()) {
+        <app-task-activity [taskId]="task.id" />
       }
     }
 
     @if (task && isEditMode) {
-      <form class="edit-form" (ngSubmit)="saveTask()" novalidate>
-        <div class="edit-header">
-          <button type="button" class="close-btn" (click)="onClose()" title="Close">
-            <app-icon name="close" label="Close" />
-          </button>
-        </div>
-
-        <label class="form-field">
-          <span class="form-label">Title</span>
+      <form id="edit-task-form" (ngSubmit)="saveTask()" novalidate>
+        <app-field label="Title" [required]="true">
           <input
+            appFieldControl
             type="text"
-            class="form-input"
             name="title"
             [(ngModel)]="editTitle"
-            placeholder="Enter a title"
-            required
+            [placeholder]="t('Enter a title')"
           />
-        </label>
-
-        <label class="form-field">
-          <span class="form-label">Description</span>
+        </app-field>
+        <app-field label="Description">
           <textarea
-            class="form-input form-textarea"
+            appFieldControl
             name="description"
-            [(ngModel)]="editDescription"
-            placeholder="Enter a description"
             rows="4"
+            [(ngModel)]="editDescription"
+            [placeholder]="t('Enter a description')"
           ></textarea>
-        </label>
-
-        <label class="form-field">
-          <span class="form-label">Due date</span>
+        </app-field>
+        <app-field label="Due date" [error]="dueDateError">
           <input
+            appFieldControl
             type="date"
-            class="form-input"
             name="dueDate"
             [min]="todayIso"
             [(ngModel)]="editDueDate"
-            [attr.aria-invalid]="!!dueDateError"
-            [attr.aria-describedby]="dueDateError ? 'edit-due-date-error' : null"
           />
-          @if (dueDateError) {
-            <span id="edit-due-date-error" class="field-error" role="alert">{{
-              dueDateError
-            }}</span>
-          }
-        </label>
+        </app-field>
 
-        <div class="form-field">
-          <span class="form-label">Priority</span>
-          <app-priority-selector [(priority)]="editPriority"></app-priority-selector>
-        </div>
-
-        <div class="form-field">
-          <span class="form-label">Assigned to</span>
+        <section>
+          <h3>{{ t('Priority') }}</h3>
+          <app-priority-selector [(priority)]="editPriority" />
+        </section>
+        <section>
+          <h3>{{ t('Assigned to') }}</h3>
           <app-contact-assign-dropdown
             [contacts]="allContacts"
             [selectedIds]="editContactIds"
             [(isOpen)]="isAssignedDropdownOpen"
             (selectedIdsChange)="editContactIds = $event"
-          ></app-contact-assign-dropdown>
-        </div>
-
-        <div class="form-field">
-          <span class="form-label">Subtasks</span>
+          />
+        </section>
+        <section>
+          <h3>{{ t('Subtasks') }}</h3>
           <app-subtask-list
             [subtasks]="subtaskItems"
             (add)="onAddSubtask($event)"
             (update)="onUpdateSubtask($event)"
             (remove)="onRemoveSubtask($event)"
-          ></app-subtask-list>
-        </div>
-
-        <div class="edit-footer">
-          <button type="submit" class="ok-btn">
-            Ok
-            <app-icon name="check" class="ok-icon" />
-          </button>
-        </div>
+          />
+        </section>
       </form>
     }
   </div>
+
+  @if (task && isEditMode) {
+    <footer>
+      <button
+        type="submit"
+        form="edit-task-form"
+        appButton
+        [disabled]="!editTitle.trim() || !!dueDateError"
+      >
+        {{ t('Save') }}
+      </button>
+    </footer>
+  } @else if (task && !readOnly()) {
+    <footer>
+      <button type="button" appButton="secondary" (click)="deleteTask()">
+        <app-icon name="delete" />
+        {{ t('Delete') }}
+      </button>
+      <button type="button" appButton (click)="startEdit()">
+        <app-icon name="edit" />
+        {{ t('Edit') }}
+      </button>
+    </footer>
+  }
 </div>

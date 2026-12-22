@@ -1,43 +1,39 @@
-<div class="task-card">
-  <span
-    class="category-pill"
-    [class.user-story]="task.category === 'user_story'"
-    [class.technical-task]="task.category === 'technical_task'"
-  >
-    {{ categoryLabel }}
-  </span>
-
-  <h3 class="task-title">{{ task.title }}</h3>
-
-  @if (task.description) {
-    <p class="task-description">{{ task.description }}</p>
-  }
-
-  @if (subtasks.length) {
-    <div class="subtask-progress">
-      <div class="progress-bar">
-        <div class="progress-fill" [style.width.%]="subtaskProgressPercent"></div>
-      </div>
-      <span class="subtask-count">{{ completedSubtaskCount }}/{{ subtasks.length }} Subtasks</span>
-    </div>
-  }
-
-  <div class="task-footer">
-    <div class="avatars">
-      @for (contact of visibleAssignedContacts; track contact.id) {
-        <app-avatar class="avatar" [contact]="contact"></app-avatar>
-      }
-
-      @if (hiddenAssignedContactsCount > 0) {
-        <div class="avatar avatar-more">+{{ hiddenAssignedContactsCount }}</div>
-      }
-    </div>
-
+<div class="card">
+  <div class="top">
+    <app-category-tag [category]="task.category" />
     <app-icon
-      [name]="priorityIcon"
-      [label]="priorityLabel"
-      class="priority-icon"
+      [name]="getPriorityIcon(task.priority)"
+      [label]="t(priorityLabels[task.priority])"
+      class="priority"
       [class]="task.priority"
     />
   </div>
+
+  <h3>{{ task.title }}</h3>
+
+  @if (task.description) {
+    <p>{{ task.description }}</p>
+  }
+
+  @if (subtasks.length) {
+    <div class="progress">
+      <progress
+        [value]="completedSubtaskCount"
+        [max]="subtasks.length"
+        [attr.aria-label]="t('Finished subtasks')"
+      ></progress>
+      <span>{{ completedSubtaskCount }}/{{ subtasks.length }}</span>
+    </div>
+  }
+
+  @if (task.due_date || assignedContacts.length) {
+    <div class="bottom">
+      <app-avatar-row [contacts]="assignedContacts" />
+      @if (task.due_date; as date) {
+        <time [attr.datetime]="date">{{
+          formatDay(date, { day: 'numeric', month: 'short' })
+        }}</time>
+      }
+    </div>
+  }
 </div>

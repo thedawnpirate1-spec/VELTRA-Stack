@@ -3,23 +3,34 @@ import { TitleCasePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../core/services/auth-service';
-import { activeTeam, Team, Person, selectTeam, unavailable } from '../core/services/workspace';
+import {
+  activeTeam,
+  Team,
+  Person,
+  ROLE_LABELS,
+  selectTeam,
+  unavailable,
+} from '../core/services/workspace';
+import { serverMessage, t, Text } from '../core/i18n/language';
+import { Button } from '../shared/button/button';
 import { api } from '../core/services/api';
 
 @Component({
   selector: 'app-workspaces',
-  imports: [FormsModule, TitleCasePipe, Projects],
+  imports: [Button, FormsModule, TitleCasePipe, Projects],
   templateUrl: './workspaces.html',
   styleUrl: './workspaces.scss',
 })
 export class Workspaces {
   private auth = inject(AuthService);
+  protected readonly t = t;
+  protected readonly roleLabels = ROLE_LABELS;
   active = activeTeam;
   unavailable = unavailable;
   catalog = signal('');
   teams = signal<Team[]>([]);
   busy = signal(false);
-  message = signal('');
+  message = signal<Text | ''>('');
   name = '';
   email = '';
   confirmation = '';
@@ -52,7 +63,7 @@ export class Workspaces {
     }
   }
 
-  async run(action: () => Promise<string | void>) {
+  async run(action: () => Promise<Text | '' | void>) {
     if (this.busy()) return;
     this.busy.set(true);
     this.message.set('');
@@ -62,11 +73,7 @@ export class Workspaces {
       await this.refresh();
       this.message.set(result);
     } catch (error) {
-      this.message.set(
-        error instanceof Error && error.message !== 'Join API request failed'
-          ? error.message
-          : 'Please check your details and try again.',
-      );
+      this.message.set(serverMessage(error, 'Please check your details and try again.'));
       if ([403, 409].includes((error as { status?: number }).status ?? 0)) {
         this.leaving.set('');
         this.confirmation = '';
@@ -109,15 +116,21 @@ export class Workspaces {
     if (
       action === 'transfer' &&
       !confirm(
-        'Transfer ownership to ' +
-          person.name +
-          '? You will become a member and all pending invitations will be revoked.',
+        t(
+          'Transfer ownership to {name}? You will become a member and all pending invitations will be revoked.',
+          { name: person.name },
+        ),
       )
     )
       return;
     if (
       action === 'remove' &&
-      !confirm('Remove ' + person.name + ' from ' + team.name + '? They will lose board access.')
+      !confirm(
+        t('Remove {name} from {team}? They will lose board access.', {
+          name: person.name,
+          team: team.name,
+        }),
+      )
     )
       return;
     void this.run(async () => {

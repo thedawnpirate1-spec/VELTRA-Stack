@@ -1,145 +1,59 @@
-import { Button } from '../shared/button/button';
-import { Logo } from '../shared/logo/logo';
-import { Icon } from '../shared/icon/icon';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { t, Text } from '../core/i18n/language';
 import { AuthService } from '../core/services/auth-service';
+import { validateEmailValue } from '../core/utils/validation.utils';
+import { AuthFrame } from '../shared/auth-frame/auth-frame';
+import { Button } from '../shared/button/button';
+import { Field, FieldControl } from '../shared/field/field';
 
-/**
- * Component handling user registration, input validation, and privacy policy acceptance.
- */
+/** Registration. The password is chosen later through a link sent by email. */
 @Component({
   selector: 'app-signup',
-  standalone: true,
-  imports: [Button, Logo, Icon, FormsModule, RouterLink],
+  imports: [AuthFrame, Button, Field, FieldControl, FormsModule, RouterLink],
   templateUrl: './signup.html',
   styleUrl: './signup.scss',
 })
 export class Signup {
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly auth = inject(AuthService);
+  protected readonly t = t;
 
   name = '';
   email = '';
   acceptedPrivacy = false;
 
-  isLoading = signal(false);
+  readonly isLoading = signal(false);
+  readonly linkSent = signal(false);
+  readonly nameError = signal<Text | ''>('');
+  readonly emailError = signal<Text | ''>('');
+  readonly privacyError = signal<Text | ''>('');
 
-  nameError = signal('');
-  emailError = signal('');
-  privacyError = signal('');
-  successMessage = signal('');
-
-  /** Validates the email field, setting `emailError` if blank or malformed. */
-  validateEmailField(): void {
-    const trimmedEmail = this.email.trim();
-
-    if (!trimmedEmail) {
-      this.emailError.set('This field is required');
-      return;
-    }
-
-    if (!this.isValidEmail(trimmedEmail)) {
-      this.emailError.set('Please enter a valid email address.');
-      return;
-    }
-
-    this.emailError.set('');
-  }
-
-  /** Validates the name field, setting `nameError` if blank. */
-  validateNameField(): void {
-    if (!this.name.trim()) {
-      this.nameError.set('This field is required');
-    } else {
-      this.nameError.set('');
-    }
-  }
-
-  /** Re-validates the email field live, but only once it already has an error to clear. */
-  onEmailChange(): void {
-    if (!this.emailError()) {
-      return;
-    }
-
-    this.validateEmailField();
-  }
-
-  /**
-   * Navigates the user back to the login view.
-   */
-  goBackToLogin(): void {
-    this.router.navigateByUrl('/login');
-  }
-
-  /**
-   * Submits the signup form to register a new user account upon successful validation.
-   */
-  async onSignup(): Promise<void> {
-    this.clearErrors();
-
-    if (!this.validateForm()) {
-      return;
-    }
-
+  async onSignup() {
+    this.linkSent.set(false);
+    if (!this.validate()) return;
     this.isLoading.set(true);
-
     try {
-      await this.authService.signUp(this.email.trim(), this.name.trim());
-      this.successMessage.set(
-        'Check your inbox if this address is new. The link expires in one hour. Wait a minute before resending.',
-      );
-    } catch (error: any) {
+      await this.auth.signUp(this.email.trim(), this.name.trim());
+      this.linkSent.set(true);
+    } catch (error) {
+      const isRateLimited = (error as { status?: number }).status === 429;
       this.emailError.set(
-        error?.status === 429 ? 'Try again later.' : 'Check your details and try again.',
+        isRateLimited
+          ? 'Too many requests. Please try again later.'
+          : 'Check your details and try again.',
       );
     } finally {
       this.isLoading.set(false);
     }
   }
 
-  /** Validates all signup fields, including privacy acceptance, returning overall validity. */
-  private validateForm(): boolean {
-    this.validateNameField();
-    this.validateEmailField();
-    this.validatePrivacyAcceptance();
-
-    return !(this.nameError() || this.emailError() || this.privacyError());
-  }
-
-  /** Validates that the privacy policy has been accepted, setting `privacyError` otherwise. */
-  private validatePrivacyAcceptance(): void {
+  private validate(): boolean {
+    this.nameError.set(this.name.trim() ? '' : 'This field is required');
+    this.emailError.set(validateEmailValue(this.email));
     this.privacyError.set(
       this.acceptedPrivacy ? '' : 'Please confirm that you have read the privacy policy.',
     );
-  }
-
-  /** Basic "local@domain.tld" shape check used by signup email validation. */
-  private isValidEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email.trim());
-  }
-
-  /** Clears all form error and success signals. */
-  clearErrors(): void {
-    this.nameError.set('');
-    this.emailError.set('');
-    this.privacyError.set('');
-    this.successMessage.set('');
-  }
-
-  /** Clears the name field error. */
-  clearNameError(): void {
-    this.nameError.set('');
-  }
-
-  /** Clears the email field error. */
-  clearEmailError(): void {
-    this.emailError.set('');
-  }
-
-  /** Clears the privacy-policy acceptance error. */
-  clearPrivacyError(): void {
-    this.privacyError.set('');
+    return !this.nameError() && !this.emailError() && !this.privacyError();
   }
 }

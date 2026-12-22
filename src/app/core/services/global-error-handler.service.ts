@@ -1,4 +1,5 @@
 import { ErrorHandler, Injectable, inject } from '@angular/core';
+import { serverMessage } from '../i18n/language';
 import { ToastService } from './toast.service';
 
 /**
@@ -17,18 +18,8 @@ export class GlobalErrorHandler implements ErrorHandler {
    */
   handleError(error: unknown): void {
     console.error('Unhandled Application Error:', error);
-    this.toastService.showError(this.extractMessage(error));
-  }
-
-  /**
-   * Extracts a displayable message from an unknown error value.
-   *
-   * @param error The uncaught error.
-   * @returns An Error message, a string error, or a generic fallback.
-   */
-  private extractMessage(error: unknown): string {
-    if (error instanceof Error && error.message) return error.message;
-    if (typeof error === 'string') return error;
-    return 'An unexpected error occurred. Please try again.';
+    this.toastService.showError(
+      serverMessage(error, 'An unexpected error occurred. Please try again.'),
+    );
   }
 }

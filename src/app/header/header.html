@@ -1,51 +1,87 @@
-<div class="header-left">
-  <app-logo class="mobile-logo" />
-  <h1 class="header-title">Kanban Project Management Tool</h1>
-</div>
-<div class="header-right">
-  @if (authService.isLoggedIn()) {
-    @if (authService.member()) {
-      <a
-        routerLink="/workspaces"
-        class="workspace"
-        aria-label="Workspaces"
-        [title]="(activeName() || 'Private board') + (boardLabel() ? ' / ' + boardLabel() : '')"
-      >
-        <span>{{ boardLabel() ? activeName() || 'Private' : 'Workspaces' }}</span
-        ><strong>{{
-          boardLabel()
-            ? (readOnly() ? 'Read only / ' : '') + boardLabel()
-            : activeName()
-              ? (readOnly() ? 'Read only' : 'Team') + ' · ' + activeName()
-              : 'Private board'
-        }}</strong></a
-      >
-      <app-inbox />
-    }
-    @if (showHelpButton()) {
-      <a routerLink="/help" class="help-link" title="Help">
-        <app-icon name="help" />
-      </a>
-    }
+<button
+  type="button"
+  id="sidebar-toggle"
+  class="square-button drawer-toggle"
+  [attr.aria-label]="t('Open menu')"
+  [attr.aria-expanded]="drawerOpen()"
+  (click)="toggleSidebar()"
+>
+  <app-icon name="menu" />
+</button>
 
-    <div class="profile-container">
-      <button class="profile-btn" (click)="toggleMenu($event)" title="User Profile">
-        {{ authService.userInitials() }}
-      </button>
-
-      <div class="dropdown-menu" [class.show]="isMenuOpen">
-        @if (authService.member()) {
-          <a routerLink="/profile" class="dropdown-item" (click)="closeMenu()">My profile</a>
-        }
-        <a routerLink="/help" class="dropdown-item help-dropdown-item" (click)="closeMenu()"
-          >Help</a
-        >
-        <a routerLink="/legal-notice" class="dropdown-item" (click)="closeMenu()">Legal Notice</a>
-        <a routerLink="/privacy-policy" class="dropdown-item" (click)="closeMenu()"
-          >Privacy Policy</a
-        >
-        <button type="button" class="dropdown-item logout-btn" (click)="logout()">Log out</button>
-      </div>
-    </div>
+<div class="place">
+  @if (pageTitle(); as title) {
+    <h1 class="title">{{ t(title) }}</h1>
+  }
+  @if (auth.member()) {
+    <a
+      routerLink="/workspaces"
+      class="board"
+      [attr.aria-label]="
+        t('Workspaces') + ': ' + (readOnly() ? t('Read only') + ' · ' : '') + boardName()
+      "
+      [title]="boardName()"
+    >
+      @if (readOnly()) {
+        <strong>{{ t('Read only') }} · </strong>
+      }
+      {{ boardName() }}
+    </a>
+  } @else if (auth.isLoggedIn()) {
+    <span class="board">{{ t('Shared guest board') }}</span>
   }
 </div>
+
+@if (auth.isLoggedIn()) {
+  <button
+    type="button"
+    class="square-button"
+    aria-haspopup="dialog"
+    [attr.aria-label]="t('Search')"
+    [title]="t('Search') + ' (Ctrl + K)'"
+    (click)="searchOpen.set(true)"
+  >
+    <app-icon name="search" />
+  </button>
+  @if (auth.member()) {
+    <app-inbox />
+  }
+  @if (!readOnly()) {
+    <a routerLink="/add-task" appButton class="add-task" [attr.aria-label]="t('Add task')">
+      <app-icon name="add" />
+      <span>{{ t('Add task') }}</span>
+    </a>
+  }
+  <div class="profile">
+    <button
+      type="button"
+      class="profile-button"
+      [attr.aria-label]="t('Profile menu')"
+      [title]="auth.userName()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="profile-menu"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      {{ auth.userInitials() }}
+    </button>
+    @if (menuOpen()) {
+      <div id="profile-menu" class="menu">
+        <p>{{ auth.member() ? auth.userName() : t('Guest') }}</p>
+        <app-language-switch />
+        @if (auth.member()) {
+          <a routerLink="/profile" (click)="menuOpen.set(false)">{{ t('My profile') }}</a>
+        }
+        <a routerLink="/help" (click)="menuOpen.set(false)">{{ t('Help') }}</a>
+        <a routerLink="/legal-notice" (click)="menuOpen.set(false)">{{ t('Legal notice') }}</a>
+        <a routerLink="/privacy-policy" (click)="menuOpen.set(false)">{{ t('Privacy Policy') }}</a>
+        <button type="button" (click)="logout()">{{ t('Log out') }}</button>
+      </div>
+    }
+  </div>
+} @else {
+  <app-language-switch />
+}
+
+@if (searchOpen()) {
+  <app-search (closed)="searchOpen.set(false)" />
+}

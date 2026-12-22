@@ -7,6 +7,8 @@ import { Contact } from '../models/contact.model';
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private tasksCache: Task[] | null = null;
+  /** Counts own changes, so a background read that started earlier cannot undo them on screen. */
+  private changes = 0;
 
   /**
    * Returns cached tasks immediately (revalidating in the background), or fetches fresh.
@@ -45,6 +47,7 @@ export class TaskService {
     const payload = this.buildNewTaskPayload(task, assignedContactIds);
     const data = await api<Task>('tasks/', 'POST', { ...payload, subtask_titles });
 
+    this.changes++;
     const newTask = data as Task;
     this.cacheNewTask(newTask);
     return newTask;
@@ -74,6 +77,7 @@ export class TaskService {
     updates: { id: string; version: number; status: TaskStatus; position: number }[],
   ): Promise<void> {
     await this.persistTaskPositions(updates);
+    this.changes++;
     this.updateCachedPositions(updates);
   }
 
@@ -111,6 +115,7 @@ export class TaskService {
   async updateTask(id: string, version: number, changes: Partial<NewTask>): Promise<Task> {
     const data = await api<Task>('tasks/' + id + '/', 'PATCH', { ...changes, version });
 
+    this.changes++;
     const updatedTask = data as Task;
     if (this.tasksCache) {
       const idx = this.tasksCache.findIndex((t) => t.id === id);
@@ -125,6 +130,7 @@ export class TaskService {
   /** Deletes a task and keeps the in-memory cache in sync. */
   async deleteTask(id: string, version: number): Promise<void> {
     await api('tasks/' + id + '/?version=' + version, 'DELETE');
+    this.changes++;
 
     if (this.tasksCache) {
       this.tasksCache = this.tasksCache.filter((t) => t.id !== id);
@@ -133,6 +139,7 @@ export class TaskService {
 
   /** Drops the in-memory tasks cache, forcing the next read to hit the database. */
   clearCache() {
+    this.changes++;
     this.tasksCache = null;
   }
 
@@ -155,8 +162,10 @@ export class TaskService {
    * the cache and notifies the caller.
    */
   private async revalidateTasks(onRevalidate: (tasks: Task[]) => void): Promise<void> {
+    const changes = this.changes;
     try {
       const data = await api<Task[]>('tasks/');
+      if (changes !== this.changes) return;
       const freshTasks = this.sortTasks(data as Task[]);
 
       const hasChanged = JSON.stringify(this.tasksCache) !== JSON.stringify(freshTasks);

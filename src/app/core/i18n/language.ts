@@ -1,0 +1,57 @@
+import { computed, signal } from '@angular/core';
+import { GERMAN } from './german';
+
+export type Language = 'en' | 'de';
+
+/** Every text of the interface. The English text is the key, so a missing translation breaks the build. */
+export type Text = keyof typeof GERMAN;
+
+/** Lives as long as the tab, like the selected team and board: switching boards reloads the page. */
+const STORAGE_KEY = 'joinLanguage';
+
+export const language = signal<Language>(initialLanguage());
+export const locale = computed(() => (language() === 'de' ? 'de-DE' : 'en-GB'));
+applyToDocument(language());
+
+function initialLanguage(): Language {
+  const saved = globalThis.sessionStorage?.getItem(STORAGE_KEY);
+  if (saved === 'de' || saved === 'en') return saved;
+  return globalThis.navigator?.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
+}
+
+function applyToDocument(value: Language) {
+  if (globalThis.document) document.documentElement.lang = value;
+}
+
+export function setLanguage(value: Language) {
+  sessionStorage.setItem(STORAGE_KEY, value);
+  language.set(value);
+  applyToDocument(value);
+}
+
+/** Text in the selected language. `{name}` placeholders are filled from `values`. */
+export function t(text: Text, values: Record<string, string | number> = {}): string {
+  const template: string = language() === 'de' ? GERMAN[text] : text;
+  return template.replace(/\{(\w+)\}/g, (placeholder, name) =>
+    Object.hasOwn(values, name) ? String(values[name]) : placeholder,
+  );
+}
+
+/** Message the server sent with an error, or `fallback` when it sent none or an unknown one. */
+export function serverMessage(error: unknown, fallback: Text): Text {
+  const message = error instanceof Error ? error.message : '';
+  return Object.hasOwn(GERMAN, message) ? (message as Text) : fallback;
+}
+
+/** Calendar day such as "2031-02-14", independent of the time zone. */
+export function formatDay(
+  isoDay: string,
+  options: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' },
+): string {
+  const day = new Date(`${isoDay}T00:00:00`);
+  return isNaN(day.getTime()) ? isoDay : day.toLocaleDateString(locale(), options);
+}
+
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' });
+}

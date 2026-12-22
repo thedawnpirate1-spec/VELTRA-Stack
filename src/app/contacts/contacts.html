@@ -1,159 +1,86 @@
-<div class="contacts-container">
-  <div class="contacts-sidebar" [class.mobile-hidden]="showDetailsMobile">
+<div class="contacts" [class.has-selection]="selectedContact">
+  <section class="list" [attr.aria-label]="t('Contacts')">
     @if (!readOnly()) {
-      <div class="sidebar-header">
-        <button class="add-contact-btn-desktop" (click)="openAddModal()">
-          Add new contact
-          <app-icon name="add-contact" class="add-task-icon" />
-        </button>
-      </div>
+      <button type="button" appButton (click)="openAddModal()">
+        <app-icon name="add-contact" />
+        {{ t('Add new contact') }}
+      </button>
     }
-
-    <div class="contacts-scroll-area">
-      @for (letter of letters; track letter) {
-        <div class="contact-group">
-          <div class="group-letter">{{ letter }}</div>
-          <div class="group-divider"></div>
-
-          @for (contact of groupedContacts[letter]; track contact.id) {
-            <div
-              class="contact-card"
-              [class.selected]="selectedContact?.id === contact.id"
+    @for (letter of letters; track letter) {
+      <h2>{{ letter }}</h2>
+      <ul>
+        @for (contact of groupedContacts[letter]; track contact.id) {
+          <li>
+            <button
+              type="button"
+              class="contact"
+              [attr.aria-current]="selectedContact?.id === contact.id ? true : null"
               (click)="selectContact(contact)"
             >
-              <app-avatar class="avatar-badge" [contact]="contact"></app-avatar>
+              <app-avatar [contact]="contact" />
+              <span>
+                {{ contact.first_name }} {{ contact.last_name }}
+                @if (isOwnContact(contact)) {
+                  ({{ t('You') }})
+                }
+                <small>{{ contact.email }}</small>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="hint">{{ t('No contacts yet.') }}</p>
+    }
+  </section>
 
-              <div class="contact-card-info">
-                <div class="contact-name">
-                  {{ contact.first_name }} {{ contact.last_name }}
-                  @if (isOwnContact(contact)) {
-                    <span class="you-label">(You)</span>
-                  }
-                </div>
-
-                <div class="contact-email">
-                  {{ contact.email }}
-                </div>
-              </div>
-            </div>
+  <section class="details" [attr.aria-label]="t('Contact details')">
+    @if (selectedContact; as contact) {
+      <button type="button" appButton="secondary" class="back" (click)="closeDetails()">
+        <app-icon name="arrow-left" />
+        {{ t('All contacts') }}
+      </button>
+      <div class="person">
+        <app-avatar [contact]="contact" />
+        <h2>
+          {{ contact.first_name }} {{ contact.last_name }}
+          @if (isOwnContact(contact)) {
+            ({{ t('You') }})
           }
+        </h2>
+      </div>
+      <dl>
+        <dt>{{ t('Email') }}</dt>
+        <dd>
+          <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+        </dd>
+        <dt>{{ t('Phone') }}</dt>
+        <dd>{{ contact.phone || t('No phone number') }}</dd>
+      </dl>
+      @if (!readOnly()) {
+        <div class="buttons">
+          <button type="button" appButton="secondary" (click)="openEditModal(contact)">
+            <app-icon name="edit" />
+            {{ t('Edit') }}
+          </button>
+          <button type="button" appButton="secondary" (click)="deleteSelectedContact()">
+            <app-icon name="delete" />
+            {{ t('Delete') }}
+          </button>
         </div>
       }
-    </div>
-  </div>
-
-  <div
-    class="contacts-details-panel"
-    [class.mobile-visible]="showDetailsMobile"
-    [class.no-selection]="!selectedContact"
-  >
-    <button class="mobile-back-btn" (click)="closeDetailsMobile()">
-      <app-icon name="arrow-left" />
-    </button>
-
-    <div class="empty-state">
-      <h1 class="main-title">Contacts</h1>
-      <div class="title-divider"></div>
-      <p class="subtitle">Better with a team</p>
-    </div>
-
-    @if (selectedContact) {
-      <div class="details-content-wrapper">
-        <div class="details-header">
-          <h1 class="main-title mobile-only-title">Contacts</h1>
-          <p class="subtitle mobile-only-subtitle">Better with a team</p>
-          <div class="title-divider mobile-only-divider"></div>
-
-          <div class="header-main-info">
-            <app-avatar class="avatar-large" [contact]="selectedContact"></app-avatar>
-            <div class="header-text-block">
-              <h2 class="detail-name">
-                {{ selectedContact.first_name }} {{ selectedContact.last_name }}
-                @if (isOwnContact(selectedContact)) {
-                  <span class="you-label">(You)</span>
-                }
-              </h2>
-              @if (!readOnly()) {
-                <div class="detail-actions">
-                  <button
-                    class="action-btn edit-btn"
-                    (click)="openEditModal(selectedContact, $event)"
-                  >
-                    <app-icon name="edit" class="action-icon" />
-                    Edit
-                  </button>
-                  <button class="action-btn delete-btn" (click)="deleteSelectedContact()">
-                    <app-icon name="delete" class="action-icon" />
-                    Delete
-                  </button>
-                </div>
-              }
-            </div>
-          </div>
-        </div>
-
-        <div class="details-info-section">
-          <h3 class="info-heading">Contact Information</h3>
-
-          <div class="info-group">
-            <div class="info-label">Email</div>
-            <a class="info-value email-link" href="mailto:{{ selectedContact.email }}">
-              {{ selectedContact.email }}
-            </a>
-          </div>
-
-          <div class="info-group">
-            <div class="info-label">Phone</div>
-            <div class="info-value phone-number">
-              {{ selectedContact.phone || 'No phone number' }}
-            </div>
-          </div>
-        </div>
-      </div>
+    } @else {
+      <p class="hint">{{ t('Choose a contact to see the details.') }}</p>
     }
-  </div>
-
-  @if (!readOnly()) {
-    <button class="add-contact-fab" (click)="openAddModal()" [class.hidden]="showDetailsMobile">
-      <app-icon name="add-contact" class="fab-icon" label="Add Contact" />
-    </button>
-
-    <button
-      class="options-fab"
-      (click)="toggleMobileMenu($event)"
-      [class.visible]="showDetailsMobile"
-    >
-      <app-icon name="more" />
-    </button>
-
-    @if (isMobileMenuOpen && showDetailsMobile) {
-      <div class="mobile-menu-backdrop" (click)="closeMobileMenu()"></div>
-      <div class="mobile-options-menu">
-        <button class="menu-item" (click)="openEditModal(selectedContact!, $event)">
-          <app-icon name="edit" class="menu-icon" />
-          <span>Edit</span>
-        </button>
-        <button class="menu-item" (click)="deleteSelectedContact()">
-          <app-icon name="delete" class="menu-icon" />
-          <span>Delete</span>
-        </button>
-      </div>
-    }
-
-    @if (isDialogOpen) {
-      <app-contact-dialog
-        [mode]="dialogMode"
-        [contact]="dialogContact"
-        (close)="closeDialog()"
-        (saved)="onDialogSaved($event)"
-        (deleted)="onDialogDeleted()"
-      ></app-contact-dialog>
-    }
-  }
-
-  <div class="success-toast-overlay" [class.show]="showSuccessToast">
-    <div class="success-toast">
-      <span>Contact successfully created</span>
-    </div>
-  </div>
+  </section>
 </div>
+
+@if (isDialogOpen && !readOnly()) {
+  <app-contact-dialog
+    [mode]="dialogMode"
+    [contact]="dialogContact"
+    (close)="closeDialog()"
+    (saved)="onDialogSaved($event)"
+    (deleted)="onDialogDeleted()"
+  />
+}

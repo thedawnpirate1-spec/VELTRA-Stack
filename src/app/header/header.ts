@@ -1,62 +1,80 @@
-import { Logo } from '../shared/logo/logo';
-import { Icon } from '../shared/icon/icon';
-import { Component, HostListener, signal, OnInit, inject } from '@angular/core';
-import { Router, RouterLink, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
-import { activeName, readOnly, boardLabel } from '../core/services/workspace';
-import { Inbox } from './inbox';
+import { Component, computed, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { t } from '../core/i18n/language';
 import { AuthService } from '../core/services/auth-service';
+import { drawerOpen, toggleSidebar } from '../core/services/shell';
+import { activeName, boardLabel, readOnly } from '../core/services/workspace';
+import { currentPageTitle } from '../page-title';
+import { Search } from '../search/search';
+import { Button } from '../shared/button/button';
+import { Icon } from '../shared/icon/icon';
+import { LanguageSwitch } from '../shared/language-switch/language-switch';
+import { Inbox } from './inbox';
 
-/** Component representing the application header. */
+/** Bar above every page: page title, current board, search, mentions and the profile menu. */
 @Component({
   selector: 'app-header',
-  imports: [Logo, Icon, RouterLink, Inbox],
+  imports: [Button, Icon, Inbox, LanguageSwitch, RouterLink, Search],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
-export class Header implements OnInit {
-  readonly readOnly = readOnly;
-  readonly boardLabel = boardLabel;
-  readonly activeName = activeName;
-  readonly showHelpButton = signal(true);
-  isMenuOpen = false;
-  authService = inject(AuthService);
+export class Header {
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly t = t;
+  protected readonly readOnly = readOnly;
+  protected readonly drawerOpen = drawerOpen;
+  protected readonly toggleSidebar = toggleSidebar;
+  protected readonly menuOpen = signal(false);
+  protected readonly searchOpen = signal(false);
 
-  /** Hides the help button while on the /help page itself, on every subsequent navigation. */
-  constructor(private readonly router: Router) {
-    this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => {
-        this.showHelpButton.set(event.urlAfterRedirects !== '/help');
-      });
-  }
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
 
-  /** Sets the initial help-button visibility for the page first loaded. */
-  ngOnInit() {
-    this.showHelpButton.set(this.router.url !== '/help');
-  }
+  protected readonly pageTitle = computed(() => {
+    this.url();
+    return currentPageTitle(this.router);
+  });
 
-  /** Toggles the user profile menu. */
-  toggleMenu(event: Event) {
-    event.stopPropagation();
-    this.isMenuOpen = !this.isMenuOpen;
-  }
+  /** Board that is open in this tab, such as "Studio North · Website / Launch". */
+  protected readonly boardName = computed(() => {
+    const workspace = activeName() || t('Private board');
+    return boardLabel() ? `${activeName() || t('Private')} · ${boardLabel()}` : workspace;
+  });
 
-  /** Closes the user profile menu. */
-  closeMenu() {
-    this.isMenuOpen = false;
-  }
-
-  /** Logs the user out and redirects to the login page. */
-  async logout(): Promise<void> {
-    this.closeMenu();
-    await this.authService.logout();
+  protected async logout() {
+    this.menuOpen.set(false);
+    await this.auth.logout();
     await this.router.navigateByUrl('/login');
   }
 
-  /** Closes the user profile menu on outside clicks. */
-  @HostListener('document:click')
-  onDocumentClick() {
-    this.closeMenu();
+  @HostListener('document:keydown', ['$event'])
+  protected onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && this.menuOpen()) {
+      this.menuOpen.set(false);
+      this.host.nativeElement.querySelector<HTMLElement>('.profile-button')?.focus();
+    }
+    const isSearchShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+    const dialogIsOpen = !!document.querySelector('[aria-modal="true"], dialog[open]');
+    if (isSearchShortcut && this.auth.isLoggedIn() && !dialogIsOpen && !drawerOpen()) {
+      event.preventDefault();
+      this.searchOpen.set(true);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  @HostListener('focusout', ['$event'])
+  protected closeMenuFromOutside(event: Event) {
+    const menu = this.host.nativeElement.querySelector('.profile');
+    const target = event instanceof FocusEvent ? event.relatedTarget : event.target;
+    if (target && !menu?.contains(target as Node)) this.menuOpen.set(false);
   }
 }

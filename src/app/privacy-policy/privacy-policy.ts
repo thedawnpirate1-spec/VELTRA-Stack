@@ -1,12 +1,10 @@
-import { Icon } from '../shared/icon/icon';
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { DocumentPage } from '../shared/document-page/document-page';
 
-/** Static privacy policy page. */
+/** Static legal text. A German version needs its own review before it goes in here. */
 @Component({
   selector: 'app-privacy-policy',
-  imports: [Icon, RouterLink],
+  imports: [DocumentPage],
   templateUrl: './privacy-policy.html',
-  styleUrl: './privacy-policy.scss',
 })
 export class PrivacyPolicy {}

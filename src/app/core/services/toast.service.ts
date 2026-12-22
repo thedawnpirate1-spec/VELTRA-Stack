@@ -1,10 +1,11 @@
 import { Injectable, signal } from '@angular/core';
+import { Text } from '../i18n/language';
 
 export type ToastType = 'success' | 'error' | 'info';
 
 export interface ToastMessage {
   id: string;
-  message: string;
+  message: Text;
   type: ToastType;
 }
 
@@ -23,7 +24,7 @@ export class ToastService {
    * @param type Notification type ('success' | 'error' | 'info')
    * @param durationMs Visibility duration in milliseconds
    */
-  show(message: string, type: ToastType = 'info', durationMs = 3000): void {
+  show(message: Text, type: ToastType = 'info', durationMs = 3000): void {
     const id = Math.random().toString(36).substring(2, 9);
     const newToast: ToastMessage = { id, message, type };
 
@@ -35,12 +36,12 @@ export class ToastService {
   }
 
   /** Displays a success toast. @param message Text content. @param durationMs Visibility duration in ms. */
-  showSuccess(message: string, durationMs = 3000): void {
+  showSuccess(message: Text, durationMs = 3000): void {
     this.show(message, 'success', durationMs);
   }
 
   /** Displays an error toast. @param message Text content. @param durationMs Visibility duration in ms. */
-  showError(message: string, durationMs = 4000): void {
+  showError(message: Text, durationMs = 4000): void {
     this.show(message, 'error', durationMs);
   }
 

@@ -1,0 +1,28 @@
+.switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+}
+
+button {
+  min-width: 40px;
+  min-height: 36px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--color-accent);
+    background: var(--color-tint);
+  }
+}

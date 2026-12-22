@@ -1,4 +1,4 @@
-import { Icon, IconName } from '../shared/icon/icon';
+import { Icon } from '../shared/icon/icon';
 import { ToastService } from '../core/services/toast.service';
 import {
   ChangeDetectorRef,
@@ -15,13 +15,15 @@ import { Subtask } from '../core/models/subtask.model';
 import { Contact } from '../core/models/contact.model';
 import { SubtaskService } from '../core/services/subtask.service';
 import { TaskService } from '../core/services/task.service';
-import { getPriorityDisplayLabel, getPriorityIcon } from '../core/utils/task.utils';
-import { Avatar } from '../shared/avatar/avatar';
+import { formatDay, t } from '../core/i18n/language';
+import { getPriorityIcon, PRIORITY_LABELS } from '../core/utils/task.utils';
+import { AvatarRow } from '../shared/avatar/avatar-row';
+import { CategoryTag } from '../shared/category-tag/category-tag';
 
 /** Board card for a single task: shows its category, progress, and assigned contacts. */
 @Component({
   selector: 'app-task',
-  imports: [Icon, Avatar],
+  imports: [AvatarRow, CategoryTag, Icon],
   templateUrl: './task.html',
   styleUrl: './task.scss',
 })
@@ -31,6 +33,11 @@ export class Task implements OnChanges, OnInit, OnDestroy {
   private taskService = inject(TaskService);
   private changeDetectorRef = inject(ChangeDetectorRef);
   private subtaskSub?: Subscription;
+
+  protected readonly t = t;
+  protected readonly formatDay = formatDay;
+  protected readonly getPriorityIcon = getPriorityIcon;
+  protected readonly priorityLabels = PRIORITY_LABELS;
 
   @Input({ required: true }) task!: TaskModel;
 
@@ -79,49 +86,9 @@ export class Task implements OnChanges, OnInit, OnDestroy {
   }
 
   /**
-   * Returns the readable label for the task category.
-   */
-  get categoryLabel(): string {
-    return this.task.category === 'technical_task' ? 'Technical Task' : 'User Story';
-  }
-
-  /** Icon for the task's priority. */
-  get priorityIcon(): IconName {
-    return getPriorityIcon(this.task.priority);
-  }
-
-  /** Text alternative for the priority icon. */
-  get priorityLabel(): string {
-    return `${getPriorityDisplayLabel(this.task.priority)} priority`;
-  }
-
-  /**
    * Returns the number of completed subtasks.
    */
   get completedSubtaskCount(): number {
     return this.subtasks.filter((subtask) => subtask.done).length;
-  }
-
-  /**
-   * Returns the completion percentage of all subtasks.
-   * Used for the width of the subtask progress bar.
-   */
-  get subtaskProgressPercent(): number {
-    return this.subtasks.length ? (this.completedSubtaskCount / this.subtasks.length) * 100 : 0;
-  }
-
-  /**
-   * Returns the assigned contacts that should be displayed as avatar circles.
-   * The task card shows a maximum of three avatars directly.
-   */
-  get visibleAssignedContacts(): Contact[] {
-    return this.assignedContacts.slice(0, 3);
-  }
-
-  /**
-   * Returns the number of assigned contacts that are hidden behind the "+x" avatar.
-   */
-  get hiddenAssignedContactsCount(): number {
-    return Math.max(this.assignedContacts.length - 3, 0);
   }
 }

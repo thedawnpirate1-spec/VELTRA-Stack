@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.pw.ts',
   workers: 1,
-  use: { baseURL, trace: 'retain-on-failure' },
+  use: { baseURL, locale: 'en-GB', actionTimeout: 10_000, trace: 'retain-on-failure' },
   webServer: {
     command: 'python e2e/server.py',
     url: baseURL + '/api/join/auth/session/',

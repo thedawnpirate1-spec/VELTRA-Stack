@@ -20,13 +20,3 @@ export const PAST_DUE_DATE_MESSAGE = 'Choose today or a later date';
 export function isPastDueDate(isoDate: string, storedDate: string | null = null): boolean {
   return !!isoDate && isoDate !== storedDate && isoDate < getTodayIsoString();
 }
-
-/**
- * Formats a YYYY-MM-DD date string to DD/MM/YYYY.
- */
-export function formatDueDate(isoDateString: string): string {
-  if (!isoDateString) return '';
-  const parts = isoDateString.split('-');
-  if (parts.length !== 3) return isoDateString;
-  return parts.reverse().join('/');
-}

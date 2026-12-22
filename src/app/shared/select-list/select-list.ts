@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { t, Text } from '../../core/i18n/language';
 import { ClickOutsideDirective } from '../click-outside.directive';
 import { Icon } from '../icon/icon';
 
@@ -36,14 +37,15 @@ let nextSelectId = 0;
   styleUrl: './select-list.scss',
 })
 export class SelectList {
+  protected readonly t = t;
   protected readonly id = `select-list-${nextSelectId++}`;
 
-  readonly label = input.required<string>();
-  readonly placeholder = input.required<string>();
+  readonly label = input.required<Text>();
+  readonly placeholder = input.required<Text>();
   readonly options = input.required<readonly SelectOption[]>();
   readonly multiple = input(false);
   readonly searchable = input(false);
-  readonly emptyText = input('No matches found');
+  readonly emptyText = input<Text>('No matches found');
   readonly invalid = input(false);
   readonly describedBy = input<string | null>(null);
 
@@ -78,7 +80,7 @@ export class SelectList {
     const labels = this.options()
       .filter(({ value }) => this.selected().includes(value))
       .map(({ label }) => label);
-    return labels.join(', ') || this.placeholder();
+    return labels.join(', ') || t(this.placeholder());
   });
 
   constructor() {

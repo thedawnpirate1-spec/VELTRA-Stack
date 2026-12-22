@@ -1,0 +1,57 @@
+:host {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  background: #111735;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, #0b0e19b3, transparent 30%, transparent 75%, #0b0e19e6);
+  }
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+header,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  padding: clamp(14px, 2vw, 28px) clamp(16px, 3vw, 48px);
+}
+
+header {
+  justify-content: space-between;
+}
+
+app-language-switch {
+  border-radius: 10px;
+  background: #101422d9;
+}
+
+main {
+  display: grid;
+  place-content: center;
+  grid-template-columns: min(100%, 460px);
+  padding: 12px;
+}
+
+footer {
+  flex-wrap: wrap;
+  justify-content: center;
+
+  a {
+    padding-block: 10px;
+    font-size: 14px;
+    color: var(--color-text);
+  }
+}

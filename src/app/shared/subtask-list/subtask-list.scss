@@ -1,236 +1,35 @@
-:host {
-  display: block;
-}
-
-.form-input {
-  width: 100%;
-  padding: 12px 21px;
-  font-size: 16px;
-  font-family: var(--font-family);
-  border: 1px solid var(--color-control-border);
-  border-radius: 10px;
-  background-color: var(--color-field);
-  color: var(--color-text);
-  outline: none;
-  transition:
-    border-color 0.15s ease-in-out,
-    box-shadow 0.15s ease-in-out;
-
-  &::placeholder {
-    color: var(--color-text-muted);
-  }
-
-  &:focus {
-    border-color: var(--color-accent);
-  }
-}
-
-.scrollbar-style {
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    background: var(--color-surface-hover);
-    border-bottom-right-radius: 10px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: var(--color-control-border);
-    border-radius: 10px;
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    background: var(--color-control-border);
-  }
-}
-
-.subtask-input-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-control-border);
-  border-radius: 10px;
-  background-color: var(--color-field);
-  padding-right: 80px;
-  min-height: 48px;
-  transition: border-color 0.15s ease-in-out;
-
-  &:hover {
-    border-color: var(--color-accent);
-  }
-
-  &.focused {
-    border-color: var(--color-accent);
-  }
-}
-
-.subtask-input {
-  border: none !important;
-  width: 100%;
-  padding-right: 0;
-
-  &:focus {
-    box-shadow: none !important;
-  }
-}
-
-.subtask-icons-wrapper {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+.line {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.subtask-icon-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  padding: 0;
-  transition: background-color 0.1s ease-in-out;
-
-  app-icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  &:hover {
-    background-color: var(--color-surface-hover);
-  }
-}
-
-.icon-divider {
-  width: 1px;
-  height: 20px;
-  background-color: var(--color-line);
-  margin: 0 4px;
-}
-
-.subtasks-list {
+ul {
+  margin-top: 4px;
   list-style: none;
-  padding: 0;
-  margin: 0;
-  margin-top: 8px;
-  max-height: 105px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
-.subtask-item {
-  width: 100%;
-  border-radius: 8px;
-  transition: background-color 0.15s ease-in-out;
+li {
+  min-height: 48px;
 
-  &:hover:not(.editing) {
-    background-color: var(--color-surface-hover);
-
-    .subtask-actions {
-      opacity: 1;
-    }
+  + li {
+    border-top: 1px solid var(--color-line);
   }
 }
 
-.subtask-display {
-  display: flex;
-  align-items: center;
-  padding: 8px 16px;
-  width: 100%;
-  position: relative;
-  cursor: pointer;
+input {
+  flex: 1;
+  min-width: 0;
 }
 
-.subtask-bullet {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-text);
-  margin-right: 12px;
-  flex-shrink: 0;
+span {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+  overflow-wrap: anywhere;
 }
 
-.subtask-title-text {
-  font-size: 16px;
-  color: var(--color-text);
-  word-break: break-all;
-  padding-right: 70px;
-}
-
-.subtask-actions {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.15s ease-in-out;
-}
-
-.subtask-action-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  padding: 0;
-
-  app-icon {
-    width: 14px;
-    height: 14px;
-  }
-
-  &:hover {
-    background-color: var(--color-tint);
-  }
-}
-
-.action-divider {
-  width: 1px;
-  height: 14px;
-  background-color: var(--color-line);
-  margin: 0 4px;
-}
-
-.subtask-edit-wrapper {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-accent);
-  border-radius: 8px;
-  background-color: var(--color-field);
-  padding: 4px 16px;
-  width: 100%;
-  position: relative;
-}
-
-.subtask-edit-input {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 16px;
-  font-family: var(--font-family);
-  padding: 4px 0;
-  padding-right: 70px;
-}
-
-.subtask-edit-icons {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 4px;
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

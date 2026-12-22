@@ -1,114 +1,154 @@
-<section>
-  @if (mode === 'profile') {
-    <a routerLink="/summary">Back to summary</a>
-    <h1>My profile</h1>
-    @if (!removing()) {
-      <form (ngSubmit)="submit('profile')">
-        <label
-          >Display name<input
-            name="name"
-            [(ngModel)]="name"
-            maxlength="150"
-            required
-            autocomplete="name"
-        /></label>
-        <button [disabled]="busy() || !name.trim()">Save name</button>
-      </form>
-      <hr />
-      <button class="danger" [disabled]="busy()" (click)="removing.set(true); message.set('')">
-        Delete account
-      </button>
-    } @else {
-      <h2>Delete account?</h2>
-      <p>
-        This deletes your account and all private boards and projects, including archived items. You
-        leave shared teams and the longest-standing remaining admin or member takes over teams you
-        own. Viewers never take over automatically. The old shared archive is separate.
-      </p>
-      <form (ngSubmit)="submit('delete')">
-        <label
-          >Current password<input
-            type="password"
-            name="password"
-            [(ngModel)]="password"
-            autocomplete="current-password"
-            required
-        /></label>
-        <label
-          >Type DELETE to confirm<input
-            name="confirmation"
-            [(ngModel)]="confirmation"
-            required
-            autocomplete="off"
-        /></label>
-        <button class="danger" [disabled]="busy() || !password || confirmation !== 'DELETE'">
-          Permanently delete account
-        </button>
+@if (mode === 'profile') {
+  <div class="page profile">
+    <section class="panel">
+      @if (!removing()) {
+        <form (ngSubmit)="submit('profile')">
+          <app-field label="Display name">
+            <input
+              appFieldControl
+              name="name"
+              maxlength="150"
+              autocomplete="name"
+              required
+              [(ngModel)]="name"
+            />
+          </app-field>
+          <button type="submit" appButton [disabled]="busy() || !name.trim()">
+            {{ t('Save name') }}
+          </button>
+        </form>
+        <hr />
         <button
           type="button"
+          appButton="secondary"
           [disabled]="busy()"
-          (click)="removing.set(false); password = ''; confirmation = ''; message.set('')"
+          (click)="removing.set(true); message.set('')"
         >
-          Cancel
+          {{ t('Delete account') }}
         </button>
-      </form>
-    }
-  }
-  @if (mode !== 'profile') {
-    <a routerLink="/login">Back to login</a>
-    <h1>
-      {{
-        mode === 'forgot'
-          ? 'Forgot password?'
-          : mode === 'verify'
-            ? 'Confirm email'
-            : 'Reset password'
-      }}
-    </h1>
-    @if (!completed()) {
-      @if (mode === 'forgot') {
-        <form #forgot="ngForm" (ngSubmit)="submit('forgot')">
-          <label
-            >Email<input
-              type="email"
-              name="email"
-              autocomplete="email"
-              [(ngModel)]="email"
-              maxlength="150"
-              required
-              email
-          /></label>
-          <button [disabled]="busy() || forgot.invalid">Send reset link</button>
-        </form>
       } @else {
-        <form (ngSubmit)="submit(mode!)">
-          <label
-            >New password (at least 10 characters)<input
+        <h2>{{ t('Delete account?') }}</h2>
+        <p>
+          {{
+            t(
+              'This deletes your account and all private boards and projects, including archived items. You leave shared teams and the longest-standing remaining admin or member takes over teams you own. Viewers never take over automatically. The old shared archive is separate.'
+            )
+          }}
+        </p>
+        <form (ngSubmit)="submit('delete')">
+          <app-field label="Current password">
+            <input
+              appFieldControl
               type="password"
               name="password"
-              autocomplete="new-password"
-              maxlength="256"
+              autocomplete="current-password"
+              required
               [(ngModel)]="password"
-              required
-          /></label>
-          <label
-            >Confirm password<input
-              type="password"
+            />
+          </app-field>
+          <app-field label="Type DELETE to confirm">
+            <input
+              appFieldControl
               name="confirmation"
-              autocomplete="new-password"
-              [(ngModel)]="confirmation"
+              autocomplete="off"
               required
-          /></label>
-          @if (confirmation && confirmation !== password) {
-            <span>Passwords do not match.</span>
-          }
-          <button [disabled]="busy() || password.trim().length < 10 || password !== confirmation">
-            {{ mode === 'verify' ? 'Activate account' : 'Save password' }}
-          </button>
-          <a [routerLink]="mode === 'verify' ? '/signup' : '/forgot'">Request another link</a>
+              [(ngModel)]="confirmation"
+            />
+          </app-field>
+          <div class="buttons">
+            <button
+              type="submit"
+              appButton="danger"
+              [disabled]="busy() || !password || confirmation !== 'DELETE'"
+            >
+              {{ t('Permanently delete account') }}
+            </button>
+            <button
+              type="button"
+              appButton="secondary"
+              [disabled]="busy()"
+              (click)="removing.set(false); password = ''; confirmation = ''; message.set('')"
+            >
+              {{ t('Cancel') }}
+            </button>
+          </div>
         </form>
       }
+      <ng-container [ngTemplateOutlet]="status" />
+    </section>
+  </div>
+} @else {
+  <app-auth-frame>
+    <section class="panel auth-card">
+      <h1>{{ t(heading) }}</h1>
+      @if (!completed()) {
+        @if (mode === 'forgot') {
+          <form #forgot="ngForm" (ngSubmit)="submit('forgot')">
+            <app-field label="Email">
+              <input
+                appFieldControl
+                type="email"
+                name="email"
+                autocomplete="email"
+                maxlength="150"
+                required
+                email
+                [(ngModel)]="email"
+              />
+            </app-field>
+            <button type="submit" appButton [disabled]="busy() || forgot.invalid">
+              {{ t('Send reset link') }}
+            </button>
+          </form>
+        } @else {
+          <form (ngSubmit)="submit(mode!)">
+            <app-field label="New password (at least 10 characters)">
+              <input
+                appFieldControl
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                maxlength="256"
+                required
+                [(ngModel)]="password"
+              />
+            </app-field>
+            <app-field
+              label="Confirm password"
+              [error]="confirmation && confirmation !== password ? 'Passwords do not match.' : ''"
+            >
+              <input
+                appFieldControl
+                type="password"
+                name="confirmation"
+                autocomplete="new-password"
+                required
+                [(ngModel)]="confirmation"
+              />
+            </app-field>
+            <button
+              type="submit"
+              appButton
+              [disabled]="busy() || password.trim().length < 10 || password !== confirmation"
+            >
+              {{ mode === 'verify' ? t('Activate account') : t('Save password') }}
+            </button>
+            <a [routerLink]="mode === 'verify' ? '/signup' : '/forgot'">{{
+              t('Request another link')
+            }}</a>
+          </form>
+        }
+      }
+      <ng-container [ngTemplateOutlet]="status" />
+      <a routerLink="/login">{{ t('Back to login') }}</a>
+    </section>
+  </app-auth-frame>
+}
+
+<ng-template #status>
+  <p role="status">
+    @if (message(); as text) {
+      {{ t(text) }}
     }
-  }
-  <p role="status">{{ message() }}</p>
-</section>
+  </p>
+</ng-template>

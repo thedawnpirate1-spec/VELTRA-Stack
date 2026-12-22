@@ -9,7 +9,7 @@
     type="button"
     class="trigger"
     aria-haspopup="listbox"
-    [attr.aria-label]="label() + ': ' + summary()"
+    [attr.aria-label]="t(label()) + ': ' + summary()"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-controls]="isOpen() ? id : null"
     [attr.aria-describedby]="describedBy()"
@@ -29,8 +29,8 @@
           #search
           type="search"
           class="search"
-          placeholder="Search"
-          [attr.aria-label]="'Search: ' + label()"
+          [placeholder]="t('Search')"
+          [attr.aria-label]="t('Search') + ': ' + t(label())"
           [value]="searchTerm()"
           (input)="searchTerm.set(search.value)"
           (keydown.arrowdown)="focusList($event)"
@@ -40,7 +40,7 @@
       <ul
         class="options"
         [id]="id"
-        [attr.aria-label]="label()"
+        [attr.aria-label]="t(label())"
         cdkListbox
         [cdkListboxMultiple]="multiple()"
         [cdkListboxNavigatesDisabledOptions]="false"
@@ -71,7 +71,7 @@
         }
       </ul>
       @if (!visibleValues().size) {
-        <p class="empty" role="status">{{ emptyText() }}</p>
+        <p class="empty" role="status">{{ t(emptyText()) }}</p>
       }
     </div>
   }

@@ -1,3 +1,5 @@
+import { Text } from '../i18n/language';
+
 /** Letters (incl. accented), apostrophes, spaces and hyphens, min length 2. */
 export const NAME_PATTERN = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,}$/;
 /** Minimal "local@domain.tld" shape check. */
@@ -6,7 +8,7 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PHONE_PATTERN = /^\+?[0-9 ]{6,20}$/;
 
 /** Validates a name field, returning an error message or '' if valid. */
-export function validateNameValue(name: string): string {
+export function validateNameValue(name: string): Text | '' {
   const value = name.trim();
   if (!value) {
     return 'Please enter a name.';
@@ -18,7 +20,7 @@ export function validateNameValue(name: string): string {
 }
 
 /** Validates an email field, returning an error message or '' if valid. */
-export function validateEmailValue(email: string): string {
+export function validateEmailValue(email: string): Text | '' {
   const value = email.trim();
   if (!value) {
     return 'Please enter an email address.';
@@ -30,7 +32,7 @@ export function validateEmailValue(email: string): string {
 }
 
 /** Validates an optional phone field, returning an error message or '' if valid/empty. */
-export function validatePhoneValue(phone: string): string {
+export function validatePhoneValue(phone: string): Text | '' {
   const value = phone.trim();
   if (!value) {
     return '';

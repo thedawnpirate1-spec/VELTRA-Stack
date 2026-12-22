@@ -15,6 +15,16 @@ export function getContactInitials(contact: Contact | NewContact | null): string
   return firstname_initial + lastname_initial;
 }
 
+/** Initials of a full name, e.g. "Test Member" becomes "TM". */
+export function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join('')
+    .toUpperCase();
+}
+
 /** Identifies the demo "logged in" contact used to render the "(You)" label. */
 export function isOwnContact(contact: Contact | NewContact | null): boolean {
   if (!contact) return false;

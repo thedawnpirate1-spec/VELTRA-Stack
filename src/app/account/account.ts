@@ -1,12 +1,29 @@
 import { Component, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../core/services/auth-service';
 import { api } from '../core/services/api';
+import { serverMessage, t, Text } from '../core/i18n/language';
+import { AuthFrame } from '../shared/auth-frame/auth-frame';
+import { Button } from '../shared/button/button';
+import { Field, FieldControl } from '../shared/field/field';
+
+const HEADINGS: Record<string, Text> = {
+  forgot: 'Forgot password?',
+  verify: 'Confirm email',
+  reset: 'Reset password',
+};
+
+const FAILURES: Record<string, Text> = {
+  delete: 'Check your password and type DELETE to confirm.',
+  profile: 'Could not save your name. Please try again.',
+  forgot: 'Check your email address and try again.',
+};
 
 @Component({
   selector: 'app-account',
-  imports: [FormsModule, RouterLink],
+  imports: [AuthFrame, Button, Field, FieldControl, FormsModule, NgTemplateOutlet, RouterLink],
   templateUrl: './account.html',
   styleUrl: './account.scss',
 })
@@ -14,6 +31,8 @@ export class Account {
   auth = inject(AuthService);
   router = inject(Router);
   mode = inject(ActivatedRoute).snapshot.routeConfig?.path;
+  protected readonly t = t;
+  protected readonly heading = HEADINGS[this.mode ?? ''];
   name = this.auth.userName();
   email = '';
   completed = signal(false);
@@ -21,7 +40,7 @@ export class Account {
   password = '';
   confirmation = '';
   busy = signal(false);
-  message = signal('');
+  message = signal<Text | ''>('');
   removing = signal(false);
 
   async submit(action: string) {
@@ -57,26 +76,24 @@ export class Account {
         await this.router.navigateByUrl('/login', { replaceUrl: true });
       }
     } catch (error) {
-      const passwordProblem = (error as { body?: { password?: string[] } }).body?.password?.[0];
-      this.message.set(
-        passwordProblem
-          ? passwordProblem
-          : (error as { status?: number }).status === 429
-            ? 'Too many attempts. Try again later.'
-            : (error as { status?: number }).status === 409
-              ? 'In Workspaces, delete solo teams and transfer ownership if only viewers would remain.'
-              : action === 'delete'
-                ? 'Check your password and type DELETE to confirm.'
-                : action === 'profile'
-                  ? 'Could not save your name. Please try again.'
-                  : action === 'forgot'
-                    ? 'Check your email address and try again.'
-                    : (error as { status?: number }).status === 400
-                      ? 'Invalid or expired link. Request a new one.'
-                      : 'Connection failed. Please try again.',
-      );
+      this.message.set(failureMessage(action, error));
     } finally {
       this.busy.set(false);
     }
   }
+}
+
+function failureMessage(action: string, error: unknown): Text {
+  const { status, body } = error as { status?: number; body?: { password?: string[] } };
+  if (body?.password?.length) {
+    return serverMessage(new Error(body.password[0]), 'Choose a longer and less common password.');
+  }
+  if (status === 429) return 'Too many requests. Please try again later.';
+  if (status === 409) {
+    return 'In Workspaces, delete solo teams and transfer ownership if only viewers would remain.';
+  }
+  if (FAILURES[action]) return FAILURES[action];
+  return status === 400
+    ? 'Invalid or expired link. Request a new one.'
+    : 'Connection failed. Please try again.';
 }

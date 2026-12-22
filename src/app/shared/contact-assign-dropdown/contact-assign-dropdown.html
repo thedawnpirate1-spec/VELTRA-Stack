@@ -9,25 +9,8 @@
   [(isOpen)]="isOpen"
 >
   <ng-template let-option>
-    <app-avatar class="contact-avatar" [contact]="contactsById().get(option.value)!" />
+    <app-avatar [contact]="contactsById().get(option.value)!" />
     {{ option.label }}
   </ng-template>
 </app-select-list>
-
-<div class="selected-badges-container">
-  @for (contact of selectedContacts().slice(0, 3); track contact.id) {
-    <app-avatar
-      class="selected-contact-badge"
-      [contact]="contact"
-      [title]="contact.first_name + ' ' + contact.last_name"
-    ></app-avatar>
-  }
-  @if (selectedContacts().length > 3) {
-    <div
-      class="selected-contact-badge plus-badge"
-      [title]="selectedContacts().length - 3 + ' more'"
-    >
-      +{{ selectedContacts().length - 3 }}
-    </div>
-  }
-</div>
+<app-avatar-row [contacts]="selectedContacts()" />

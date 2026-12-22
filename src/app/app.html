@@ -1,12 +1,12 @@
 @if (isAuthPage) {
   <router-outlet></router-outlet>
 } @else {
-  <div class="grid-container">
+  <div class="app-frame">
     <app-navbar></app-navbar>
 
-    <app-header></app-header>
+    <app-header [inert]="drawerOpen()"></app-header>
 
-    <main class="main-content" #mainContent cdkScrollable>
+    <main class="main-content" #mainContent cdkScrollable [inert]="drawerOpen()">
       <router-outlet></router-outlet>
     </main>
   </div>

@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
+import { t, Text } from '../i18n/language';
 import { TaskStatus } from '../models/task.model';
+import { STATUS_LABELS } from '../utils/task.utils';
 import { api } from './api';
 import { activeBoard, activeTeam, unavailable } from './workspace';
 
@@ -19,20 +21,13 @@ interface ActivityPage {
   next_before: number | null;
 }
 
-const labels: Record<TaskStatus, string> = {
-  todo: 'To do',
-  in_progress: 'In progress',
-  await_feedback: 'Await feedback',
-  done: 'Done',
-};
-
 export class ActivityFeed {
   private generation = 0;
   private readonly team = activeTeam();
   private readonly board = activeBoard();
   readonly open = signal(false);
   readonly busy = signal(false);
-  readonly error = signal('');
+  readonly error = signal<Text | ''>('');
   readonly rows = signal<Activity[]>([]);
   readonly before = signal<number | null>(null);
 
@@ -42,20 +37,19 @@ export class ActivityFeed {
     return this.team === activeTeam() && this.board === activeBoard() && !unavailable();
   }
 
+  /** What happened, written to follow the name of the person. */
   describe(row: Activity) {
-    const column = labels[row.status];
-    if (row.kind === 'created') return 'created this task in ' + column;
+    const column = t(STATUS_LABELS[row.status]);
+    if (row.kind === 'created') return t('created this task in {column}', { column });
     if (row.from_status && row.from_status !== row.status) {
-      return 'moved this task from ' + labels[row.from_status] + ' to ' + column;
+      const from = t(STATUS_LABELS[row.from_status]);
+      return t('moved this task from {from} to {column}', { from, column });
     }
-    return (
-      'moved this task in ' +
-      column +
-      ' from position ' +
-      ((row.from_position ?? 0) + 1) +
-      ' to ' +
-      (row.position + 1)
-    );
+    return t('moved this task in {column} from position {from} to {to}', {
+      column,
+      from: (row.from_position ?? 0) + 1,
+      to: row.position + 1,
+    });
   }
 
   async toggle() {

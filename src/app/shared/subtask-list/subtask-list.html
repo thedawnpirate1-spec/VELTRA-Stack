@@ -1,78 +1,67 @@
-<div class="subtask-input-container" [class.focused]="newTitle.trim().length > 0">
+<div class="line">
   <input
     type="text"
-    class="form-input subtask-input"
+    class="field-control"
     name="newSubtaskTitle"
     [(ngModel)]="newTitle"
-    placeholder="Add new subtask"
+    [placeholder]="t('Add new subtask')"
+    [attr.aria-label]="t('Add new subtask')"
     (keydown.enter)="$event.preventDefault(); addSubtask()"
   />
-  @if (newTitle.trim().length > 0) {
-    <div class="subtask-icons-wrapper">
-      <button type="button" class="subtask-icon-btn" (click)="clearInput()" title="Cancel">
-        <app-icon name="close" label="Cancel" />
-      </button>
-      <div class="icon-divider"></div>
-      <button type="button" class="subtask-icon-btn" (click)="addSubtask()" title="Confirm">
-        <app-icon name="check" label="Confirm" />
-      </button>
-    </div>
-  }
+  <button
+    type="button"
+    class="square-button"
+    [disabled]="!newTitle.trim()"
+    [attr.aria-label]="t('Confirm')"
+    [title]="t('Confirm')"
+    (click)="addSubtask()"
+  >
+    <app-icon name="add" />
+  </button>
 </div>
 
-<ul class="subtasks-list scrollbar-style">
+<ul>
   @for (sub of subtasks; track sub.id) {
-    <li class="subtask-item" [class.editing]="editingId === sub.id">
+    <li class="line">
       @if (editingId === sub.id) {
-        <div class="subtask-edit-wrapper">
-          <input
-            type="text"
-            class="subtask-edit-input"
-            [(ngModel)]="editedTitle"
-            [name]="'subtask-edit-' + sub.id"
-            (keydown.enter)="$event.preventDefault(); saveEdit(sub.id)"
-            (keydown.escape)="cancelEdit()"
-            focus
-          />
-          <div class="subtask-edit-icons">
-            <button
-              type="button"
-              class="subtask-icon-btn"
-              (click)="removeSubtask(sub.id)"
-              title="Delete"
-            >
-              <app-icon name="delete" label="Delete" />
-            </button>
-            <div class="icon-divider"></div>
-            <button type="button" class="subtask-icon-btn" (click)="saveEdit(sub.id)" title="Save">
-              <app-icon name="check" label="Save" />
-            </button>
-          </div>
-        </div>
+        <input
+          type="text"
+          class="field-control"
+          [(ngModel)]="editedTitle"
+          [name]="'subtask-edit-' + sub.id"
+          [attr.aria-label]="t('Rename subtask {title}', { title: sub.title })"
+          (keydown.enter)="$event.preventDefault(); saveEdit(sub.id)"
+          (keydown.escape)="$event.stopPropagation(); cancelEdit()"
+        />
+        <button
+          type="button"
+          class="square-button"
+          [attr.aria-label]="t('Save subtask')"
+          [title]="t('Save subtask')"
+          (click)="saveEdit(sub.id)"
+        >
+          <app-icon name="check" />
+        </button>
       } @else {
-        <div class="subtask-display" (dblclick)="startEdit(sub, $event)">
-          <span class="subtask-bullet"></span>
-          <span class="subtask-title-text">{{ sub.title }}</span>
-          <div class="subtask-actions">
-            <button
-              type="button"
-              class="subtask-action-btn edit"
-              (click)="startEdit(sub, $event)"
-              title="Edit"
-            >
-              <app-icon name="edit" label="Edit" />
-            </button>
-            <div class="action-divider"></div>
-            <button
-              type="button"
-              class="subtask-action-btn delete"
-              (click)="removeSubtask(sub.id)"
-              title="Delete"
-            >
-              <app-icon name="delete" label="Delete" />
-            </button>
-          </div>
-        </div>
+        <span (dblclick)="startEdit(sub)">{{ sub.title }}</span>
+        <button
+          type="button"
+          class="square-button"
+          [attr.aria-label]="t('Rename subtask {title}', { title: sub.title })"
+          [title]="t('Rename subtask {title}', { title: sub.title })"
+          (click)="startEdit(sub)"
+        >
+          <app-icon name="edit" />
+        </button>
+        <button
+          type="button"
+          class="square-button"
+          [attr.aria-label]="t('Remove subtask {title}', { title: sub.title })"
+          [title]="t('Remove subtask {title}', { title: sub.title })"
+          (click)="removeSubtask(sub.id)"
+        >
+          <app-icon name="delete" />
+        </button>
       }
     </li>
   }

@@ -1,5 +1,6 @@
 import { Icon } from '../icon/icon';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { t } from '../../core/i18n/language';
 import { FormsModule } from '@angular/forms';
 
 /** Minimal shape a subtask needs to be rendered/edited in this list. */
@@ -25,6 +26,7 @@ export class SubtaskList {
   @Output() update = new EventEmitter<{ id: string; title: string }>();
   @Output() remove = new EventEmitter<string>();
 
+  protected readonly t = t;
   newTitle = '';
   editingId: string | null = null;
   editedTitle = '';
@@ -37,14 +39,8 @@ export class SubtaskList {
     this.newTitle = '';
   }
 
-  /** Clears the new-subtask input. */
-  clearInput() {
-    this.newTitle = '';
-  }
-
-  /** Enters edit mode for a subtask without letting the click bubble further. */
-  startEdit(item: SubtaskListItem, event: MouseEvent) {
-    event.stopPropagation();
+  /** Enters edit mode for a subtask. */
+  startEdit(item: SubtaskListItem) {
     this.editingId = item.id;
     this.editedTitle = item.title;
   }

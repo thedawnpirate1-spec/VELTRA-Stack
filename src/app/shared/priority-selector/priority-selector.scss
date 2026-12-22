@@ -1,134 +1,54 @@
-:host {
-  display: block;
-  width: 100%;
+div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.priority-buttons {
-  display: flex;
-  gap: 16px;
-  width: 100%;
-
-  @media (max-width: 1100px) {
-    gap: 8px;
-  }
-
-  @media (max-width: 812px) {
-    gap: 16px;
-  }
-
-  @media (max-width: 480px) {
-    gap: 8px;
-  }
-}
-
-.priority-btn {
-  flex: 1;
+button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 16px 12px;
-  font-size: 16px;
-  font-weight: 500;
-  font-family: var(--font-family);
-  color: var(--color-text);
-  background-color: var(--color-field);
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 4px;
   border: 1px solid var(--color-control-border);
   border-radius: 10px;
+  font-size: clamp(13px, 1.2vw + 9px, 16px);
+  color: var(--color-text);
+  background: var(--color-field);
   cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease-in-out;
-  min-width: 0;
-
-  @media (max-width: 1100px) {
-    padding: 12px 6px;
-    font-size: 14px;
-    gap: 6px;
-  }
-
-  @media (max-width: 950px) {
-    padding: 10px 4px;
-    font-size: 13px;
-    gap: 4px;
-  }
-
-  @media (max-width: 812px) {
-    padding: 16px 12px;
-    font-size: 16px;
-    gap: 8px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 12px 6px;
-    font-size: 14px;
-    gap: 6px;
-  }
-
-  @media (max-width: 360px) {
-    padding: 10px 4px;
-    font-size: 13px;
-    gap: 4px;
-  }
-
-  @media (max-width: 320px) {
-    padding: 8px 2px;
-    font-size: 11px;
-    gap: 3px;
-  }
-
-  .prio-icon {
-    width: 22px;
-    height: 18px;
-    flex-shrink: 0;
-  }
-
-  &.urgent .prio-icon {
-    color: var(--color-priority-urgent);
-  }
-
-  &.medium .prio-icon {
-    color: var(--color-priority-medium);
-  }
-
-  &.low .prio-icon {
-    color: var(--color-priority-low);
-  }
 
   &:hover {
-    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.15);
+    border-color: var(--tone);
   }
 
-  &.selected {
-    color: var(--color-on-fill);
+  &[aria-pressed='true'] {
+    border-color: var(--tone);
     font-weight: 700;
-    border-color: transparent;
+    color: var(--color-on-fill);
+    background: var(--tone);
 
-    .prio-icon {
-      color: var(--color-on-fill);
+    app-icon {
+      color: inherit;
     }
-  }
-
-  &.urgent.selected {
-    background-color: var(--color-priority-urgent);
-  }
-
-  &.medium.selected {
-    background-color: var(--color-priority-medium);
-  }
-
-  &.low.selected {
-    background-color: var(--color-priority-low);
   }
 }
 
-@media (max-width: 380px) {
-  .priority-btn {
-    padding: 10px 4px;
-    font-size: 13px;
+app-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--tone);
+}
 
-    .prio-icon {
-      width: 14px;
-      height: 14px;
-    }
-  }
+.urgent {
+  --tone: var(--color-priority-urgent);
+}
+
+.medium {
+  --tone: var(--color-priority-medium);
+}
+
+.low {
+  --tone: var(--color-priority-low);
 }

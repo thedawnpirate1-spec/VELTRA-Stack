@@ -8,3 +8,58 @@
     border-color: var(--color-error);
   }
 }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--color-overlay);
+  backdrop-filter: blur(4px);
+}
+
+/* Centered window above an .overlay. */
+.dialog-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 41;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 2vw, 28px);
+  transform: translate(-50%, -50%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  outline: none;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+/* Thin bar, for example for finished subtasks. */
+progress {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  appearance: none;
+  overflow: hidden;
+  border: none;
+  border-radius: 2px;
+  background: var(--color-line);
+
+  &::-webkit-progress-bar {
+    background: var(--color-line);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: 2px;
+    background: var(--color-fill);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: 2px;
+    background: var(--color-fill);
+  }
+}

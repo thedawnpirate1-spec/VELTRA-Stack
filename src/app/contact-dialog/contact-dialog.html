@@ -1,96 +1,62 @@
-<div class="modal-backdrop" (click)="onClose()"></div>
-<div
-  class="modal-window"
-  [class.mode-add]="mode === 'add'"
-  appDialog
-  aria-labelledby="contact-dialog-title"
-  (dismissed)="onClose()"
->
-  <div class="left-panel">
-    <app-logo class="panel-logo" />
-    <h2 class="panel-title" id="contact-dialog-title">
-      {{ mode === 'edit' ? 'Edit contact' : 'Add contact' }}
-    </h2>
-    @if (mode === 'add') {
-      <p class="panel-subtitle">Tasks are better with a team!</p>
+<div class="overlay" (click)="onClose()"></div>
+<div class="dialog-panel" appDialog aria-labelledby="contact-dialog-title" (dismissed)="onClose()">
+  <header>
+    @if (contact) {
+      <app-avatar [contact]="contact" />
     }
-    <div class="panel-underline"></div>
-  </div>
-
-  <div class="right-panel">
-    <button type="button" class="modal-close-btn" (click)="onClose()" title="Close">
-      <app-icon name="close" label="Close" />
+    <h2 id="contact-dialog-title">
+      {{ mode === 'edit' ? t('Edit contact') : t('Add contact') }}
+    </h2>
+    <button
+      type="button"
+      class="square-button"
+      [attr.aria-label]="t('Close')"
+      [title]="t('Close')"
+      (click)="onClose()"
+    >
+      <app-icon name="close" />
     </button>
+  </header>
 
-    <div class="right-content-grid">
-      <div class="avatar-container">
-        @if (mode === 'edit' && contact) {
-          <app-avatar class="avatar-circle" [contact]="contact"></app-avatar>
-        } @else {
-          <span class="avatar-img"><app-icon name="person" /></span>
-        }
-      </div>
-
-      <form class="contact-form" (ngSubmit)="onSave()" novalidate>
-        <div class="inputs-container">
-          <app-field label="Name" [error]="nameError" [required]="true">
-            <input
-              appFieldControl
-              cdkFocusInitial
-              type="text"
-              name="name"
-              autocomplete="off"
-              [(ngModel)]="name"
-              (blur)="validateName()"
-              (ngModelChange)="nameError && validateName()"
-            />
-            <app-icon name="person" class="input-icon" />
-          </app-field>
-          <app-field label="Email" [error]="emailError" [required]="true">
-            <input
-              appFieldControl
-              type="email"
-              name="email"
-              autocomplete="off"
-              [(ngModel)]="email"
-              (blur)="validateEmail()"
-              (ngModelChange)="emailError && validateEmail()"
-            />
-            <app-icon name="mail" class="input-icon" />
-          </app-field>
-          <app-field label="Phone" [error]="phoneError">
-            <input
-              appFieldControl
-              type="tel"
-              name="phone"
-              autocomplete="off"
-              [(ngModel)]="phone"
-              (blur)="validatePhone()"
-              (ngModelChange)="phoneError && validatePhone()"
-            />
-            <app-icon name="phone" class="input-icon" />
-          </app-field>
-        </div>
-
-        <div class="buttons-container">
-          <button type="button" class="btn btn-cancel" (click)="onSecondaryAction()">
-            <span>{{ mode === 'edit' ? 'Delete' : 'Cancel' }}</span>
-            @if (mode === 'add') {
-              <app-icon name="close" class="btn-icon" />
-            }
-          </button>
-
-          <button
-            type="submit"
-            class="btn"
-            [class.save-btn]="mode === 'edit'"
-            [class.btn-create]="mode !== 'edit'"
-          >
-            <span>{{ mode === 'edit' ? 'Save' : 'Create contact' }}</span>
-            <app-icon name="check" class="btn-icon" />
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <form (ngSubmit)="onSave()" novalidate>
+    <app-field label="Name" [error]="nameError" [required]="true">
+      <input
+        appFieldControl
+        cdkFocusInitial
+        type="text"
+        name="name"
+        autocomplete="off"
+        [(ngModel)]="name"
+        (ngModelChange)="nameError && validateName()"
+      />
+    </app-field>
+    <app-field label="Email" [error]="emailError" [required]="true">
+      <input
+        appFieldControl
+        type="email"
+        name="email"
+        autocomplete="off"
+        [(ngModel)]="email"
+        (ngModelChange)="emailError && validateEmail()"
+      />
+    </app-field>
+    <app-field label="Phone" [error]="phoneError">
+      <input
+        appFieldControl
+        type="tel"
+        name="phone"
+        autocomplete="off"
+        [(ngModel)]="phone"
+        (ngModelChange)="phoneError && validatePhone()"
+      />
+    </app-field>
+    <footer>
+      <button type="button" appButton="secondary" (click)="onSecondaryAction()">
+        {{ mode === 'edit' ? t('Delete') : t('Cancel') }}
+      </button>
+      <button type="submit" appButton>
+        {{ mode === 'edit' ? t('Save') : t('Create contact') }}
+      </button>
+    </footer>
+  </form>
 </div>

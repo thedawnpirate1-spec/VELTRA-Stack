@@ -1,6 +1,7 @@
 import { Dialog } from '../shared/dialog/dialog';
 import { Field, FieldControl } from '../shared/field/field';
-import { Logo } from '../shared/logo/logo';
+import { Button } from '../shared/button/button';
+import { t, Text } from '../core/i18n/language';
 import { Icon } from '../shared/icon/icon';
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ import {
 @Component({
   selector: 'app-contact-dialog',
   standalone: true,
-  imports: [Dialog, Field, FieldControl, Logo, Icon, FormsModule, Avatar],
+  imports: [Dialog, Field, FieldControl, Button, Icon, FormsModule, Avatar],
   templateUrl: './contact-dialog.html',
   styleUrl: './contact-dialog.scss',
 })
@@ -28,13 +29,14 @@ export class ContactDialog implements OnInit {
   @Output() saved = new EventEmitter<NewContact>();
   @Output() deleted = new EventEmitter<void>();
 
+  protected readonly t = t;
   name = '';
   email = '';
   phone = '';
 
-  nameError = '';
-  emailError = '';
-  phoneError = '';
+  nameError: Text | '' = '';
+  emailError: Text | '' = '';
+  phoneError: Text | '' = '';
 
   /** Pre-fills the form fields from the bound contact when opened in edit mode. */
   ngOnInit(): void {

@@ -4,12 +4,12 @@ async function saveTask(page: Page, title: string) {
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole('link', { name: /Add Task/i }).click();
   await page.getByPlaceholder('Enter a title').fill(title);
-  await page.locator('#task-due-date').fill('2020-01-01');
+  await page.getByLabel('Due date').fill('2020-01-01');
   await page.getByText('Select task category').click();
   await page.getByText('Technical Task', { exact: true }).click();
   await expect(page.getByText('Choose today or a later date')).toBeVisible();
   await expect(page.getByRole('button', { name: /Create Task/i })).toBeDisabled();
-  await page.locator('#task-due-date').fill('2099-12-01');
+  await page.getByLabel('Due date').fill('2099-12-01');
   await expect(page.getByText('Choose today or a later date')).toBeHidden();
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/api/join/tasks/') && r.request().method() === 'POST',
@@ -26,7 +26,7 @@ async function saveTask(page: Page, title: string) {
 test('guest saves a card and sees it after a reload', async ({ page }) => {
   await page.goto('/join/');
   await expect(page.getByText(/After 24 hours/)).toBeVisible();
-  await page.getByRole('button', { name: 'Guest Log in' }).click();
+  await page.getByRole('button', { name: 'Guest login' }).click();
   await saveTask(page, 'Check guest persistence');
   await page.getByRole('button', { name: 'Check guest persistence' }).click();
   await expect(page.getByRole('dialog').getByLabel('Status')).toBeVisible();
@@ -114,7 +114,7 @@ test('mobile guest sees the reset notice and can open the demo board', async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/join/');
   await expect(page.getByText(/After 24 hours/)).toBeVisible();
-  await page.getByRole('button', { name: 'Guest Log in' }).click();
+  await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(page.getByText('Plan the portfolio relaunch')).toBeVisible();
@@ -132,8 +132,8 @@ async function openMail(page: Page, email: string, button: string, password: str
 
 async function register(page: Page, email: string, password: string) {
   await page.goto('/join/signup');
-  await page.getByPlaceholder('Name', { exact: true }).fill('Test Member');
-  await page.getByPlaceholder('Email').fill(email);
+  await page.getByLabel('Name', { exact: true }).fill('Test Member');
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.locator('label[for="privacy-checkbox"]').click();
   await page.getByRole('button', { name: 'Sign up' }).click();
   await expect(page.getByText(/Check your inbox/)).toBeVisible();
@@ -142,21 +142,21 @@ async function register(page: Page, email: string, password: string) {
 }
 
 async function login(page: Page, email: string, password: string) {
-  await page.getByPlaceholder('Email').fill(email);
-  await page.getByPlaceholder('Password', { exact: true }).fill(password);
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
 
   await expect(page).toHaveURL(/\/summary$/);
 }
 
 async function profile(page: Page) {
-  await page.getByTitle('User Profile').click();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
   await page.getByRole('link', { name: 'My profile' }).click();
   await expect(page.getByLabel('Display name')).toBeVisible();
 }
 
 async function logout(page: Page) {
-  await page.getByTitle('User Profile').click();
+  await page.getByRole('button', { name: 'Profile menu' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login$/);
 }
@@ -246,8 +246,8 @@ test('team invitation opens a shared board without changing the private tab', as
   const letter = await artist.request.get('/test-inbox/', { params: { email: second } });
   await artist.goto((await letter.json()).url);
   await expect(artist).toHaveURL(/\/login$/);
-  await artist.getByPlaceholder('Email').fill(second);
-  await artist.getByPlaceholder('Password', { exact: true }).fill(password);
+  await artist.getByLabel('Email', { exact: true }).fill(second);
+  await artist.getByLabel('Password', { exact: true }).fill(password);
   await artist.getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(artist.getByText(/invited you/)).toBeVisible();
   await expect(artist.getByText('Studio North', { exact: true })).toBeVisible();
@@ -270,7 +270,7 @@ test('team invitation opens a shared board without changing the private tab', as
   await page.getByLabel('Status', { exact: true }).selectOption('done');
   await page.getByRole('button', { name: 'Move', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await draft.getByRole('button', { name: 'Ok', exact: true }).click();
+  await draft.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(draft.getByRole('alert')).toContainText('This task changed');
   await expect(draft.getByPlaceholder('Enter a title')).toHaveValue('Unsaved draft');
   await artist.keyboard.press('Escape');
@@ -446,7 +446,7 @@ test('owner changes access and transfers the team to a mobile user', async ({ pa
   await expect(mobile.getByRole('dialog')).toHaveCount(0);
   await mobile.getByRole('link', { name: /Contacts/i }).click();
   await expect(mobile).toHaveURL(/\/contacts$/);
-  await expect(mobile.locator('.add-contact-fab, .add-contact-btn-desktop')).toHaveCount(0);
+  await expect(mobile.getByRole('button', { name: 'Add new contact' })).toHaveCount(0);
   await spaces(mobile).click();
   await mobile.getByRole('button', { name: 'Team projects' }).click();
   await expect(mobile.getByText('No projects yet.')).toBeVisible();
@@ -629,7 +629,7 @@ test('private and team projects keep data and tab selections separate', async ({
     .click();
   await expect(spaces).toContainText('Website / Launch');
   await page.getByRole('link', { name: 'Board', exact: true }).click();
-  await expect(page.getByText('No tasks To do')).toBeVisible();
+  await expect(page.getByText('No tasks: To do')).toBeVisible();
   await expect(page.getByText('Studio task')).toHaveCount(0);
   await spaces.click();
   await click('Team projects');
@@ -843,7 +843,7 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
 
 test('forms and dialogs work with the keyboard alone', async ({ page }) => {
   await page.goto('/join/');
-  await page.getByRole('button', { name: 'Guest Log in' }).click();
+  await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
 
   await page.getByRole('link', { name: 'Contacts' }).click();
@@ -896,4 +896,96 @@ test('forms and dialogs work with the keyboard alone', async ({ page }) => {
   await expect(assigned).toHaveAccessibleName(/Alex/);
   await page.keyboard.press('Escape');
   await expect(taskDialog).toBeHidden();
+});
+
+test('member finishes tasks in Today, recovers from a conflict and switches the language', async ({
+  page,
+}) => {
+  const email = 'today-' + Date.now() + '@example.com';
+  const password = 'Today-test-1234';
+  await register(page, email, password);
+  await login(page, email, password);
+  await saveTask(page, 'Far away task');
+  await page.goto('/join/add-task');
+  await page.getByPlaceholder('Enter a title').fill('Water the plants');
+  const today = await page.evaluate(() => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  });
+  await page.getByLabel('Due date').fill(today);
+  await page.getByText('Select task category').click();
+  await page.getByText('User Story', { exact: true }).click();
+  await page.getByRole('button', { name: 'Create task' }).click();
+  await expect(page).toHaveURL(/\/board$/);
+
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  const check = page.getByRole('checkbox', { name: 'Done: Water the plants' });
+  await expect(check).not.toBeChecked();
+  await expect(page.getByText('Far away task')).toHaveCount(0);
+
+  // Someone else changes the task after this page loaded it.
+  const tasks = await (await page.request.get('/api/join/tasks/')).json();
+  const task = tasks.find((row: { title: string }) => row.title === 'Water the plants');
+  const csrf = (await page.context().cookies()).find((cookie) => cookie.name === 'join_csrf');
+  const moved = await page.request.patch('/api/join/tasks/' + task.id + '/', {
+    headers: { 'X-CSRFToken': csrf!.value },
+    data: { status: 'in_progress', version: task.version },
+  });
+  expect(moved.status()).toBe(200);
+  await check.click();
+  await expect(page.getByText(/changed in the meantime/)).toBeVisible();
+  await expect(check).not.toBeChecked();
+  await check.click();
+  await expect(check).toBeChecked();
+
+  await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await expect(check).toBeChecked();
+  await check.click();
+  await expect(check).not.toBeChecked();
+  await page.reload();
+  await expect(check).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await page.getByRole('button', { name: 'Deutsch' }).click();
+  await expect(page.getByRole('heading', { name: '\u00dcbersicht' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.goto('/join/workspaces');
+  await page.getByRole('button', { name: 'Privates Board \u00f6ffnen' }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+  await expect(page.getByRole('heading', { name: '\u00dcbersicht' })).toBeVisible();
+});
+
+test('guest finds a task by keyboard and never asks for notifications', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.goto('/join/');
+  await page.getByRole('button', { name: 'Guest login' }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await expect(search.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.type('portfolio');
+  await expect(search.getByRole('listitem')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/board/);
+  await expect(page.getByRole('dialog', { name: 'Plan the portfolio relaunch' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(requests.filter((url) => /notifications|mentions/.test(url))).toEqual([]);
+});
+
+test('mobile menu works with the keyboard and gives the focus back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/join/');
+  await page.getByRole('button', { name: 'Guest login' }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+  const toggle = page.getByRole('button', { name: 'Open menu' });
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  const footer = page.getByRole('link', { name: 'Privacy Policy' });
+  await expect(footer).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Toggle sidebar' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(footer).toBeHidden();
+  await expect(toggle).toBeFocused();
 });

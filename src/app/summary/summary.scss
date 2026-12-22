@@ -1,212 +1,253 @@
 @use '../../styles/variables' as *;
-// @use hoists a module's own CSS above the file that uses it, so the responsive
-// overrides are wrapped in a mixin and @include-d at the bottom of this file
-// (see end) to preserve their original cascade position after the base rules.
-@use './summary.responsive' as summaryResponsive;
 
-.summary-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-
-  width: 100%;
-  padding: var(--padding-top) var(--padding-right) var(--padding-bottom) var(--padding-left);
-  gap: 48px;
-  background-color: var(--color-background);
-  box-sizing: border-box;
-  max-width: ($global-max-width);
-}
-
-.summary-left {
-  flex: 1.2;
-  display: flex;
-  flex-direction: column;
-}
-
-.summary-header {
+.hero {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 30px;
-  margin-bottom: 24px;
+  min-height: clamp(214px, 18vw, 330px);
+  overflow: hidden;
+  border: 1px solid #353d68;
+  border-radius: var(--radius);
+  background: #141933;
 
-  .summary-title {
-    font-size: 64px;
-    font-weight: 700;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #141933 3%, #141933d9 26%, transparent 65%);
+  }
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 30%);
+}
+
+.intro {
+  position: relative;
+  z-index: 1;
+  max-width: min(100%, 720px);
+  padding: clamp(20px, 2.6vw, 44px);
+
+  h2 {
+    font-size: clamp(32px, 3.75vw, 68px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+}
+
+.facts {
+  min-height: 1.5em;
+  margin-block: 10px 18px;
+  color: #ccd4ee;
+}
+
+.pill {
+  min-height: 44px;
+  border-radius: 24px;
+  font-size: 15px;
+
+  app-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 4px 12px;
+  margin-top: clamp(12px, 1.4vw, 22px);
+  list-style: none;
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    text-decoration: none;
+    color: var(--color-text-muted);
+
+    &:hover {
+      color: var(--color-accent);
+      background: var(--color-tint);
+    }
+  }
+
+  strong {
+    font: 400 22px/1.2 var(--font-heading);
+    white-space: nowrap;
     color: var(--color-text);
-    margin: 0;
   }
 
-  .header-divider {
-    height: 59px;
-    width: 3px;
-    background-color: var(--color-accent);
-  }
-
-  .summary-subtitle {
-    font-size: 27px;
-    font-weight: 400;
-    color: var(--color-text);
-    margin: 0;
+  .urgent {
+    color: var(--color-priority-urgent);
   }
 }
 
-.metrics-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 560px;
-  width: 100%;
-}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 3vw;
+  margin-top: clamp(18px, 2vw, 34px);
 
-.metrics-row-double {
-  display: flex;
-  gap: 24px;
-}
+  &.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.metrics-row-triple {
-  display: flex;
-  gap: 18px;
-}
-
-.metric-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-half {
-  flex: 1;
-  padding: 20px 24px;
-  gap: 24px;
-  justify-content: center;
-
-  .card-icon-circle {
+  header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background-color: var(--color-tint);
-    transition: all 0.2s ease-in-out;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-bottom: 8px;
+  }
 
-    color: var(--color-accent);
+  p {
+    margin-block: 14px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 }
 
-.card-info {
-  display: flex;
-  flex-direction: column;
+.framed {
+  border: 1px solid var(--color-line);
 }
 
-.card-number {
-  font-size: 48px;
-  font-weight: 700;
-  color: var(--color-text);
-  line-height: 1;
-  transition: color 0.2s ease-in-out;
-}
-
-.card-label {
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--color-text);
-  margin-top: 4px;
-  transition: color 0.2s ease-in-out;
-}
-
-/* Full Width Urgent Card */
-.metric-card-full {
+.progress {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px 36px;
-
-  .urgent-left {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-
-    .urgent-prio-icon {
-      padding: 14px;
-      border-radius: 50%;
-      color: var(--color-on-fill);
-      background-color: var(--color-priority-urgent);
-      width: 60px;
-      height: 60px;
-    }
-  }
-
-  .urgent-divider {
-    width: 2px;
-    height: 80px;
-    background-color: var(--color-line);
-    margin: 0 16px;
-  }
-
-  .urgent-right {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    .deadline-date {
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    .deadline-label {
-      font-size: 16px;
-      font-weight: 400;
-      color: var(--color-text);
-    }
-  }
+  gap: 14px;
+  margin-block: 6px 8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
-/* Triple cards at the bottom */
-.card-third {
-  flex: 1;
-  flex-direction: column;
-  padding: 16px 10px;
+.more {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-accent);
+  background: none;
+  cursor: pointer;
 
-  .card-number {
-    font-size: 48px;
+  &:hover {
+    text-decoration: underline;
   }
 
-  .text-center {
-    text-align: center;
-    line-height: 1.2;
+  app-icon {
+    width: 17px;
+    height: 17px;
   }
 }
 
-/* Right Section - Greeting */
-.summary-right {
-  flex: 0.8;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 24px;
+.mentions {
+  padding-left: 3vw;
+  border-left: 1px solid var(--color-line);
 }
 
-.greeting-wrapper {
+.mention {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  padding: 14px 6px;
+  border: none;
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+  color: var(--color-text-muted);
+  background: none;
+  cursor: pointer;
 
-  .greeting-message {
-    font-size: 48px;
-    font-weight: 400;
-    color: var(--color-text);
-    margin: 0;
+  &:hover {
+    background: var(--color-surface-hover);
   }
 
-  .greeting-user {
-    font-size: 64px;
-    font-weight: 700;
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  b {
+    display: block;
+    font-weight: 600;
     color: var(--color-accent);
-    margin: 0;
+  }
+
+  small {
+    font-size: 13px;
   }
 }
 
-@include summaryResponsive.styles;
+.initials {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 680;
+  color: var(--color-avatar-text);
+  background: linear-gradient(145deg, #d8e1ff, var(--color-fill));
+}
+
+.unread {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent);
+}
+
+@media (max-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .mentions {
+    padding: 20px 0 0;
+    border-top: 1px solid var(--color-line);
+    border-left: none;
+  }
+}
+
+@media (max-width: $drawer-breakpoint - 1px) {
+  .hero {
+    align-items: flex-end;
+    min-height: clamp(300px, 88vw, 400px);
+
+    &::after {
+      background: linear-gradient(0deg, #141933 22%, #141933c4 48%, transparent 85%);
+    }
+  }
+
+  .scene {
+    bottom: 34%;
+    mask-image: linear-gradient(0deg, transparent, #000 45%);
+  }
+
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

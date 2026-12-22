@@ -1,7 +1,9 @@
 import { Component, computed, input, model } from '@angular/core';
+import { t } from '../../core/i18n/language';
 import { Contact } from '../../core/models/contact.model';
 import { isOwnContact } from '../../core/utils/contact-utils';
 import { Avatar } from '../avatar/avatar';
+import { AvatarRow } from '../avatar/avatar-row';
 import { SelectList, SelectOption } from '../select-list/select-list';
 
 /**
@@ -10,7 +12,7 @@ import { SelectList, SelectOption } from '../select-list/select-list';
  */
 @Component({
   selector: 'app-contact-assign-dropdown',
-  imports: [Avatar, SelectList],
+  imports: [Avatar, AvatarRow, SelectList],
   templateUrl: './contact-assign-dropdown.html',
   styleUrl: './contact-assign-dropdown.scss',
 })
@@ -35,7 +37,7 @@ function toOption(contact: Contact): SelectOption {
   const name = `${contact.first_name} ${contact.last_name}`.trim();
   return {
     value: contact.id,
-    label: isOwnContact(contact) ? `${name} (You)` : name,
+    label: isOwnContact(contact) ? `${name} (${t('You')})` : name,
     keywords: contact.email,
   };
 }

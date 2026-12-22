@@ -1,89 +1,135 @@
-<div class="summary-container">
-  <div class="summary-left">
-    <div class="summary-header">
-      <h1 class="summary-title">Join 360</h1>
-      <div class="header-divider"></div>
-      <p class="summary-subtitle">Key Metrics at a Glance</p>
-    </div>
-
-    <div class="metrics-grid">
-      <!-- Row 1: To-do & Done -->
-      <div class="metrics-row-double">
-        <a appCard class="metric-card card-half card-todo" routerLink="/board">
-          <div class="card-icon-circle">
-            <app-icon name="edit" class="metric-icon" />
-          </div>
-          <div class="card-info">
-            <span class="card-number">{{ todoCount }}</span>
-            <span class="card-label">To-do</span>
-          </div>
-        </a>
-
-        <a appCard class="metric-card card-half card-done" routerLink="/board">
-          <div class="card-icon-circle">
-            <app-icon name="check" class="metric-icon" />
-          </div>
-          <div class="card-info">
-            <span class="card-number">{{ doneCount }}</span>
-            <span class="card-label">Done</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Row 2: Urgent -->
-      <a appCard class="metric-card-full card-urgent" routerLink="/board">
-        <div class="urgent-left">
-          <app-icon name="priority-urgent" class="urgent-prio-icon" />
-          <div class="card-info">
-            <span class="card-number">{{ urgentCount }}</span>
-            <span class="card-label">Urgent</span>
-          </div>
-        </div>
-        <div class="urgent-divider"></div>
-        <div class="urgent-right">
-          @if (urgentCount > 0) {
-            <span class="deadline-date">{{ upcomingDeadline }}</span>
-          }
-
-          <span class="deadline-label">Upcoming Deadline</span>
-        </div>
+<div class="page">
+  <section class="hero" aria-labelledby="greeting">
+    <app-moon-scene class="scene" />
+    <div class="intro">
+      <p class="overline">{{ date() }}</p>
+      <h2 id="greeting">{{ greeting() }}</h2>
+      <p class="facts">
+        @if (board.state() === 'ready') {
+          {{ t('Open tasks: {count}', { count: openTasks().length }) }}
+        }
+        @if (auth.member()) {
+          · {{ t('Unread mentions: {count}', { count: mentions.unread() }) }}
+        }
+      </p>
+      <a routerLink="/today" appButton class="pill">
+        {{ t('My day') }}
+        <app-icon name="arrow-right" />
       </a>
-
-      <!-- Row 3: Board, Progress, Feedback -->
-      <div class="metrics-row-triple">
-        <a appCard class="metric-card card-third" routerLink="/board">
-          <span class="card-number">{{ boardCount }}</span>
-          <span class="card-label text-center">Tasks in<br />Board</span>
-        </a>
-        <a appCard class="metric-card card-third" routerLink="/board">
-          <span class="card-number">{{ progressCount }}</span>
-          <span class="card-label text-center">Tasks In<br />Progress</span>
-        </a>
-        <a appCard class="metric-card card-third" routerLink="/board">
-          <span class="card-number">{{ feedbackCount }}</span>
-          <span class="card-label text-center">Awaiting<br />Feedback</span>
-        </a>
-      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="summary-right">
-    <div class="greeting-wrapper">
-      <h2 class="greeting-message">{{ greetingText }},</h2>
-      <p class="greeting-user">{{ userName }}</p>
-    </div>
+  @if (board.state() === 'ready') {
+    <ul class="figures" [attr.aria-label]="t('Key figures')">
+      @for (entry of statusCounts(); track entry.label) {
+        <li>
+          <a routerLink="/board"
+            ><strong>{{ entry.count }}</strong> {{ t(entry.label) }}</a
+          >
+        </li>
+      }
+      <li>
+        <a routerLink="/board"
+          ><strong class="urgent">{{ urgentCount() }}</strong> {{ t('Urgent') }}</a
+        >
+      </li>
+      <li>
+        <a routerLink="/board">
+          <strong>{{
+            nextDeadline() ? formatDay(nextDeadline()!, { day: 'numeric', month: 'short' }) : '–'
+          }}</strong>
+          {{ t('Next deadline') }}
+        </a>
+      </li>
+    </ul>
+  }
+
+  <div class="columns" [class.single]="!auth.member()">
+    <section aria-labelledby="tasks-heading">
+      <header>
+        <h2 id="tasks-heading">{{ t('Tasks on this board') }}</h2>
+        @if (!readOnly()) {
+          <a
+            routerLink="/add-task"
+            class="square-button framed"
+            [attr.aria-label]="t('Create a task')"
+            [title]="t('Create a task')"
+          >
+            <app-icon name="add" />
+          </a>
+        }
+      </header>
+      @switch (board.state()) {
+        @case ('loading') {
+          <p role="status">{{ t('Loading tasks…') }}</p>
+        }
+        @case ('failed') {
+          <p role="alert">{{ t('Could not load tasks. Please try again.') }}</p>
+          <button type="button" appButton="secondary" (click)="board.load(true)">
+            {{ t('Try again') }}
+          </button>
+        }
+        @default {
+          @if (board.tasks().length; as total) {
+            <div class="progress">
+              <progress
+                [value]="doneCount()"
+                [max]="total"
+                [attr.aria-label]="t('Finished tasks')"
+              ></progress>
+              <span>{{ t('{done} of {total} done', { done: doneCount(), total }) }}</span>
+            </div>
+            <app-task-checklist [tasks]="nextTasks()" />
+            <a routerLink="/board" class="more">
+              {{ t('Show the whole board') }} <app-icon name="arrow-right" />
+            </a>
+          } @else {
+            <p>{{ t('This board is still empty. Create the first task.') }}</p>
+          }
+        }
+      }
+    </section>
+
+    @if (auth.member()) {
+      <section class="mentions" aria-labelledby="mentions-heading">
+        <header>
+          <h2 id="mentions-heading">{{ t('Mentions') }}</h2>
+        </header>
+        @if (mentions.error(); as error) {
+          <p role="alert">{{ t(error) }}</p>
+          <button type="button" appButton="secondary" (click)="mentions.refresh()">
+            {{ t('Try again') }}
+          </button>
+        } @else if (latestMentions(); as rows) {
+          @for (item of rows; track item.id) {
+            <button
+              type="button"
+              class="mention"
+              [disabled]="mentions.saving()"
+              (click)="mentions.read(item, true)"
+            >
+              <span class="initials" aria-hidden="true">{{ getInitials(item.author) }}</span>
+              <span class="text">
+                {{ t('{name} mentioned you', { name: item.author }) }}
+                <b>{{ item.title }}</b>
+                <small>{{ formatDateTime(item.created_at) }} · {{ item.team_name }}</small>
+              </span>
+              @if (!item.read) {
+                <span class="unread" role="img" [attr.aria-label]="t('Unread')"></span>
+              }
+            </button>
+          } @empty {
+            <p>{{ t('No mentions yet.') }}</p>
+          }
+          @if (rows.length) {
+            <button type="button" class="more" (click)="mentions.open()">
+              {{ t('Show all mentions') }} <app-icon name="arrow-right" />
+            </button>
+          }
+        } @else {
+          <p role="status">{{ t('Loading notifications…') }}</p>
+        }
+      </section>
+    }
   </div>
 </div>
-
-@if (showMobileGreetingOverlay) {
-  <div class="mobile-greeting-overlay" [class.fade-out]="isFadingOut">
-    <div class="mobile-greeting-content">
-      @if (isGuest) {
-        <h2 class="mobile-greeting-title">{{ greetingText }}!</h2>
-      } @else {
-        <h2 class="mobile-greeting-title">{{ greetingText }},</h2>
-        <p class="mobile-greeting-user">{{ userName }}</p>
-      }
-    </div>
-  </div>
-}

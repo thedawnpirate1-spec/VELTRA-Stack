@@ -1,0 +1,26 @@
+<ul>
+  @for (task of tasks(); track task.id) {
+    <li [class.done]="task.status === 'done'">
+      <label class="tick">
+        <input
+          #box
+          type="checkbox"
+          [attr.aria-label]="t('Done: {title}', { title: task.title })"
+          [checked]="task.status === 'done'"
+          [disabled]="readOnly()"
+          (change)="toggle(task, box)"
+        />
+      </label>
+      <a routerLink="/board" [queryParams]="{ task: task.id }">{{ task.title }}</a>
+      <app-category-tag [category]="task.category" />
+      @if (task.due_date; as date) {
+        <time [attr.datetime]="date" [class.overdue]="isOverdue(task)">
+          @if (isOverdue(task)) {
+            <span class="hint">{{ t('Overdue') }}</span>
+          }
+          {{ formatDay(date, { day: 'numeric', month: 'short' }) }}
+        </time>
+      }
+    </li>
+  }
+</ul>

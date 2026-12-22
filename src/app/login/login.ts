@@ -1,160 +1,80 @@
-import { Button } from '../shared/button/button';
-import { Logo } from '../shared/logo/logo';
-import { Icon } from '../shared/icon/icon';
-import { Component, inject, signal, OnDestroy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { t, Text } from '../core/i18n/language';
 import { AuthService } from '../core/services/auth-service';
+import { AuthFrame } from '../shared/auth-frame/auth-frame';
+import { Button } from '../shared/button/button';
+import { Field, FieldControl } from '../shared/field/field';
+import { Icon } from '../shared/icon/icon';
 
-/**
- * Component handling user authentication login and guest access.
- */
+/** Login with an account or as a guest on the shared demo board. */
 @Component({
   selector: 'app-login',
-  imports: [Button, Logo, Icon, FormsModule, RouterLink],
+  imports: [AuthFrame, Button, Field, FieldControl, FormsModule, Icon, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
-export class Login implements OnDestroy {
-  /** Kept in memory only, so nothing is stored on the visitor's device. */
-  private static introPlayed = false;
-
-  private authService = inject(AuthService);
-  private router = inject(Router);
+export class Login {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  protected readonly t = t;
 
   email = '';
   password = '';
-  showPassword = signal(false);
-  emailError = signal('');
-  passwordError = signal('');
-  loginFailed = signal(false);
-  isLoading = signal(false);
-  playIntroAnimation = false;
-  private introTimeoutId?: number;
+  readonly showPassword = signal(false);
+  readonly emailError = signal<Text | ''>('');
+  readonly passwordError = signal<Text | ''>('');
+  readonly isLoading = signal(false);
 
-  /** Plays the login intro animation once per page load. */
-  constructor() {
-    if (!Login.introPlayed) {
-      this.playIntroAnimation = true;
-
-      this.introTimeoutId = window.setTimeout(() => {
-        Login.introPlayed = true;
-      }, 1000);
-    }
+  validateEmail() {
+    this.emailError.set(this.email.trim() ? '' : 'This field is required');
   }
 
-  /**
-   * Cleans up intro animation timeouts when destroying the component.
-   */
-  ngOnDestroy(): void {
-    if (this.introTimeoutId) {
-      clearTimeout(this.introTimeoutId);
-    }
+  validatePassword() {
+    this.passwordError.set(this.password ? '' : 'This field is required');
   }
 
-  /**
-   * Toggles the visibility state of the password input field.
-   */
-  togglePasswordVisibility(): void {
-    this.showPassword.update((value) => !value);
-  }
-
-  /** Validates the email field, setting `emailError` if it is blank. */
-  validateEmail(): void {
-    if (!this.email.trim()) {
-      this.emailError.set('This field is required');
-    } else {
-      this.emailError.set('');
-    }
-  }
-
-  /** Validates the password field, setting `passwordError` if it is blank. */
-  validatePassword(): void {
-    if (!this.password.trim()) {
-      this.passwordError.set('This field is required');
-    } else {
-      this.passwordError.set('');
-    }
-  }
-
-  /**
-   * Submits user credentials to perform authentication and navigate to the summary page.
-   */
-  async onLogin(): Promise<void> {
-    this.emailError.set('');
-    this.passwordError.set('');
-    this.loginFailed.set(false);
-
+  async onLogin() {
     this.validateEmail();
     this.validatePassword();
+    if (this.emailError() || this.passwordError()) return;
 
-    if (this.emailError() || this.passwordError()) {
-      this.loginFailed.set(true);
-      return;
-    }
-
-    await this.performLogin('Check your email and password. Please try again.');
+    const target = sessionStorage.getItem('joinInvite') ? '/workspaces' : '/summary';
+    await this.startSession(
+      () => this.auth.login(this.email.trim(), this.password),
+      target,
+      'Check your email and password. Please try again.',
+    );
   }
 
-  /**
-   * Performs authentication for the shared demo board.
-   */
-  async onGuestLogin(): Promise<void> {
-    this.emailError.set('');
-    this.passwordError.set('');
-    this.loginFailed.set(false);
-
-    await this.performLogin('Guest login failed. Please try again.', true);
+  async onGuestLogin() {
+    await this.startSession(
+      () => this.auth.guestLogin(),
+      '/summary',
+      'Guest login failed. Please try again.',
+    );
   }
 
-  /**
-   * Authenticates with the current email/password and navigates to the summary page,
-   * showing `failureMessage` (or a rate-limit message) if authentication fails.
-   */
-  private async performLogin(failureMessage: string, guest = false): Promise<void> {
+  private async startSession(logIn: () => Promise<void>, target: string, failure: Text) {
+    if (this.isLoading()) return;
     this.isLoading.set(true);
-
+    this.clearErrors();
     try {
-      if (guest) await this.authService.guestLogin();
-      else await this.authService.login(this.email.trim(), this.password);
-      this.authService.justLoggedIn = true;
-      await this.router.navigateByUrl(
-        !guest && sessionStorage.getItem('joinInvite') ? '/workspaces' : '/summary',
-      );
-    } catch (error: any) {
-      this.loginFailed.set(true);
+      await logIn();
+      await this.router.navigateByUrl(target);
+    } catch (error) {
+      const isRateLimited = (error as { status?: number }).status === 429;
       this.passwordError.set(
-        this.isRateLimitError(error)
-          ? 'Too many requests. Please try again later.'
-          : failureMessage,
+        isRateLimited ? 'Too many requests. Please try again later.' : failure,
       );
     } finally {
       this.isLoading.set(false);
     }
   }
 
-  /** Whether an auth error represents a rate-limit response. */
-  private isRateLimitError(error: any): boolean {
-    return (
-      error?.status === 429 ||
-      error?.message?.toLowerCase().includes('rate limit') ||
-      error?.message?.includes('429')
-    );
-  }
-
-  /**
-   * Clears any active error state for login form inputs.
-   */
-  clearLoginError(): void {
+  clearErrors() {
     this.emailError.set('');
     this.passwordError.set('');
-    this.loginFailed.set(false);
-  }
-
-  /**
-   * Navigates the user to the signup route.
-   */
-  goToSignup(): void {
-    this.router.navigateByUrl('/signup');
   }
 }

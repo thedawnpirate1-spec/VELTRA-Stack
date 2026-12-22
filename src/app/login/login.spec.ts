@@ -2,12 +2,11 @@
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { AuthService } from '../core/services/auth-service';
 import { Login } from './login';
 
 const auth = {
-  justLoggedIn: false,
   login: vi.fn(),
   guestLogin: vi.fn(),
 };
@@ -22,18 +21,11 @@ const injector = Injector.create({
 });
 
 beforeEach(() => {
-  vi.useFakeTimers();
   sessionStorage.clear();
   localStorage.clear();
-  auth.justLoggedIn = false;
   auth.login.mockReset().mockResolvedValue(undefined);
   auth.guestLogin.mockReset().mockResolvedValue(undefined);
   navigate.mockReset().mockResolvedValue(true);
-});
-
-afterEach(() => {
-  vi.clearAllTimers();
-  vi.useRealTimers();
 });
 
 const createLogin = () => runInInjectionContext(injector, () => new Login());
@@ -43,35 +35,19 @@ const signIn = async () => {
   login.email = 'member@example.com';
   login.password = 'sample-password';
   await login.onLogin();
+  return login;
 };
 
-it('plays the intro until it finished once, without storing anything', () => {
-  const interrupted = createLogin();
-  vi.advanceTimersByTime(500);
-  interrupted.ngOnDestroy();
-  vi.advanceTimersByTime(1000);
-
-  const complete = createLogin();
-  expect(complete.playIntroAnimation).toBe(true);
-  vi.advanceTimersByTime(1000);
-  complete.ngOnDestroy();
-
-  expect(createLogin().playIntroAnimation).toBe(false);
-  expect(sessionStorage.length + localStorage.length).toBe(0);
-});
-
-it('marks a guest login in memory only', async () => {
+it('opens the overview after a guest login', async () => {
   await createLogin().onGuestLogin();
 
-  expect(auth.justLoggedIn).toBe(true);
   expect(navigate).toHaveBeenCalledWith('/summary');
   expect(sessionStorage.length + localStorage.length).toBe(0);
 });
 
-it('marks a member login in memory only', async () => {
+it('opens the overview after a member login', async () => {
   await signIn();
 
-  expect(auth.justLoggedIn).toBe(true);
   expect(navigate).toHaveBeenCalledWith('/summary');
   expect(sessionStorage.length + localStorage.length).toBe(0);
 });
@@ -83,9 +59,11 @@ it('opens a pending invitation after a member login', async () => {
   expect(navigate).toHaveBeenCalledWith('/workspaces');
 });
 
-it('does not mark a failed login', async () => {
+it('stays on the page and explains a failed login', async () => {
   auth.login.mockRejectedValue(new Error('rejected'));
-  await signIn();
+  const login = await signIn();
 
-  expect(auth.justLoggedIn).toBe(false);
+  expect(navigate).not.toHaveBeenCalled();
+  expect(login.passwordError()).toBe('Check your email and password. Please try again.');
+  expect(login.isLoading()).toBe(false);
 });

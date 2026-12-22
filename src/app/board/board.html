@@ -1,203 +1,68 @@
 <div class="board">
-  <div class="board-header">
-    <h1 class="board-title">Board</h1>
-
-    <div class="board-actions">
-      <div class="search-box">
-        <input type="text" placeholder="Find Task" [(ngModel)]="searchTerm" />
-        <div class="search-divider"></div>
-        <app-icon name="search" />
-      </div>
-
-      @if (!readOnly()) {
-        <button class="add-task-btn" (click)="openAddTaskDialog()">
-          <span class="add-task-label">Add task</span>
-          <app-icon name="add" class="add-task-icon" />
-        </button>
-      }
-    </div>
+  <div class="search">
+    <app-icon name="search" />
+    <input
+      type="search"
+      class="field-control"
+      [placeholder]="t('Find a task')"
+      [attr.aria-label]="t('Find a task')"
+      [(ngModel)]="searchTerm"
+    />
   </div>
 
-  <div class="board-columns">
-    <div class="board-column">
-      <div class="column-header">
-        <h2>To do</h2>
-        @if (!readOnly()) {
-          <button class="add-task-collums" (click)="openAddTaskDialog('todo')">
-            <app-icon name="add" label="Add task" />
-          </button>
-        }
-      </div>
+  <div class="columns" cdkDropListGroup>
+    @for (status of statuses; track status) {
+      @let tasks = columns[status];
+      <section class="board-column" [class]="status" [attr.aria-labelledby]="'column-' + status">
+        <header>
+          <h2 [id]="'column-' + status">{{ t(statusLabels[status]) }}</h2>
+          <span class="amount">{{ tasks.length }}</span>
+          @if (!readOnly()) {
+            <button
+              type="button"
+              class="square-button"
+              [attr.aria-label]="t('Add task') + ': ' + t(statusLabels[status])"
+              [title]="t('Add task')"
+              (click)="openAddTaskDialog(status)"
+            >
+              <app-icon name="add" />
+            </button>
+          }
+        </header>
 
-      <div
-        cdkDropList
-        #todoList="cdkDropList"
-        [cdkDropListData]="todoTasks"
-        [cdkDropListConnectedTo]="[todoList, inProgressList, awaitFeedbackList, doneList]"
-        [cdkDropListOrientation]="isMobile ? 'horizontal' : 'vertical'"
-        [cdkDropListAutoScrollStep]="10"
-        class="task-list"
-        (cdkDropListDropped)="onTaskDropped($event, 'todo')"
-      >
-        @for (task of todoTasks; track task.id) {
-          <div
-            class="task-wrapper"
-            role="button"
-            tabindex="0"
-            aria-haspopup="dialog"
-            [attr.aria-label]="task.title"
-            (keydown.enter)="openTaskDialog(task)"
-            (keydown.space)="$event.preventDefault(); openTaskDialog(task)"
-            cdkDrag
-            [cdkDragDisabled]="readOnly() || savingOrder"
-            [cdkDragStartDelay]="{ touch: 500, mouse: 0 }"
-            [class.hidden]="!matchesSearch(task)"
-            (cdkDragStarted)="onDragStarted()"
-            (click)="openTaskDialog(task)"
-          >
-            <app-task [task]="task"></app-task>
-          </div>
-        }
-        @if (!hasVisibleTasks(todoTasks)) {
-          <div class="empty-column">No tasks To do</div>
-        }
-      </div>
-    </div>
-
-    <div class="board-column">
-      <div class="column-header">
-        <h2>In progress</h2>
-        @if (!readOnly()) {
-          <button class="add-task-collums" (click)="openAddTaskDialog('in_progress')">
-            <app-icon name="add" label="Add task" />
-          </button>
-        }
-      </div>
-
-      <div
-        cdkDropList
-        #inProgressList="cdkDropList"
-        [cdkDropListData]="inProgressTasks"
-        [cdkDropListConnectedTo]="[todoList, inProgressList, awaitFeedbackList, doneList]"
-        [cdkDropListOrientation]="isMobile ? 'horizontal' : 'vertical'"
-        [cdkDropListAutoScrollStep]="10"
-        class="task-list"
-        (cdkDropListDropped)="onTaskDropped($event, 'in_progress')"
-      >
-        @for (task of inProgressTasks; track task.id) {
-          <div
-            class="task-wrapper"
-            role="button"
-            tabindex="0"
-            aria-haspopup="dialog"
-            [attr.aria-label]="task.title"
-            (keydown.enter)="openTaskDialog(task)"
-            (keydown.space)="$event.preventDefault(); openTaskDialog(task)"
-            cdkDrag
-            [cdkDragDisabled]="readOnly() || savingOrder"
-            [cdkDragStartDelay]="{ touch: 500, mouse: 0 }"
-            [class.hidden]="!matchesSearch(task)"
-            (cdkDragStarted)="onDragStarted()"
-            (click)="openTaskDialog(task)"
-          >
-            <app-task [task]="task"></app-task>
-          </div>
-        }
-        @if (!hasVisibleTasks(inProgressTasks)) {
-          <div class="empty-column">No tasks In Progress</div>
-        }
-      </div>
-    </div>
-
-    <div class="board-column">
-      <div class="column-header">
-        <h2>Await feedback</h2>
-        @if (!readOnly()) {
-          <button class="add-task-collums" (click)="openAddTaskDialog('await_feedback')">
-            <app-icon name="add" label="Add task" />
-          </button>
-        }
-      </div>
-
-      <div
-        cdkDropList
-        #awaitFeedbackList="cdkDropList"
-        [cdkDropListData]="awaitFeedbackTasks"
-        [cdkDropListConnectedTo]="[todoList, inProgressList, awaitFeedbackList, doneList]"
-        [cdkDropListOrientation]="isMobile ? 'horizontal' : 'vertical'"
-        [cdkDropListAutoScrollStep]="10"
-        class="task-list"
-        (cdkDropListDropped)="onTaskDropped($event, 'await_feedback')"
-      >
-        @for (task of awaitFeedbackTasks; track task.id) {
-          <div
-            class="task-wrapper"
-            role="button"
-            tabindex="0"
-            aria-haspopup="dialog"
-            [attr.aria-label]="task.title"
-            (keydown.enter)="openTaskDialog(task)"
-            (keydown.space)="$event.preventDefault(); openTaskDialog(task)"
-            cdkDrag
-            [cdkDragDisabled]="readOnly() || savingOrder"
-            [cdkDragStartDelay]="{ touch: 500, mouse: 0 }"
-            [class.hidden]="!matchesSearch(task)"
-            (cdkDragStarted)="onDragStarted()"
-            (click)="openTaskDialog(task)"
-          >
-            <app-task [task]="task"></app-task>
-          </div>
-        }
-        @if (!hasVisibleTasks(awaitFeedbackTasks)) {
-          <div class="empty-column">No tasks Await Feedback</div>
-        }
-      </div>
-    </div>
-
-    <div class="board-column">
-      <div class="column-header">
-        <h2>Done</h2>
-        @if (!readOnly()) {
-          <button class="add-task-collums" (click)="openAddTaskDialog('done')">
-            <app-icon name="add" label="Add task" />
-          </button>
-        }
-      </div>
-
-      <div
-        cdkDropList
-        #doneList="cdkDropList"
-        [cdkDropListData]="doneTasks"
-        [cdkDropListConnectedTo]="[todoList, inProgressList, awaitFeedbackList, doneList]"
-        [cdkDropListOrientation]="isMobile ? 'horizontal' : 'vertical'"
-        [cdkDropListAutoScrollStep]="10"
-        class="task-list"
-        (cdkDropListDropped)="onTaskDropped($event, 'done')"
-      >
-        @for (task of doneTasks; track task.id) {
-          <div
-            class="task-wrapper"
-            role="button"
-            tabindex="0"
-            aria-haspopup="dialog"
-            [attr.aria-label]="task.title"
-            (keydown.enter)="openTaskDialog(task)"
-            (keydown.space)="$event.preventDefault(); openTaskDialog(task)"
-            cdkDrag
-            [cdkDragDisabled]="readOnly() || savingOrder"
-            [cdkDragStartDelay]="{ touch: 500, mouse: 0 }"
-            [class.hidden]="!matchesSearch(task)"
-            (cdkDragStarted)="onDragStarted()"
-            (click)="openTaskDialog(task)"
-          >
-            <app-task [task]="task"></app-task>
-          </div>
-        }
-        @if (!hasVisibleTasks(doneTasks)) {
-          <div class="empty-column">No tasks Done</div>
-        }
-      </div>
-    </div>
+        <div
+          cdkDropList
+          class="task-list"
+          [cdkDropListData]="tasks"
+          [cdkDropListAutoScrollStep]="10"
+          (cdkDropListDropped)="onTaskDropped($event, status)"
+        >
+          @for (task of tasks; track task.id) {
+            <div
+              class="task-wrapper"
+              role="button"
+              tabindex="0"
+              aria-haspopup="dialog"
+              [attr.aria-label]="task.title"
+              cdkDrag
+              [cdkDragDisabled]="readOnly() || savingOrder"
+              [cdkDragStartDelay]="{ touch: 500, mouse: 0 }"
+              [class.hidden]="!matchesSearch(task, searchTerm)"
+              (keydown.enter)="openTaskDialog(task)"
+              (keydown.space)="$event.preventDefault(); openTaskDialog(task)"
+              (cdkDragStarted)="isDragging = true"
+              (cdkDragEnded)="onDragEnded()"
+              (click)="openTaskDialog(task)"
+            >
+              <app-task [task]="task" />
+            </div>
+          }
+          @if (!hasVisibleTasks(tasks)) {
+            <p class="empty">{{ t('No tasks: {column}', { column: t(statusLabels[status]) }) }}</p>
+          }
+        </div>
+      </section>
+    }
   </div>
 
   @if (showAddTaskDialog) {
@@ -205,7 +70,7 @@
       [isDialog]="true"
       [initialStatus]="addTaskStatus"
       (close)="closeAddTaskDialog()"
-    ></app-add-task>
+    />
   }
 
   @if (selectedTaskId) {
@@ -214,6 +79,6 @@
       [commentId]="commentId"
       (close)="closeTaskDialog()"
       (changed)="loadTasks()"
-    ></app-edit-task>
+    />
   }
 </div>

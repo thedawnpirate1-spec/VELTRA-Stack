@@ -1,4 +1,5 @@
 import { computed, signal } from '@angular/core';
+import { Text } from '../i18n/language';
 import { api } from './api';
 import {
   activeBoard,
@@ -39,7 +40,7 @@ export class CommentThread {
   readonly selected = signal<Person[]>([]);
   readonly options = signal<Person[] | null>(null);
   readonly busy = signal<'load' | 'post' | 'people' | null>(null);
-  readonly error = signal('');
+  readonly error = signal<Text | ''>('');
   readonly blocked = signal(false);
   readonly loaded = signal(false);
   readonly before = signal<number | null>(null);
@@ -236,7 +237,7 @@ export class CommentThread {
     this.rows.set([...all.values()].sort((a, b) => a.id - b.id));
   }
 
-  private failed(error: unknown, message: string) {
+  private failed(error: unknown, message: Text | '') {
     if (!this.current()) return;
     const status = (error as { status?: number })?.status;
     if ([401, 403, 404].includes(status ?? 0)) {

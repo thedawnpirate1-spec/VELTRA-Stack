@@ -1,6 +1,14 @@
 import { signal } from '@angular/core';
+import { Text } from '../i18n/language';
 
 export type Role = 'owner' | 'admin' | 'member' | 'viewer';
+export const ROLE_LABELS: Record<Role, Text> = {
+  owner: 'owner',
+  admin: 'admin',
+  member: 'member',
+  viewer: 'viewer',
+};
+
 export interface Person {
   id: number;
   name: string;
@@ -44,7 +52,17 @@ export function selectBoard(project?: Project, board?: Board) {
   unavailable.set(false);
 }
 
+/** Projects of the selected workspace, `null` until they are loaded. */
+export const catalog = signal<Project[] | null>(null);
+
+/** Opens a board of the selected workspace. The reload drops all data of the previous board. */
+export function openBoard(project?: Project, board?: Board) {
+  selectBoard(project, board);
+  location.replace(new URL('summary', document.baseURI));
+}
+
 export function updateBoard(projects: Project[]) {
+  catalog.set(projects);
   if (!activeBoard()) return;
   const project = projects.find(
     (p) => !p.archived && p.boards.some((b) => b.id === activeBoard() && !b.archived),
@@ -66,6 +84,7 @@ export function selectTeam(team?: Team, refresh = false) {
   const lostAccess = refresh && !!activeTeam() && !team;
   if (!refresh || (team?.id ?? null) !== activeTeam()) selectBoard();
   if (lostAccess) unavailable.set(true);
+  if ((team?.id ?? null) !== activeTeam()) catalog.set(null);
   if (team) {
     sessionStorage.setItem('joinTeam', team.id);
     sessionStorage.setItem('joinTeamName', team.name);
