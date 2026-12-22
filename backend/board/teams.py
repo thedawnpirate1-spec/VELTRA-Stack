@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from .links import PRODUCT_NAME, Address, send_account_mail
 from .workspaces import delete_workspace
-from .models import Invitation, Membership, Team
+from .models import Conversation, Invitation, Membership, Team
 
 
 class TeamName(serializers.Serializer):
@@ -75,6 +75,7 @@ class TeamsView(APIView):
         form.is_valid(raise_exception=True)
         team = Team.objects.create(**form.validated_data)
         Membership.objects.create(team=team, user=request.user, role="owner")
+        Conversation.objects.create(team=team, kind="team")
         return Response(describe(team, request.user), status=201)
 
 

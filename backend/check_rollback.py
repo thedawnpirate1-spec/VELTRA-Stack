@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import UUID
 
 CURRENT = Path(__file__).resolve().parent
 HEADERS = {"content_type": "application/json"}
@@ -16,7 +17,7 @@ HEADERS = {"content_type": "application/json"}
 
 def run(stage, backend, database):
     """Each stage needs its own process, because both releases use the package name `board`."""
-    env = {**os.environ, "JOIN_LOCAL": "1", "JOIN_DATABASE": str(database), "PYTHONPATH": str(backend),
+    env = {**os.environ, "JOIN_LOCAL": "1", "JOIN_CHAT": "1", "JOIN_DATABASE": str(database), "PYTHONPATH": str(backend),
            "PYTHONIOENCODING": "utf-8", "DJANGO_SETTINGS_MODULE": "board.settings"}
     subprocess.run([sys.executable, __file__, "--stage", stage], env=env, cwd=backend, check=True)
 
@@ -44,14 +45,20 @@ def use_every_table():
     """Fill the new schema through the current API, so old deletions meet real rows."""
     from django.core.management import call_command
 
-    from board.models import Event, NewsMarker
+    from board.models import Conversation, Event, Membership, Message, NewsMarker, ReadMarker
 
     call_command("migrate", verbosity=0)
-    _, member, _, _ = work_in_team("current")
+    owner, member, team, _ = work_in_team("current")
     news = expect(member.get("/api/join/news/"), 200)
     expect(member.post("/api/join/news/seen/", {
         "last_event": news["last_event"], "last_notification": news["last_notification"]}, **HEADERS), 204)
-    for model in (Event, NewsMarker):
+    partner = Membership.objects.get(user__username="current-owner@example.com").pk
+    expect(member.post("/api/join/chats/direct/", {"team": team, "membership": partner}, **HEADERS), 201)
+    for number, chat in enumerate(expect(owner.get("/api/join/chats/"), 200)["conversations"]):
+        for client in (owner, member):
+            expect(client.post(f"/api/join/chats/{chat['id']}/messages/", {
+                "text": "Hi", "request_id": str(UUID(int=number))}, **HEADERS), 201)
+    for model in (Conversation, Message, ReadMarker, Event, NewsMarker):
         if not model.objects.exists():
             raise AssertionError(f"No {model.__name__} to test the older release with")
 
@@ -109,6 +116,10 @@ def use_the_old_release():
     connection.check_constraints()
     if Team.objects.exists():
         raise AssertionError("The older release left a team behind")
+    with connection.cursor() as cursor:
+        for table in ("conversation", "message", "readmarker", "event", "newsmarker"):
+            if cursor.execute(f"SELECT COUNT(*) FROM board_{table}").fetchone()[0]:
+                raise AssertionError(f"The older release left rows in board_{table} behind")
 
 
 STAGES = {"current": use_every_table, "older": use_the_old_release}

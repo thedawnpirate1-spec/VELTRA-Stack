@@ -182,7 +182,7 @@ class NotificationTests(TestCase):
 
         tab.get("/api/join/auth/session/")
         self.assertEqual(post_with_csrf("/api/join/auth/guest/").status_code, 200)
-        self.assertEqual(tab.get("/api/join/auth/session/").json(), {"name": "Guest", "member": False})
+        self.assertEqual(tab.get("/api/join/auth/session/").json(), {"name": "Guest", "member": False, "chat_enabled": False})
         self.assertEqual(tab.get("/api/join/tasks/").status_code, 200)
 
         for response in (tab.get(self.inbox), post_with_csrf(url)):

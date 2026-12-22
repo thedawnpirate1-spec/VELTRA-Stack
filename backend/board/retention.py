@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Event, Invitation
+from .models import Event, Invitation, Message
 
 UNVERIFIED_SIGNUP_LIFETIME = timedelta(days=1)
 # News and chat messages. Queries hide older rows right away, this module deletes them.
@@ -30,7 +30,7 @@ def _delete_expired(now):
     User.objects.filter(is_active=False, username__startswith="pending:",
                         date_joined__lte=now - UNVERIFIED_SIGNUP_LIFETIME).delete()
     Session.objects.filter(expire_date__lte=now).delete()
-    for model in (Event,):
+    for model in (Event, Message):
         old = model.objects.filter(created_at__lte=now - CONVERSATION_LIFETIME).order_by("pk")
         model.objects.filter(pk__in=list(old.values_list("pk", flat=True)[:BATCH])).delete()
 

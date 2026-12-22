@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
@@ -12,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .chats import retire_messages
 from .links import redeem, request_link, signup
 from .demo import refresh_guest_board
 from .retention import purge_expired_occasionally
@@ -40,7 +42,7 @@ class SessionView(APIView):
         workspace = current_workspace(request)
         name = request.user.first_name if request.user.is_authenticated else None
         return Response({"name": "Guest" if workspace == "demo" else name,
-                         "member": request.user.is_authenticated}, headers={"Cache-Control": "no-store"})
+                         "member": request.user.is_authenticated, "chat_enabled": settings.JOIN_CHAT}, headers={"Cache-Control": "no-store"})
 
     def post(self, request, operation):
         # Consume optional JSON even for guest login and logout. CGI closes
@@ -114,6 +116,7 @@ def manage_account(request, operation):
     end_sessions(user)
     workspace = personal_key(user)
     delete_workspace(workspace)
+    retire_messages(user)
     user.delete()
     logout(request)
     get_token(request)

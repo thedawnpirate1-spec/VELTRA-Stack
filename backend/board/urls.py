@@ -5,6 +5,7 @@ from rest_framework.routers import SimpleRouter
 
 from .api import Contacts, Tasks, Subtasks
 from .auth import SessionView
+from .chats import ChatsView, DirectView, MessagesView, MessageView, ReadView
 from .news import NewsView, SeenView
 from .notifications import InboxView, ReadNotificationView
 from .overview import OverviewView, TodayView
@@ -17,6 +18,11 @@ for resource, view in (("contacts", Contacts), ("tasks", Tasks), ("subtasks", Su
     router.register(resource, method_decorator(csrf_protect, name="dispatch")(view), basename=resource)
 
 urlpatterns = [
+    path("api/join/chats/", ChatsView.as_view()),
+    path("api/join/chats/direct/", DirectView.as_view()),
+    path("api/join/chats/<uuid:pk>/messages/", MessagesView.as_view()),
+    path("api/join/chats/<uuid:pk>/messages/<int:message_id>/", MessageView.as_view()),
+    path("api/join/chats/<uuid:pk>/read/", ReadView.as_view()),
     path("api/join/updates/", UpdatesView.as_view()),
     path("api/join/news/", NewsView.as_view()),
     path("api/join/news/seen/", SeenView.as_view()),

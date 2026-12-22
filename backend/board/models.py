@@ -184,3 +184,62 @@ class NewsMarker(models.Model):
     """Plain number instead of a foreign key, so the reading position survives the cleanup of old events."""
     user = models.OneToOneField("auth.User", on_delete=models.DB_CASCADE)
     last_seen = models.PositiveBigIntegerField(default=0)
+
+
+class Conversation(models.Model):
+    """The chat of a whole team, or of two people within one team."""
+
+    class Kind(models.TextChoices):
+        TEAM = "team"
+        DIRECT = "direct"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    team = models.ForeignKey(Team, on_delete=models.DB_CASCADE)
+    kind = models.CharField(max_length=6, choices=Kind)
+    # Ordered by id, so a pair has only one conversation no matter who starts it.
+    first_user = models.ForeignKey("auth.User", null=True, on_delete=models.DB_CASCADE, related_name="+")
+    second_user = models.ForeignKey("auth.User", null=True, on_delete=models.DB_CASCADE, related_name="+")
+    opened_by = models.ForeignKey("auth.User", null=True, on_delete=models.DB_SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Rises with every new or deleted message. Readers ask for everything after the last known value.
+    revision = models.PositiveBigIntegerField(default=0)
+    # Rises when a deleted account takes its messages along. Readers then load the history again.
+    epoch = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["team"], condition=models.Q(kind="team"), name="one_team_chat"),
+            models.UniqueConstraint(fields=["team", "first_user", "second_user"],
+                                    condition=models.Q(kind="direct"), name="one_direct_chat"),
+            models.CheckConstraint(name="valid_chat_people", condition=(
+                models.Q(kind="team", first_user=None, second_user=None)
+                | models.Q(kind="direct", first_user__isnull=False, second_user__isnull=False,
+                           first_user__lt=models.F("second_user")))),
+        ]
+
+
+class Message(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.DB_CASCADE)
+    author = models.ForeignKey("auth.User", on_delete=models.DB_CASCADE)
+    text = models.CharField(max_length=2000, blank=True)
+    request_id = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    revision = models.PositiveBigIntegerField()
+    # An empty shell tells open windows to remove the message. The cleanup deletes it later.
+    deleted = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [models.Index(fields=["conversation", "id"]), models.Index(fields=["conversation", "revision"])]
+        constraints = [
+            models.UniqueConstraint(fields=["author", "conversation", "request_id"], name="one_message_request"),
+        ]
+
+
+class ReadMarker(models.Model):
+    """Plain number like in NewsMarker, because old messages are deleted."""
+    conversation = models.ForeignKey(Conversation, on_delete=models.DB_CASCADE)
+    user = models.ForeignKey("auth.User", on_delete=models.DB_CASCADE)
+    last_read = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["conversation", "user"], name="one_reading_position")]
