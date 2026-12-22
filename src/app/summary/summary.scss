@@ -68,26 +68,10 @@
   gap: 18px;
 }
 
-/* Card Styles */
-.metric-card,
-.metric-card-full {
-  background-color: var(--color-surface);
-  border-radius: 30px;
-  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease-in-out;
-  box-sizing: border-box;
-}
-
 .metric-card {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0px 4px 10px 0px rgba(0, 0, 0, 0.15);
-  }
 }
 
 .card-half {
@@ -107,20 +91,6 @@
     transition: all 0.2s ease-in-out;
 
     color: var(--color-accent);
-  }
-
-  /* Specific Hover for Half Cards */
-  &:hover {
-    background-color: var(--color-surface-hover);
-
-    .card-icon-circle {
-      background-color: var(--color-tint);
-    }
-
-    .card-number,
-    .card-label {
-      color: var(--color-text);
-    }
   }
 }
 
@@ -151,12 +121,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 36px;
-  cursor: pointer;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0px 4px 10px 0px rgba(0, 0, 0, 0.15);
-  }
 
   .urgent-left {
     display: flex;
@@ -213,15 +177,6 @@
   .text-center {
     text-align: center;
     line-height: 1.2;
-  }
-
-  &:hover {
-    background-color: var(--color-surface-hover);
-
-    .card-number,
-    .card-label {
-      color: var(--color-text);
-    }
   }
 }
 

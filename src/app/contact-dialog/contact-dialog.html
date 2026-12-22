@@ -1,8 +1,14 @@
 <div class="modal-backdrop" (click)="onClose()"></div>
-<div class="modal-window" [class.mode-add]="mode === 'add'" (click)="$event.stopPropagation()">
+<div
+  class="modal-window"
+  [class.mode-add]="mode === 'add'"
+  appDialog
+  aria-labelledby="contact-dialog-title"
+  (dismissed)="onClose()"
+>
   <div class="left-panel">
     <app-logo class="panel-logo" />
-    <h2 class="panel-title">
+    <h2 class="panel-title" id="contact-dialog-title">
       {{ mode === 'edit' ? 'Edit contact' : 'Add contact' }}
     </h2>
     @if (mode === 'add') {
@@ -12,7 +18,7 @@
   </div>
 
   <div class="right-panel">
-    <button class="modal-close-btn" (click)="onClose()" title="Close">
+    <button type="button" class="modal-close-btn" (click)="onClose()" title="Close">
       <app-icon name="close" label="Close" />
     </button>
 
@@ -27,52 +33,43 @@
 
       <form class="contact-form" (ngSubmit)="onSave()" novalidate>
         <div class="inputs-container">
-          <div class="input-group">
+          <app-field label="Name" [error]="nameError" [required]="true">
             <input
+              appFieldControl
+              cdkFocusInitial
               type="text"
-              placeholder="Name"
-              class="form-input"
-              [class.form-input-invalid]="nameError"
               name="name"
+              autocomplete="off"
               [(ngModel)]="name"
               (blur)="validateName()"
               (ngModelChange)="nameError && validateName()"
-              required
             />
             <app-icon name="person" class="input-icon" />
-            <span class="input-error">{{ nameError }}</span>
-          </div>
-
-          <div class="input-group">
+          </app-field>
+          <app-field label="Email" [error]="emailError" [required]="true">
             <input
+              appFieldControl
               type="email"
-              placeholder="Email"
-              class="form-input"
-              [class.form-input-invalid]="emailError"
               name="email"
+              autocomplete="off"
               [(ngModel)]="email"
               (blur)="validateEmail()"
               (ngModelChange)="emailError && validateEmail()"
-              required
             />
             <app-icon name="mail" class="input-icon" />
-            <span class="input-error">{{ emailError }}</span>
-          </div>
-
-          <div class="input-group">
+          </app-field>
+          <app-field label="Phone" [error]="phoneError">
             <input
+              appFieldControl
               type="tel"
-              placeholder="Phone"
-              class="form-input"
-              [class.form-input-invalid]="phoneError"
               name="phone"
+              autocomplete="off"
               [(ngModel)]="phone"
               (blur)="validatePhone()"
               (ngModelChange)="phoneError && validatePhone()"
             />
             <app-icon name="phone" class="input-icon" />
-            <span class="input-error">{{ phoneError }}</span>
-          </div>
+          </app-field>
         </div>
 
         <div class="buttons-container">

@@ -1,0 +1,129 @@
+:host {
+  display: block;
+}
+
+.select {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 10px;
+  font-size: 16px;
+  text-align: left;
+  color: var(--color-text);
+  background-color: var(--color-field);
+  cursor: pointer;
+
+  &:hover,
+  &.open {
+    border-color: var(--color-accent);
+  }
+
+  &.invalid {
+    border-color: var(--color-error);
+  }
+}
+
+.summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s ease-in-out;
+
+  .open & {
+    transform: rotate(180deg);
+  }
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  /* Keeps the list clear of sticky button bars when it scrolls into view. */
+  scroll-margin-block: 96px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 10px;
+  background-color: var(--color-surface-raised);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.search {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  font-size: 16px;
+  color: var(--color-text);
+  background-color: var(--color-field);
+}
+
+.options {
+  display: grid;
+  gap: 2px;
+  max-height: 224px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+  }
+
+  &[aria-selected='true'] {
+    background-color: var(--color-tint);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.option-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  color: var(--color-text-muted);
+}

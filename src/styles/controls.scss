@@ -1,0 +1,10 @@
+@use 'forms';
+
+.field-control {
+  @include forms.text-field;
+  min-height: 48px;
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+}

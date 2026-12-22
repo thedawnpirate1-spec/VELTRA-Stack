@@ -12,7 +12,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Dialog } from '../shared/dialog/dialog';
 import { FormsModule } from '@angular/forms';
 import { Task, Priority, TaskStatus } from '../core/models/task.model';
 import { Subtask } from '../core/models/subtask.model';
@@ -43,7 +43,7 @@ import {
     Icon,
     TaskActivity,
     TaskComments,
-    CdkTrapFocus,
+    Dialog,
     FormsModule,
     Avatar,
     SubtaskList,

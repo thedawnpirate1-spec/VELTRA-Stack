@@ -116,7 +116,7 @@ test('mobile guest sees the reset notice and can open the demo board', async ({ 
   await expect(page.getByText(/After 24 hours/)).toBeVisible();
   await page.getByRole('button', { name: 'Guest Log in' }).click();
   await expect(page).toHaveURL(/\/summary$/);
-  await page.getByRole('link', { name: /Board/i }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(page.getByText('Plan the portfolio relaunch')).toBeVisible();
 });
 
@@ -205,7 +205,7 @@ test('two members switch boards, reset a password and remove only one account', 
   await remove.click();
   await expect(page).toHaveURL(/\/login$/);
   await login(page, first, password);
-  await page.getByRole('link', { name: /Board/i }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(page.getByText('First private task')).toBeVisible();
   await expect(page.getByText('Second private task')).toHaveCount(0);
 });
@@ -253,14 +253,14 @@ test('team invitation opens a shared board without changing the private tab', as
   await expect(artist.getByText('Studio North', { exact: true })).toBeVisible();
   await artist.getByRole('button', { name: 'Join team' }).click();
   await expect(artist).toHaveURL(/\/summary$/);
-  await artist.getByRole('link', { name: /Board/i }).click();
+  await artist.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(artist.getByText('Shared studio task')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm deletion' }).click();
   await expect(page.getByText(/The team changed/)).toBeVisible();
   await expect(page.getByText(/Owner.*2 people/)).toBeVisible();
   await page.getByRole('button', { name: 'Open team board' }).click();
   await expect(page).toHaveURL(/\/summary$/);
-  await page.getByRole('link', { name: /Board/i }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
   // The second editor keeps an unsaved draft while the first moves the card.
   await artist.getByRole('button', { name: 'Shared studio task' }).click();
   const draft = artist.getByRole('dialog');
@@ -463,7 +463,7 @@ test('owner changes access and transfers the team to a mobile user', async ({ pa
   await staleTab.getByRole('button', { name: 'Open team board' }).click();
   await expect(spaces(staleTab)).toContainText('Role test');
   await apply(page, 'transfer', 'Ownership transferred');
-  await staleTab.getByRole('link', { name: /Board/i }).click();
+  await staleTab.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(staleTab).toHaveURL(/\/board$/);
   await staleTab.reload();
   await staleTab.getByRole('button', { name: 'Read my card' }).click();
@@ -573,7 +573,7 @@ test('private and team projects keep data and tab selections separate', async ({
     .getByRole('button', { name: 'Open board' })
     .click();
   await expect(pending).toHaveURL(/\/summary$/);
-  await pending.getByRole('link', { name: /Board/i }).click();
+  await pending.getByRole('link', { name: 'Board', exact: true }).click();
   await pending.getByRole('button', { name: 'Studio task' }).click();
   await expect(pending.getByRole('article')).toContainText('Design feedback');
   await pending.getByLabel('Add a comment').fill('Before archive');
@@ -628,14 +628,14 @@ test('private and team projects keep data and tab selections separate', async ({
     .getByRole('button', { name: 'Open board' })
     .click();
   await expect(spaces).toContainText('Website / Launch');
-  await page.getByRole('link', { name: /Board/i }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(page.getByText('No tasks To do')).toBeVisible();
   await expect(page.getByText('Studio task')).toHaveCount(0);
   await spaces.click();
   await click('Team projects');
   await sketches.getByRole('button', { name: 'Open board' }).click();
   await expect(spaces).toContainText('Website / Sketches');
-  await page.getByRole('link', { name: /Board/i }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(page.getByText('Studio task')).toBeVisible();
   await other.close();
 });
@@ -839,4 +839,61 @@ test('mention inbox syncs tabs and opens the project task on mobile and desktop'
   await desktop.close();
   await second.close();
   await mobile.context().close();
+});
+
+test('forms and dialogs work with the keyboard alone', async ({ page }) => {
+  await page.goto('/join/');
+  await page.getByRole('button', { name: 'Guest Log in' }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+
+  await page.getByRole('link', { name: 'Contacts' }).click();
+  const addContact = page.getByRole('button', { name: 'Add new contact' }).first();
+  await addContact.focus();
+  await page.keyboard.press('Enter');
+  const contactDialog = page.getByRole('dialog', { name: 'Add contact' });
+  const nameField = contactDialog.getByLabel('Name');
+  await expect(nameField).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(nameField).toHaveAttribute('aria-invalid', 'true');
+  await expect(nameField).toHaveAccessibleDescription(/.+/);
+  for (let step = 0; step < 8; step++) {
+    await page.keyboard.press('Tab');
+    await expect(contactDialog.locator(':focus')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(contactDialog).toBeHidden();
+  await expect(addContact).toBeFocused();
+
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
+  await page.getByRole('button', { name: 'Add task' }).first().click();
+  const taskDialog = page.getByRole('dialog', { name: 'Add Task' });
+  await expect(taskDialog.getByPlaceholder('Enter a title')).toBeFocused();
+
+  const category = taskDialog.getByRole('button', { name: /^Category/ });
+  await category.focus();
+  await page.keyboard.press('Enter');
+  await expect(taskDialog.getByRole('option', { name: 'User Story' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(category).toHaveAccessibleName('Category: Technical Task');
+  await expect(category).toBeFocused();
+
+  const assigned = taskDialog.getByRole('button', { name: /^Assigned to/ });
+  await assigned.focus();
+  await page.keyboard.press('Enter');
+  await expect(taskDialog.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.type('alex@');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  const option = taskDialog.getByRole('option', { name: /Alex/ });
+  await expect(option).toHaveAttribute('aria-selected', 'true');
+  await option.locator('app-icon').click();
+  await expect(option).toHaveAttribute('aria-selected', 'false');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Escape');
+  await expect(taskDialog.getByRole('listbox')).toBeHidden();
+  await expect(assigned).toBeFocused();
+  await expect(assigned).toHaveAccessibleName(/Alex/);
+  await page.keyboard.press('Escape');
+  await expect(taskDialog).toBeHidden();
 });

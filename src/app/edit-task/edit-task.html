@@ -1,13 +1,9 @@
 <div class="dialog-backdrop" (click)="onClose()"></div>
 <div
   class="dialog-window"
-  role="dialog"
-  aria-modal="true"
+  appDialog
   [attr.aria-label]="task?.title || 'Task details'"
-  tabindex="-1"
-  cdkTrapFocus
-  [cdkTrapFocusAutoCapture]="true"
-  (document:keydown.escape)="onClose()"
+  (dismissed)="onClose()"
 >
   <div class="dialog-scroll" tabindex="-1" cdkFocusInitial>
     @if (error()) {
@@ -193,8 +189,7 @@
           <app-contact-assign-dropdown
             [contacts]="allContacts"
             [selectedIds]="editContactIds"
-            [isOpen]="isAssignedDropdownOpen"
-            (isOpenChange)="isAssignedDropdownOpen = $event"
+            [(isOpen)]="isAssignedDropdownOpen"
             (selectedIdsChange)="editContactIds = $event"
           ></app-contact-assign-dropdown>
         </div>

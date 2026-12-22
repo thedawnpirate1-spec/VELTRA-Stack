@@ -1,0 +1,78 @@
+<div
+  class="select"
+  (appClickOutside)="isOpen.set(false)"
+  (focusout)="onFocusOut($event)"
+  (keydown.escape)="isOpen() && closeToTrigger($event)"
+>
+  <button
+    #trigger
+    type="button"
+    class="trigger"
+    aria-haspopup="listbox"
+    [attr.aria-label]="label() + ': ' + summary()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? id : null"
+    [attr.aria-describedby]="describedBy()"
+    [class.invalid]="invalid()"
+    [class.open]="isOpen()"
+    (click)="toggle()"
+    (keydown.arrowdown)="$event.preventDefault(); isOpen() || toggle()"
+  >
+    <span class="summary">{{ summary() }}</span>
+    <app-icon name="chevron-down" class="arrow" />
+  </button>
+
+  @if (isOpen()) {
+    <div #panel class="panel">
+      @if (searchable()) {
+        <input
+          #search
+          type="search"
+          class="search"
+          placeholder="Search"
+          [attr.aria-label]="'Search: ' + label()"
+          [value]="searchTerm()"
+          (input)="searchTerm.set(search.value)"
+          (keydown.arrowdown)="focusList($event)"
+          (keydown.enter)="$event.preventDefault()"
+        />
+      }
+      <ul
+        class="options"
+        [id]="id"
+        [attr.aria-label]="label()"
+        cdkListbox
+        [cdkListboxMultiple]="multiple()"
+        [cdkListboxNavigatesDisabledOptions]="false"
+        [cdkListboxValue]="knownSelection()"
+        (cdkListboxValueChange)="onValueChange($event)"
+      >
+        @for (option of options(); track option.value) {
+          <li
+            class="option"
+            [cdkOption]="option.value"
+            [cdkOptionTypeaheadLabel]="option.label"
+            [cdkOptionDisabled]="!visibleValues().has(option.value)"
+            [hidden]="!visibleValues().has(option.value)"
+          >
+            <span class="option-label">
+              @if (optionTemplate(); as template) {
+                <ng-container *ngTemplateOutlet="template; context: { $implicit: option }" />
+              } @else {
+                {{ option.label }}
+              }
+            </span>
+            @if (multiple()) {
+              <app-icon
+                [name]="selected().includes(option.value) ? 'checkbox-checked' : 'checkbox'"
+              />
+            }
+          </li>
+        }
+      </ul>
+      @if (!visibleValues().size) {
+        <p class="empty" role="status">{{ emptyText() }}</p>
+      }
+    </div>
+  }
+</div>

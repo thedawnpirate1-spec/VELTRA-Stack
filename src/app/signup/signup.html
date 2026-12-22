@@ -91,7 +91,7 @@
         <p role="status" class="success-message">{{ successMessage() }}</p>
       }
 
-      <button type="submit" class="signup-btn" [disabled]="isLoading()">
+      <button type="submit" appButton class="signup-btn" [disabled]="isLoading()">
         {{ isLoading() ? 'Signing up...' : successMessage() ? 'Resend link' : 'Sign up' }}
       </button>
     </form>

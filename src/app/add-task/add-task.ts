@@ -17,11 +17,15 @@ import { TaskService } from '../core/services/task.service';
 import { ContactService } from '../core/services/contact.service';
 import { Contact } from '../core/models/contact.model';
 import { Priority, Category, NewTask, TaskStatus } from '../core/models/task.model';
-import { ClickOutsideDirective } from '../shared/click-outside.directive';
+import { Dialog } from '../shared/dialog/dialog';
+import { SelectList, SelectOption } from '../shared/select-list/select-list';
+import { getCategoryDisplayLabel } from '../core/utils/task.utils';
 import { SubtaskList, SubtaskListItem } from '../shared/subtask-list/subtask-list';
 import { PrioritySelector } from '../shared/priority-selector/priority-selector';
 import { ContactAssignDropdown } from '../shared/contact-assign-dropdown/contact-assign-dropdown';
 import { getTodayIsoString, isPastDueDate, PAST_DUE_DATE_MESSAGE } from '../core/utils/date.utils';
+
+const CATEGORIES: Category[] = ['user_story', 'technical_task'];
 
 /** Component for creating and adding tasks. */
 @Component({
@@ -31,7 +35,8 @@ import { getTodayIsoString, isPastDueDate, PAST_DUE_DATE_MESSAGE } from '../core
     Icon,
     CommonModule,
     FormsModule,
-    ClickOutsideDirective,
+    Dialog,
+    SelectList,
     SubtaskList,
     PrioritySelector,
     ContactAssignDropdown,
@@ -59,6 +64,10 @@ export class AddTask implements OnInit {
   due_date = '';
   priority: Priority = 'medium';
   category: Category | null = null;
+  readonly categoryOptions: SelectOption[] = CATEGORIES.map((value) => ({
+    value,
+    label: getCategoryDisplayLabel(value),
+  }));
 
   contacts: Contact[] = [];
   selectedContactIds: string[] = [];
@@ -133,23 +142,10 @@ export class AddTask implements OnInit {
     this.close.emit();
   }
 
-  /** Syncs the assigned-contacts dropdown open state, closing the category dropdown if opening. */
-  onAssignedDropdownOpenChange(open: boolean) {
-    this.isAssignedDropdownOpen = open;
-    if (open) this.isCategoryDropdownOpen = false;
-  }
-
-  /** Toggles the category dropdown, closing the assigned-contacts dropdown. */
-  toggleCategoryDropdown() {
-    this.isCategoryDropdownOpen = !this.isCategoryDropdownOpen;
-    this.isAssignedDropdownOpen = false;
-  }
-
-  /** Selects a task category and closes the category dropdown. */
-  selectCategory(cat: Category) {
-    this.category = cat;
+  /** Stores the chosen task category. */
+  selectCategory([category]: string[]) {
+    this.category = category as Category;
     this.touchedFields.category = true;
-    this.isCategoryDropdownOpen = false;
   }
 
   /** Maps local subtasks to the shape the shared subtask editor expects. */

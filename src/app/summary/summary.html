@@ -9,7 +9,7 @@
     <div class="metrics-grid">
       <!-- Row 1: To-do & Done -->
       <div class="metrics-row-double">
-        <div class="metric-card card-half card-todo" routerLink="/board">
+        <a appCard class="metric-card card-half card-todo" routerLink="/board">
           <div class="card-icon-circle">
             <app-icon name="edit" class="metric-icon" />
           </div>
@@ -17,9 +17,9 @@
             <span class="card-number">{{ todoCount }}</span>
             <span class="card-label">To-do</span>
           </div>
-        </div>
+        </a>
 
-        <div class="metric-card card-half card-done" routerLink="/board">
+        <a appCard class="metric-card card-half card-done" routerLink="/board">
           <div class="card-icon-circle">
             <app-icon name="check" class="metric-icon" />
           </div>
@@ -27,11 +27,11 @@
             <span class="card-number">{{ doneCount }}</span>
             <span class="card-label">Done</span>
           </div>
-        </div>
+        </a>
       </div>
 
       <!-- Row 2: Urgent -->
-      <div class="metric-card-full card-urgent" routerLink="/board">
+      <a appCard class="metric-card-full card-urgent" routerLink="/board">
         <div class="urgent-left">
           <app-icon name="priority-urgent" class="urgent-prio-icon" />
           <div class="card-info">
@@ -47,22 +47,22 @@
 
           <span class="deadline-label">Upcoming Deadline</span>
         </div>
-      </div>
+      </a>
 
       <!-- Row 3: Board, Progress, Feedback -->
       <div class="metrics-row-triple">
-        <div class="metric-card card-third" routerLink="/board">
+        <a appCard class="metric-card card-third" routerLink="/board">
           <span class="card-number">{{ boardCount }}</span>
           <span class="card-label text-center">Tasks in<br />Board</span>
-        </div>
-        <div class="metric-card card-third" routerLink="/board">
+        </a>
+        <a appCard class="metric-card card-third" routerLink="/board">
           <span class="card-number">{{ progressCount }}</span>
           <span class="card-label text-center">Tasks In<br />Progress</span>
-        </div>
-        <div class="metric-card card-third" routerLink="/board">
+        </a>
+        <a appCard class="metric-card card-third" routerLink="/board">
           <span class="card-number">{{ feedbackCount }}</span>
           <span class="card-label text-center">Awaiting<br />Feedback</span>
-        </div>
+        </a>
       </div>
     </div>
   </div>

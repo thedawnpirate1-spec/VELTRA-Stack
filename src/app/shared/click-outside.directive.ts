@@ -13,8 +13,8 @@ export class ClickOutsideDirective {
   /** Emits `appClickOutside` when the click target is outside the host element. */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    const target = event.target as HTMLElement;
-    if (!this.elementRef.nativeElement.contains(target)) {
+    // The path is fixed at click time, so it also covers targets a re-render has removed since.
+    if (!event.composedPath().includes(this.elementRef.nativeElement)) {
       this.appClickOutside.emit(event);
     }
   }

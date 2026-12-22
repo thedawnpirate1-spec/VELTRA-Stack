@@ -1,0 +1,51 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px clamp(16px, 2vw, 24px);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: clamp(16px, 1.2vw, 18px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-on-fill);
+  background-color: var(--color-fill);
+  cursor: pointer;
+  transition:
+    background-color 100ms ease-in-out,
+    border-color 100ms ease-in-out,
+    color 100ms ease-in-out;
+}
+
+:host(:hover:not(:disabled)) {
+  background-color: var(--color-fill-hover);
+}
+
+:host([data-variant='secondary']) {
+  color: var(--color-text);
+  border-color: var(--color-control-border);
+  background-color: transparent;
+}
+
+:host([data-variant='secondary']:hover:not(:disabled)) {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background-color: var(--color-tint);
+}
+
+:host([data-variant='danger']) {
+  background-color: var(--color-error);
+}
+
+:host([data-variant='danger']:hover:not(:disabled)) {
+  background-color: color-mix(in srgb, var(--color-error) 85%, white);
+}
+
+:host(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

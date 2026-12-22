@@ -1,0 +1,19 @@
+:host {
+  box-sizing: border-box;
+  border: 1px solid var(--color-line);
+  border-radius: 21px;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+:host(a) {
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
+}
+
+:host(a:hover) {
+  border-color: var(--color-control-border);
+  background-color: var(--color-surface-hover);
+}

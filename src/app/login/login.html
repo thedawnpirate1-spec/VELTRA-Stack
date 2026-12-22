@@ -67,12 +67,13 @@
 
       <a routerLink="/forgot">Forgot password?</a>
       <div class="button-row">
-        <button type="submit" class="login-btn" [disabled]="isLoading()">
+        <button type="submit" appButton class="login-btn" [disabled]="isLoading()">
           {{ isLoading() ? 'Logging in...' : 'Log in' }}
         </button>
 
         <button
           type="button"
+          appButton="secondary"
           class="guest-btn"
           aria-describedby="guest-notice"
           (click)="onGuestLogin()"
@@ -90,7 +91,7 @@
   <div class="signup-area">
     <span>Not a Join user?</span>
 
-    <button type="button" class="signup-btn" (click)="goToSignup()">Sign up</button>
+    <button type="button" appButton class="signup-btn" (click)="goToSignup()">Sign up</button>
   </div>
 
   <footer class="login-footer">

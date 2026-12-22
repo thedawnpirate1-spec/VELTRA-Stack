@@ -1,3 +1,4 @@
+import { Button } from '../shared/button/button';
 import { Logo } from '../shared/logo/logo';
 import { Icon } from '../shared/icon/icon';
 import { Component, inject, signal, OnDestroy } from '@angular/core';
@@ -10,7 +11,7 @@ import { AuthService } from '../core/services/auth-service';
  */
 @Component({
   selector: 'app-login',
-  imports: [Logo, Icon, FormsModule, RouterLink],
+  imports: [Button, Logo, Icon, FormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

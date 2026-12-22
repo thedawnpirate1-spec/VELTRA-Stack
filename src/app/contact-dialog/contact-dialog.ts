@@ -1,3 +1,5 @@
+import { Dialog } from '../shared/dialog/dialog';
+import { Field, FieldControl } from '../shared/field/field';
 import { Logo } from '../shared/logo/logo';
 import { Icon } from '../shared/icon/icon';
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
@@ -14,7 +16,7 @@ import {
 @Component({
   selector: 'app-contact-dialog',
   standalone: true,
-  imports: [Logo, Icon, FormsModule, Avatar],
+  imports: [Dialog, Field, FieldControl, Logo, Icon, FormsModule, Avatar],
   templateUrl: './contact-dialog.html',
   styleUrl: './contact-dialog.scss',
 })

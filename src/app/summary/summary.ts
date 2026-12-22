@@ -1,3 +1,4 @@
+import { Card } from '../shared/card/card';
 import { Icon } from '../shared/icon/icon';
 import { ToastService } from '../core/services/toast.service';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
@@ -12,7 +13,7 @@ import { Task } from '../core/models/task.model';
  */
 @Component({
   selector: 'app-summary',
-  imports: [Icon, RouterLink],
+  imports: [Card, Icon, RouterLink],
   templateUrl: './summary.html',
   styleUrl: './summary.scss',
 })
