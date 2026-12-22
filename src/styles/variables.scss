@@ -89,3 +89,16 @@ $drawer-breakpoint: 768px;
     --padding-bottom: 24px;
   }
 }
+
+/* Projects get their color by their place in the sidebar. */
+[data-tone='0'] {
+  --tone: #69c9eb;
+}
+
+[data-tone='1'] {
+  --tone: #b59aff;
+}
+
+[data-tone='2'] {
+  --tone: #f7ac7d;
+}

@@ -1,8 +1,10 @@
 """Resolve a board from the authenticated identity, never from a client-supplied key."""
 
 
+from contextlib import contextmanager
 from uuid import UUID
 
+from django.db import connection, transaction
 from rest_framework.permissions import SAFE_METHODS
 
 from .models import Board, Contact, Membership, Project, Task
@@ -34,6 +36,25 @@ def current_workspace(request, *, manage=False):
     return None
 
 
+@contextmanager
+def read_snapshot():
+    """Keep access checks and all reads of one answer consistent without reserving a SQLite write."""
+    if connection.vendor != "sqlite" or connection.in_atomic_block:
+        with transaction.atomic():
+            yield
+        return
+
+    # Django reads this connection-local option when entering atomic(). Never
+    # change DATABASES or relax IMMEDIATE for mark-read and other writes.
+    previous = connection.transaction_mode
+    connection.transaction_mode = "DEFERRED"
+    try:
+        with transaction.atomic():
+            yield
+    finally:
+        connection.transaction_mode = previous
+
+
 def board_key(board_id):
     return f"board:{board_id}"
 
@@ -43,16 +64,21 @@ def current_board(request):
     selected = request.headers.get("X-Join-Board")
     if selected is None:
         return workspace
-    if not workspace or workspace == "demo":
+    if not workspace:
         return None
     try:
         board_id = UUID(selected)
     except ValueError:
         return None
-    if Board.objects.filter(pk=board_id, project__workspace=workspace,
-                            archived=False, project__archived=False).exists():
+    if open_boards(workspace).filter(pk=board_id).exists():
         return board_key(board_id)
     return None
+
+
+def open_boards(workspace):
+    """Boards of active projects. The main board of the workspace is not a row of its own."""
+    return Board.objects.filter(project__workspace=workspace, project__archived=False,
+                                archived=False).select_related("project")
 
 
 def delete_workspace(workspace):

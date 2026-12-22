@@ -50,7 +50,19 @@ def age_posts(request):
     return JsonResponse({"aged": count})
 
 
+def reset_demo(request):
+    """Replace the sample projects as the next guest login after 24 hours would."""
+    from datetime import timedelta
+    from django.utils import timezone
+    from board.demo import refresh_guest_board
+    from board.models import DemoWindow
+
+    DemoWindow.objects.update(started_at=timezone.now() - timedelta(days=2))
+    return JsonResponse({"reset": refresh_guest_board()})
+
+
 urlpatterns.append(re_path(r"^api/join/test-age-posts/$", age_posts))
+urlpatterns.append(re_path(r"^test-demo-reset/$", reset_demo))
 urlpatterns.append(re_path(r"^test-inbox/$", inbox))
 
 

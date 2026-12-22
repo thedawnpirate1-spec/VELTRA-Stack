@@ -63,7 +63,7 @@ class Projects(TestCase):
         self.send(project + "/boards/", name="Allowed")
         self.client.logout()
         self.assertEqual(self.client.post("/api/join/auth/guest/").status_code, 200)
-        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertNotIn(project, [row["id"] for row in self.client.get(self.url).json()])
         self.send(headers={}, name="Guest", status=403)
         self.send(project + "/", "patch", 403, headers={}, archived=True)
         self.send(project + "/boards/", headers={}, name="Guest", status=403)

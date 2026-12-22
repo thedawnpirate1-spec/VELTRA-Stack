@@ -39,20 +39,22 @@
     }
   </nav>
 
-  @if (auth.member()) {
+  @if (auth.isLoggedIn()) {
     <section class="projects" [attr.aria-label]="t('Projects and boards')">
       <h2>{{ t('Projects') }}</h2>
-      <button
-        type="button"
-        class="item"
-        [class.active]="!activeBoard()"
-        [attr.aria-current]="activeBoard() ? null : true"
-        [title]="workspaceName()"
-        (click)="openBoard()"
-      >
-        <i class="dot"></i>
-        <span class="label">{{ workspaceName() }}</span>
-      </button>
+      @if (auth.member()) {
+        <button
+          type="button"
+          class="item"
+          [class.active]="!activeBoard()"
+          [attr.aria-current]="activeBoard() ? null : true"
+          [title]="workspaceName()"
+          (click)="openBoard()"
+        >
+          <i class="dot"></i>
+          <span class="label">{{ workspaceName() }}</span>
+        </button>
+      }
       @for (entry of projects(); track entry.project.id; let index = $index) {
         @for (board of entry.boards; track board.id) {
           <button
@@ -73,15 +75,17 @@
           </button>
         }
       }
-      <a
-        routerLink="/workspaces"
-        routerLinkActive="active"
-        class="item"
-        [title]="t('Manage teams')"
-      >
-        <app-icon name="team" />
-        <span class="label">{{ t('Manage teams') }}</span>
-      </a>
+      @if (auth.member()) {
+        <a
+          routerLink="/workspaces"
+          routerLinkActive="active"
+          class="item"
+          [title]="t('Manage teams')"
+        >
+          <app-icon name="team" />
+          <span class="label">{{ t('Manage teams') }}</span>
+        </a>
+      }
     </section>
   }
 

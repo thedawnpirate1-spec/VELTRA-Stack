@@ -8,13 +8,13 @@
           [attr.aria-label]="t('Done: {title}', { title: task.title })"
           [checked]="task.status === 'done'"
           [disabled]="readOnly()"
-          [attr.aria-disabled]="board.saving().has(task.id)"
+          [attr.aria-disabled]="list.saving().has(task.id)"
           (click)="ignoreWhileSaving(task, $event)"
           (change)="toggle(task, box)"
         />
       </label>
-      <a routerLink="/board" [queryParams]="{ task: task.id }">{{ task.title }}</a>
-      <app-category-tag [category]="task.category" />
+      <button type="button" class="title" (click)="list.open(task)">{{ task.title }}</button>
+      <app-project-tag [name]="task.project_name" [board]="task.board" />
       @if (task.due_date; as date) {
         <time [attr.datetime]="date" [class.overdue]="isOverdue(task)">
           @if (isOverdue(task)) {

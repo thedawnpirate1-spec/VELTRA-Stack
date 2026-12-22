@@ -8,6 +8,7 @@ import {
   Project,
   readOnly,
   selectBoard,
+  selectDemoBoard,
   selectTeam,
   Team,
   unavailable,
@@ -15,7 +16,13 @@ import {
 } from './workspace';
 
 const board = { id: 'notes', name: 'Notes', archived: false };
-const project: Project = { id: 'client', name: 'Client', archived: false, boards: [board] };
+const project: Project = {
+  id: 'client',
+  name: 'Client',
+  archived: false,
+  due_date: null,
+  boards: [board],
+};
 const team: Team = {
   id: 'studio',
   name: 'Studio',
@@ -103,6 +110,27 @@ it('clears the workspace before reloading on a session change and ignores unrela
   handleSessionMessage(null, reload);
   handleSessionMessage(team.id, reload);
   expect(reload).toHaveBeenCalledTimes(1);
+});
+
+it('gives guests the board with the next deadline and replaces one that is gone', () => {
+  const soon = {
+    ...project,
+    id: 'app',
+    name: 'App',
+    due_date: '2030-01-01',
+    boards: [
+      { ...board, id: 'old', archived: true },
+      { ...board, id: 'next' },
+    ],
+  };
+  expect(selectDemoBoard([project, soon])).toBe(false);
+  expect(activeBoard()).toBe('next');
+  selectBoard(project, board);
+  expect(selectDemoBoard([project, soon])).toBe(false);
+  expect(activeBoard()).toBe(board.id);
+  expect(selectDemoBoard([soon])).toBe(true);
+  expect(activeBoard()).toBe('next');
+  expect(unavailable()).toBe(false);
 });
 
 it('clears a stale selection and its warning on logout', () => {

@@ -26,6 +26,7 @@ export class Header {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly t = t;
   protected readonly readOnly = readOnly;
+  protected readonly boardLabel = boardLabel;
   protected readonly drawerOpen = drawerOpen;
   protected readonly toggleSidebar = toggleSidebar;
   protected readonly menuOpen = signal(false);

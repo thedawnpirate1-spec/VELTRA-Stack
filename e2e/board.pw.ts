@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function saveTask(page: Page, title: string) {
-  await expect(page).toHaveURL(/\/summary$/);
+  await expect(page).toHaveURL(/\/(summary|board)$/);
   await page.getByRole('link', { name: /Add Task/i }).click();
   await page.getByPlaceholder('Enter a title').fill(title);
   await page.getByLabel('Due date').fill('2020-01-01');
@@ -41,7 +41,7 @@ test('signed-in member creates and moves a task with activity on a private board
   await register(page, email, password);
   await login(page, email, password);
   await saveTask(page, 'Check member persistence');
-  await expect(page.getByText('Plan the portfolio relaunch')).toHaveCount(0);
+  await expect(page.getByText('Farben mit Jonas abstimmen')).toHaveCount(0);
   const card = page.getByRole('button', { name: 'Check member persistence' });
   await card.focus();
   await page.keyboard.press('Enter');
@@ -117,7 +117,7 @@ test('mobile guest sees the reset notice and can open the demo board', async ({ 
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole('link', { name: 'Board', exact: true }).click();
-  await expect(page.getByText('Plan the portfolio relaunch')).toBeVisible();
+  await expect(page.getByText('Farben mit Jonas abstimmen')).toBeVisible();
 });
 
 async function openMail(page: Page, email: string, button: string, password: string) {
@@ -585,7 +585,7 @@ test('private and team projects keep data and tab selections separate', async ({
     .filter({ hasText: 'Design' })
     .getByRole('button', { name: 'Open board' })
     .click();
-  await expect(pending).toHaveURL(/\/summary$/);
+  await expect(pending).toHaveURL(/\/board$/);
   await pending.getByRole('link', { name: 'Board', exact: true }).click();
   await pending.getByRole('button', { name: 'Studio task' }).click();
   await expect(pending.getByRole('article')).toContainText('Design feedback');
@@ -895,7 +895,7 @@ test('forms and dialogs work with the keyboard alone', async ({ page }) => {
   await assigned.focus();
   await page.keyboard.press('Enter');
   await expect(taskDialog.getByRole('searchbox')).toBeFocused();
-  await page.keyboard.type('alex@');
+  await page.keyboard.type('alex.');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Space');
   const option = taskDialog.getByRole('option', { name: /Alex/ });
@@ -981,18 +981,18 @@ test('guest finds a task by keyboard and never asks for notifications', async ({
   await page.keyboard.press('Control+k');
   const search = page.getByRole('dialog', { name: 'Search' });
   await expect(search.getByRole('searchbox')).toBeFocused();
-  await page.keyboard.type('portfolio');
+  await page.keyboard.type('farben');
   await expect(search.getByRole('listitem')).toHaveCount(1);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/board/);
-  await expect(page.getByRole('dialog', { name: 'Plan the portfolio relaunch' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Farben mit Jonas abstimmen' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('Control+k');
   await expect(search.getByRole('searchbox')).toBeFocused();
-  await page.keyboard.type('mobile');
+  await page.keyboard.type('push');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Test the mobile board' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Push-Nachrichten testen' })).toBeVisible();
   expect(requests.filter((url) => /notifications|mentions/.test(url))).toEqual([]);
 });
 
@@ -1016,4 +1016,34 @@ test('mobile menu works with the keyboard and gives the focus back', async ({ pa
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.getByRole('link', { name: 'Add task' }).click();
   await expect(page).toHaveURL(/\/add-task$/);
+});
+
+test('guest works in all sample projects and survives a reset of the demo', async ({ page }) => {
+  await page.goto('/join/');
+  await page.getByRole('button', { name: 'Guest login' }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+  await expect(page.getByRole('link', { name: 'Workspaces' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Manage teams' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Private board' })).toHaveCount(0);
+
+  // The task belongs to another board than the selected one.
+  const banner = page.locator('app-header');
+  await expect(banner).toContainText('Mobile App / Version 2.0');
+  const check = page.getByRole('checkbox', { name: 'Done: Feedback zur Startseite geben' });
+  await expect(check).not.toBeChecked();
+  await check.click();
+  await expect(check).toBeChecked();
+  await page.getByRole('button', { name: 'Feedback zur Startseite geben' }).click();
+  await expect(page).toHaveURL(/\/board$/);
+  await expect(banner).toContainText('Website / Relaunch');
+  await expect(page.getByRole('dialog').getByLabel('Status')).toHaveValue('done');
+  await page.reload();
+  await expect(banner).toContainText('Website / Relaunch');
+
+  // Another guest login after 24 hours replaces every board.
+  expect(await (await page.request.get('/test-demo-reset/')).json()).toEqual({ reset: true });
+  await page.getByRole('link', { name: 'Contacts' }).click();
+  await expect(page.getByText('The guest board was reset.')).toBeVisible();
+  await expect(banner).toContainText('Mobile App / Version 2.0');
+  await expect(page).toHaveURL(/\/contacts$/);
 });

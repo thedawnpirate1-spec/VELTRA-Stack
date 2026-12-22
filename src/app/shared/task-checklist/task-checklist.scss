@@ -61,13 +61,16 @@ input {
   }
 }
 
-a {
+.title {
   flex: 1;
   min-width: 0;
-  padding-block: 10px;
+  padding: 10px 0;
+  border: none;
+  text-align: left;
+  background: none;
+  cursor: pointer;
   font-size: 16px;
   font-weight: 520;
-  text-decoration: none;
   overflow-wrap: anywhere;
   color: var(--color-text);
 
@@ -76,7 +79,7 @@ a {
   }
 }
 
-.done a {
+.done .title {
   text-decoration: line-through;
   color: var(--color-text-muted);
 }
@@ -99,7 +102,20 @@ time {
 }
 
 @media (max-width: 480px) {
-  app-category-tag {
-    display: none;
+  li {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 8px;
+  }
+
+  .title {
+    flex-basis: 60%;
+    padding-block: 4px;
+  }
+
+  app-project-tag {
+    order: 1;
+    max-width: 100%;
+    margin-left: 40px;
   }
 }

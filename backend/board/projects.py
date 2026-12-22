@@ -2,7 +2,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -29,13 +29,13 @@ def describe_project(project):
 
 def catalog_key(request):
     workspace = current_workspace(request, manage=True)
-    if not workspace:
+    if not workspace or (workspace == "demo" and request.method not in SAFE_METHODS):
         raise PermissionDenied()
     return workspace
 
 
 class ProjectsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get(self, request):
         projects = Project.objects.filter(workspace=catalog_key(request)).prefetch_related("boards")

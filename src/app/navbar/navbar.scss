@@ -124,19 +124,7 @@ aside {
   height: 10px;
   margin-inline: 5px 6px;
   border-radius: 3px;
-  background: var(--color-accent);
-
-  &[data-tone='0'] {
-    background: #69c9eb;
-  }
-
-  &[data-tone='1'] {
-    background: #b59aff;
-  }
-
-  &[data-tone='2'] {
-    background: #f7ac7d;
-  }
+  background: var(--tone, var(--color-accent));
 }
 
 .count {

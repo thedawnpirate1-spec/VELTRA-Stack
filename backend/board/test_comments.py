@@ -184,7 +184,7 @@ class CommentApiTests(TestCase):
         self.headers.clear()
         self.client.logout()
         self.client.post("/api/join/auth/guest/")
-        demo = Task.objects.filter(workspace="demo").first()
+        demo = Task.objects.create(workspace="demo", title="Guest task", priority="low")
         self.url = f"/api/join/tasks/{demo.pk}/comments/"
         self.denied()
         self.headers["HTTP_X_JOIN_TEAM"] = str(self.team.pk)

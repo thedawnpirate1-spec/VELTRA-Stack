@@ -6,6 +6,7 @@ from rest_framework.routers import SimpleRouter
 from .api import Contacts, Tasks, Subtasks
 from .auth import SessionView
 from .notifications import InboxView, ReadNotificationView
+from .overview import OverviewView, TodayView
 from .projects import ProjectsView
 from .teams import AcceptView, InvitationView, LeaveView, ManageView, TeamsView
 
@@ -16,6 +17,8 @@ for resource, view in (("contacts", Contacts), ("tasks", Tasks), ("subtasks", Su
 urlpatterns = [
     path("api/join/notifications/", InboxView.as_view()),
     path("api/join/notifications/<int:pk>/read/", ReadNotificationView.as_view()),
+    path("api/join/overview/", OverviewView.as_view()),
+    path("api/join/overview/today/", TodayView.as_view()),
     path("api/join/projects/", ProjectsView.as_view(http_method_names=["get", "head", "post", "options"])),
     path("api/join/projects/<uuid:project_id>/", ProjectsView.as_view(http_method_names=["patch", "options"])),
     path("api/join/projects/<uuid:project_id>/boards/", ProjectsView.as_view(http_method_names=["post", "options"])),

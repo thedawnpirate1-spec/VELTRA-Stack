@@ -6,11 +6,13 @@ import {
   Team,
   activeBoard,
   Project,
+  selectDemoBoard,
   updateBoard,
   handleSessionMessage,
 } from './workspace';
-import { api } from './api';
+import { api, onBoardLost } from './api';
 import { TaskService } from './task.service';
+import { ToastService } from './toast.service';
 import { getInitials } from '../utils/contact-utils';
 import { ContactService } from './contact.service';
 
@@ -18,16 +20,19 @@ import { ContactService } from './contact.service';
 export class AuthService {
   private tasks = inject(TaskService);
   private contacts = inject(ContactService);
+  private toast = inject(ToastService);
   private name = signal<string | null>(null);
   readonly member = signal(false);
   readonly isLoggedIn = computed(() => this.name() !== null);
   readonly userName = computed(() => this.name() ?? 'Guest User');
   readonly userInitials = computed(() => getInitials(this.userName()));
+  private checkingDemo = false;
   readonly ready = this.restore();
   private channel =
     typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('join-session');
 
   constructor() {
+    onBoardLost(() => void this.checkDemo());
     if (this.channel) {
       this.channel.onmessage = (event) => handleSessionMessage(event.data, () => location.reload());
     }
@@ -41,7 +46,8 @@ export class AuthService {
   private async restore() {
     try {
       const session = await api<{ name: string | null; member: boolean }>('auth/session/');
-      if (!session.member) selectTeam();
+      if (!session.name) selectTeam();
+      else if (!session.member) await this.openDemo();
       else if (activeTeam()) {
         const teams = await api<Team[]>('teams/');
         selectTeam(
@@ -54,6 +60,27 @@ export class AuthService {
       this.member.set(session.member);
     } catch {
       this.name.set(null);
+    }
+  }
+
+  /** Guests have no team, but always a board of the sample projects. */
+  private async openDemo() {
+    selectTeam(undefined, true);
+    if (selectDemoBoard(await api<Project[]>('projects/')))
+      this.toast.show('The guest board was reset. Here are fresh sample tasks.', 'info', 6000);
+  }
+
+  /** The daily reset can remove the board under the hands of a guest. The reload opens a new one. */
+  private async checkDemo() {
+    if (!this.isLoggedIn() || this.member() || this.checkingDemo) return;
+    this.checkingDemo = true;
+    try {
+      const boards = (await api<Project[]>('projects/')).flatMap((project) => project.boards);
+      if (!boards.some((board) => board.id === activeBoard())) location.reload();
+    } catch {
+      // Without a connection the page itself reports the problem.
+    } finally {
+      this.checkingDemo = false;
     }
   }
 
@@ -70,6 +97,7 @@ export class AuthService {
     await api('auth/session/');
     const session = await api<{ name: string }>(`auth/${kind}/`, 'POST', body);
     this.clearCaches();
+    if (kind === 'guest') await this.openDemo();
     this.name.set(session.name);
     this.member.set(kind === 'login');
   }

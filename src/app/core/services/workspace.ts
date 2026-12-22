@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { Text } from '../i18n/language';
 
 export type Role = 'owner' | 'admin' | 'member' | 'viewer';
@@ -57,6 +57,14 @@ export function selectBoard(project?: Project, board?: Board) {
 export const catalog = signal<Project[] | null>(null);
 let catalogGeneration = 0;
 
+/** Active projects with their active boards. The next deadline comes first. */
+export const openProjects = computed(() =>
+  (catalog() ?? [])
+    .filter((project) => !project.archived)
+    .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'))
+    .map((project) => ({ project, boards: project.boards.filter((board) => !board.archived) })),
+);
+
 /** Forgets the projects. Needed for every change of team or account. */
 export function clearCatalog() {
   catalogGeneration++;
@@ -70,9 +78,10 @@ export function watchCatalogOwner(): () => boolean {
 }
 
 /** Opens a board of the selected workspace. The reload drops all data of the previous board. */
-export function openBoard(project?: Project, board?: Board) {
+export function openBoard(project?: Project, board?: Board, task?: string) {
   selectBoard(project, board);
-  location.replace(new URL('summary', document.baseURI));
+  const query = task ? '?task=' + encodeURIComponent(task) : '';
+  location.assign(new URL('board' + query, document.baseURI));
 }
 
 export function updateBoard(projects: Project[]) {
@@ -84,6 +93,19 @@ export function updateBoard(projects: Project[]) {
   const board = project?.boards.find((b) => b.id === activeBoard());
   if (project && board) selectBoard(project, board);
   else unavailable.set(true);
+}
+
+/**
+ * Guests always work on a board of the sample projects: the one they chose, otherwise the one with
+ * the next deadline. Returns whether the chosen board is gone.
+ */
+export function selectDemoBoard(projects: Project[]): boolean {
+  const chosen = activeBoard();
+  updateBoard(projects);
+  if (chosen && !unavailable()) return false;
+  const next = openProjects().find((entry) => entry.boards.length);
+  selectBoard(next?.project, next?.boards[0]);
+  return !!chosen;
 }
 
 // Session changes invalidate all selections. A team change must keep its IDs

@@ -255,7 +255,7 @@ def main():
                 response = client.post("/api/join/auth/guest/")
                 if response.status_code != 200:
                     raise AssertionError(response.status_code)
-                return {task["id"] for task in client.get("/api/join/tasks/").json()}
+                return {task["id"] for task in client.get("/api/join/overview/").json()["tasks"]}
             finally:
                 connections.close_all()
 
@@ -268,9 +268,9 @@ def main():
             with ThreadPoolExecutor(max_workers=2) as pool:
                 results = [pool.submit(login) for _ in range(2)]
                 first, second = [future.result() for future in results]
-            if first != second or len(first) != 3 or first.intersection(map(str, initial_ids)):
+            if first != second or len(first) != 14 or first.intersection(map(str, initial_ids)):
                 raise AssertionError("Guest sessions did not see the same fresh demo")
-            print("Two concurrent guest logins saw the same three new tasks.")
+            print("Two concurrent guest logins saw the same fresh projects.")
         finally:
             connections.close_all()
 

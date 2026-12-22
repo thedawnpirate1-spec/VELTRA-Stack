@@ -19,6 +19,7 @@ import {
   activeName,
   catalog,
   openBoard,
+  openProjects,
   Project,
   updateBoard,
   watchCatalogOwner,
@@ -60,15 +61,7 @@ export class Navbar {
 
   protected readonly workspaceName = computed(() => activeName() || t('Private board'));
 
-  protected readonly projects = computed(() =>
-    (catalog() ?? [])
-      .filter((project) => !project.archived)
-      .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'))
-      .map((project) => ({
-        project,
-        boards: project.boards.filter((board) => !board.archived),
-      })),
-  );
+  protected readonly projects = openProjects;
 
   constructor() {
     this.moveFocusWithDrawer();

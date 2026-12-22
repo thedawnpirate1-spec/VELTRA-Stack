@@ -45,7 +45,7 @@ class JoinFlow(TestCase):
 
     def test_registered_board_separate_from_guests(self):
         self.send("auth/guest/")
-        contact = self.client.get(self.root + "contacts/").json()[0]
+        contact = self.client.get(self.root + "overview/").json()["tasks"][0]["contact_ids"][0]
         self.send("auth/logout/", status=204)
         credentials = {"email": "dev@example.com", "password": "valid-password"}
         self.send("auth/signup/", {"email": credentials["email"], "name": "Dev"}, status=202)
@@ -53,7 +53,7 @@ class JoinFlow(TestCase):
         self.send("auth/verify/", {"uid": uid, "token": token, "password": credentials["password"]}, status=204)
         self.send("auth/login/", credentials)
         self.assertEqual(self.client.get(self.root + "auth/session/").json()["name"], "Dev")
-        self.assertEqual(self.client.get(self.root + "contacts/" + contact["id"] + "/").status_code, 404)
-        self.send("tasks/", {"title": "Invalid assignment", "priority": "low", "contact_ids": [contact["id"]]}, status=400)
+        self.assertEqual(self.client.get(self.root + "contacts/" + contact + "/").status_code, 404)
+        self.send("tasks/", {"title": "Invalid assignment", "priority": "low", "contact_ids": [contact]}, status=400)
         self.send("auth/logout/", status=204)
         self.assertEqual(self.client.get(self.root + "contacts/").status_code, 403)

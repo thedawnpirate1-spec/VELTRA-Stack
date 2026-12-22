@@ -6,6 +6,14 @@ export interface Scope {
   board?: string | null;
 }
 
+/** Answers after which the selected board, or something on it, may be gone. */
+const LOST = [403, 404];
+let lostHandler = () => {};
+
+export function onBoardLost(handler: () => void) {
+  lostHandler = handler;
+}
+
 export function api<T = void>(
   path: string,
   method?: string,
@@ -39,6 +47,7 @@ export async function api(
     cache: 'no-store',
   });
   if (!response.ok) {
+    if (inBoard && LOST.includes(response.status)) lostHandler();
     const error = await response.json().catch(() => ({}));
     throw Object.assign(new Error(error.detail ?? 'API request failed'), {
       status: response.status,

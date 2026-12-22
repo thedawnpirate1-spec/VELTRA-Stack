@@ -55,13 +55,17 @@ export const GERMAN = {
   'My day': 'Mein Tag',
   'Key figures': 'Kennzahlen',
   'Next deadline': 'Nächste Frist',
-  'Tasks on this board': 'Aufgaben auf diesem Board',
+  'Tasks from all projects': 'Aufgaben aus allen Projekten',
+  General: 'Allgemein',
   'Create a task': 'Neue Aufgabe',
   'Finished tasks': 'Erledigte Aufgaben',
   '{done} of {total} done': '{done} von {total} erledigt',
-  'Show the whole board': 'Ganzes Board anzeigen',
-  'This board is still empty. Create the first task.':
-    'Dieses Board ist noch leer. Lege die erste Aufgabe an.',
+  'Show more tasks': 'Mehr Aufgaben anzeigen',
+  'Showing the first {shown} of {total} tasks.': 'Die ersten {shown} von {total} Aufgaben.',
+  'There are no tasks yet. Create the first one.':
+    'Es gibt noch keine Aufgaben. Lege die erste an.',
+  'The guest board was reset. Here are fresh sample tasks.':
+    'Das Gäste-Board wurde zurückgesetzt. Hier sind frische Beispielaufgaben.',
   Unread: 'Ungelesen',
   'Show all mentions': 'Alle Erwähnungen anzeigen',
   'Due today or overdue': 'Heute fällig oder überfällig',

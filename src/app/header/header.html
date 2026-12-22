@@ -28,7 +28,7 @@
       {{ boardName() }}
     </a>
   } @else if (auth.isLoggedIn()) {
-    <span class="board">{{ t('Shared guest board') }}</span>
+    <span class="board">{{ boardLabel() || t('Shared guest board') }}</span>
   }
 </div>
 

@@ -1,19 +1,24 @@
 <div class="page">
   <p class="overline">{{ date() }}</p>
   <h2>{{ t('Due today or overdue') }}</h2>
-  @switch (board.state()) {
+  @switch (list.state()) {
     @case ('loading') {
       <p role="status">{{ t('Loading tasks…') }}</p>
     }
     @case ('failed') {
       <p role="alert">{{ t('Could not load tasks. Please try again.') }}</p>
-      <button type="button" appButton="secondary" (click)="board.load(true)">
+      <button type="button" appButton="secondary" (click)="list.load()">
         {{ t('Try again') }}
       </button>
     }
     @default {
-      @if (tasks().length) {
-        <app-task-checklist [tasks]="tasks()" />
+      @if (list.tasks().length; as shown) {
+        <app-task-checklist [tasks]="list.tasks()" />
+        @if (list.total() > shown) {
+          <p>
+            {{ t('Showing the first {shown} of {total} tasks.', { shown, total: list.total() }) }}
+          </p>
+        }
       } @else {
         <p>{{ t('Nothing is due today. Enjoy the calm.') }}</p>
         <a routerLink="/board" appButton="secondary">{{ t('Go to the board') }}</a>

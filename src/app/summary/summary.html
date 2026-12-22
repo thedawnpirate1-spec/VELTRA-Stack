@@ -5,8 +5,8 @@
       <p class="overline">{{ date() }}</p>
       <h2 id="greeting">{{ greeting() }}</h2>
       <p class="facts">
-        @if (board.state() === 'ready') {
-          {{ t('Open tasks: {count}', { count: openTasks().length }) }}
+        @if (progress(); as count) {
+          {{ t('Open tasks: {count}', { count: count.open }) }}
         }
         @if (auth.member()) {
           · {{ t('Unread mentions: {count}', { count: mentions.unread() }) }}
@@ -19,25 +19,25 @@
     </div>
   </section>
 
-  @if (board.state() === 'ready') {
+  @if (list.figures(); as figures) {
     <ul class="figures" [attr.aria-label]="t('Key figures')">
-      @for (entry of statusCounts(); track entry.label) {
+      @for (status of statuses; track status) {
         <li>
           <a routerLink="/board">
-            <strong>{{ entry.count }}</strong>
-            {{ t(entry.label) }}
+            <strong>{{ figures.counts[status] }}</strong>
+            {{ t(statusLabels[status]) }}
           </a>
         </li>
       }
       <li>
         <a routerLink="/board">
-          <strong [class.urgent]="urgentCount() > 0">{{ urgentCount() }}</strong>
+          <strong [class.urgent]="figures.urgent > 0">{{ figures.urgent }}</strong>
           {{ t('Urgent') }}
         </a>
       </li>
       <li>
         <a routerLink="/board">
-          <strong>{{ nextDeadline() }}</strong>
+          <strong>{{ nextDeadline(figures.next_deadline) }}</strong>
           {{ t('Next deadline') }}
         </a>
       </li>
@@ -47,7 +47,7 @@
   <div class="columns" [class.single]="!auth.member()">
     <section aria-labelledby="tasks-heading">
       <header>
-        <h2 id="tasks-heading">{{ t('Tasks on this board') }}</h2>
+        <h2 id="tasks-heading">{{ t('Tasks from all projects') }}</h2>
         @if (!readOnly()) {
           <a
             routerLink="/add-task"
@@ -59,32 +59,36 @@
           </a>
         }
       </header>
-      @switch (board.state()) {
+      @switch (list.state()) {
         @case ('loading') {
           <p role="status">{{ t('Loading tasks…') }}</p>
         }
         @case ('failed') {
           <p role="alert">{{ t('Could not load tasks. Please try again.') }}</p>
-          <button type="button" appButton="secondary" (click)="board.load(true)">
+          <button type="button" appButton="secondary" (click)="list.load()">
             {{ t('Try again') }}
           </button>
         }
         @default {
-          @if (board.tasks().length; as total) {
-            <div class="progress">
-              <progress
-                [value]="doneCount()"
-                [max]="total"
-                [attr.aria-label]="t('Finished tasks')"
-              ></progress>
-              <span>{{ t('{done} of {total} done', { done: doneCount(), total }) }}</span>
-            </div>
-            <app-task-checklist [tasks]="nextTasks()" />
-            <a routerLink="/board" class="more">
-              {{ t('Show the whole board') }} <app-icon name="arrow-right" />
-            </a>
+          @if (list.tasks().length) {
+            @if (progress(); as count) {
+              <div class="progress">
+                <progress
+                  [value]="count.done"
+                  [max]="count.total"
+                  [attr.aria-label]="t('Finished tasks')"
+                ></progress>
+                <span>{{ t('{done} of {total} done', count) }}</span>
+              </div>
+            }
+            <app-task-checklist [tasks]="visibleTasks()" />
+            @if (visibleTasks().length < list.tasks().length) {
+              <button type="button" class="more" (click)="showAll.set(true)">
+                {{ t('Show more tasks') }} <app-icon name="arrow-right" />
+              </button>
+            }
           } @else {
-            <p>{{ t('This board is still empty. Create the first task.') }}</p>
+            <p>{{ t('There are no tasks yet. Create the first one.') }}</p>
           }
         }
       }
