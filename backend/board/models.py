@@ -53,7 +53,8 @@ class Comment(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey("auth.User", null=True, on_delete=models.SET_NULL)
     request_id = models.UUIDField(null=True, editable=False)
-    recipient_key = models.CharField(max_length=64, default="", editable=False)
+    # The database default lets the previous release keep posting after a rollback without restoring a backup.
+    recipient_key = models.CharField(max_length=64, default="", db_default="", editable=False)
     mentions = models.ManyToManyField("Membership", blank=True)
     text = models.CharField(max_length=2000)
     created_at = models.DateTimeField(auto_now_add=True)

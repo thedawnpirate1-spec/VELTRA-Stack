@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import Client, TestCase
 
 from .models import Board, Comment, Membership, Project, Task, Team
@@ -12,6 +13,12 @@ class CommentLifecycleTests(TestCase):
         Membership.objects.create(team=self.team, user=self.owner, role="owner")
         self.task = Task.objects.create(workspace=self.team.workspace, title="Design", priority="low")
         self.client.force_login(self.owner)
+
+    def test_previous_release_can_insert_without_the_recipient_key(self):
+        with connection.cursor() as cursor:
+            cursor.execute("INSERT INTO board_comment (task_id, author_id, text, created_at) VALUES (%s, %s, %s, %s)",
+                           [self.task.pk.hex, self.owner.pk, "Old release", "2026-12-22 12:00:00"])
+        self.assertEqual(Comment.objects.get().recipient_key, "")
 
     def test_removing_task_removes_only_its_comments(self):
         Comment.objects.create(task=self.task, author=self.owner, text="Delete me")
