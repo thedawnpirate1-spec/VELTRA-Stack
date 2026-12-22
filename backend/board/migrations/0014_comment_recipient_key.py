@@ -29,7 +29,8 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='comment',
             name='recipient_key',
-            field=models.CharField(default='', editable=False, max_length=64),
+            # The database default keeps the previous release able to insert comments after a rollback.
+            field=models.CharField(db_default='', default='', editable=False, max_length=64),
         ),
         migrations.RunPython(snapshot_recipients, migrations.RunPython.noop),
     ]
