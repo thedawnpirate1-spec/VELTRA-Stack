@@ -44,8 +44,10 @@
           [(ngModel)]="acceptedPrivacy"
           (ngModelChange)="privacyError.set('')"
         />
-        <label for="privacy-checkbox">{{ t('I have read this document:') }}</label>
-        <a routerLink="/privacy-policy">{{ t('Privacy Policy') }}</a>
+        <span>
+          <label for="privacy-checkbox">{{ t('I have read this document:') }}</label>
+          <a routerLink="/privacy-policy">{{ t('Privacy Policy') }}</a>
+        </span>
       </div>
       <p id="privacy-error" class="error" aria-live="polite">
         @if (privacyError(); as error) {

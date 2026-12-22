@@ -135,3 +135,10 @@ a.board:hover {
     }
   }
 }
+
+/* The board has its own search field, so the page title gets the space here. */
+@media (max-width: 399px) {
+  .search {
+    display: none;
+  }
+}

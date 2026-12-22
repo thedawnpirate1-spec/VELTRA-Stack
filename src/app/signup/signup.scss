@@ -8,21 +8,26 @@ a {
 
 .privacy {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 12px;
   margin-top: 10px;
   font-size: 15px;
 
   input {
+    flex: none;
     width: 22px;
     height: 22px;
     accent-color: var(--color-fill);
   }
 
+  label {
+    margin-right: 6px;
+  }
+
   label,
   a {
-    padding-block: 8px;
+    display: inline-block;
+    padding-block: 6px;
   }
 }
 

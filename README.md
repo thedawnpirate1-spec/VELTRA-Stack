@@ -2,6 +2,16 @@
 
 Join Fullstack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share a seeded demo board. Each account has a private board and contact directory. Teams share projects, boards, discussions and notifications.
 
+## Interface
+
+- **Overview** greets you with the open tasks and the key figures of the selected board. Tick a task to finish it.
+- **Today** lists what is due today or overdue.
+- The sidebar switches between boards and projects. On phones it is a drawer with a bottom bar.
+- **Ctrl + K** searches the tasks of the board.
+- The interface speaks German and English. The browser language decides first. Change it in the profile menu or on the login page. The choice lasts as long as the tab.
+
+All texts live in `src/app/core/i18n/german.ts`. The English text is the key, so the build fails when a translation is missing. Legal pages and mails are in English only.
+
 ## Origin
 
 The Angular client started as a group project, [Join](https://github.com/thedawnpirate1-spec/Join). Several people contributed to it, and their work remains part of this code. The Django backend and the later development were added by Leon Lammerich. This repository starts with a fresh history. The history of the group project stays in the original repository.
@@ -10,7 +20,7 @@ There is no open source license. Please ask before reusing the code.
 
 ## Team workspaces
 
-After signing in, use Workspaces in the header to create a team or return to your private board. Each tab remembers its own selection. Board requests with an X-Join-Team header require an active membership. Guests cannot select teams. Changes by other members appear after refreshing.
+After signing in, use **Manage teams** in the sidebar to create a team or return to your private board. Each tab remembers its own selection. Board requests with an X-Join-Team header require an active membership. Guests cannot select teams. Changes by other members appear after refreshing.
 
 Open **Workspaces > Manage** to view the roster. The owner and admins can invite people by email or revoke pending links. Sign in with the matching address to preview and accept an invitation. New users can register first and reopen the invitation after confirming their email. Links expire after seven days. A successful resend replaces the previous link.
 
@@ -27,7 +37,7 @@ Role changes apply to the next API request. Open team discussions also check mem
 
 ## Projects and boards
 
-Open **Workspaces** and choose **Private projects** or **Team projects**. Create a project, choose **Add board**, name the board and open it. Each board has its own summary, tasks, subtasks, ordering and contacts. The header shows the selected project and board. Switching boards reloads the app in that tab. **Open private board** and **Open team board** return to the original default boards.
+Open **Workspaces** and choose **Private projects** or **Team projects**. Create a project, choose **Add board**, name the board and open it. Each board has its own overview, tasks, subtasks, ordering and contacts. The header shows the selected project and board. Switching boards reloads the app in that tab. **Open private board** and **Open team board** return to the original default boards.
 
 Personal projects belong to the account. Team owners and admins can create, rename, archive and restore projects and boards. Team roles apply across all boards. Guests stay on the demo. Archived items retain their names and data. Restore a project before restoring any individually archived boards. Deleting a team or account also removes its archived team or private boards respectively.
 
@@ -106,7 +116,7 @@ npm ci
 npm start
 ```
 
-Open http://localhost:4200/join/ and select Guest log in. Angular proxies /api/join/ to Django. On Linux and macOS use .venv/bin/python and export JOIN_LOCAL=1 in the backend shell.
+Open http://localhost:4200/join/ and select **Guest login**. Angular proxies /api/join/ to Django. On Linux and macOS use .venv/bin/python and export JOIN_LOCAL=1 in the backend shell.
 
 ## Account mail
 

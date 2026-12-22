@@ -52,3 +52,9 @@ app-icon {
 .low {
   --tone: var(--color-priority-low);
 }
+
+@media (max-width: 360px) {
+  app-icon {
+    display: none;
+  }
+}

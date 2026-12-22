@@ -27,11 +27,13 @@
 .intro {
   position: relative;
   z-index: 1;
-  max-width: min(100%, 720px);
+  /* Ends before the moon, so the greeting stays readable. */
+  max-width: 60%;
   padding: clamp(20px, 2.6vw, 44px);
 
   h2 {
-    font-size: clamp(32px, 3.75vw, 68px);
+    overflow-wrap: anywhere;
+    font-size: clamp(30px, 3.4vw, 64px);
     line-height: 1.08;
     letter-spacing: -0.035em;
   }
@@ -56,7 +58,7 @@
 
 .figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
   gap: 4px 12px;
   margin-top: clamp(12px, 1.4vw, 22px);
   list-style: none;
@@ -79,7 +81,7 @@
   }
 
   strong {
-    font: 400 22px/1.2 var(--font-heading);
+    font: 400 clamp(19px, 1.6vw, 22px)/1.2 var(--font-heading);
     white-space: nowrap;
     color: var(--color-text);
   }
@@ -240,6 +242,10 @@
     &::after {
       background: linear-gradient(0deg, #141933 22%, #141933c4 48%, transparent 85%);
     }
+  }
+
+  .intro {
+    max-width: 100%;
   }
 
   .scene {

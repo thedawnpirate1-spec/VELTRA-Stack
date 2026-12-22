@@ -16,18 +16,18 @@ import { APP_NAME } from '../../core/brand';
     :host {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     svg {
       flex: none;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
     }
 
     .name {
-      font: 600 22px/1.1 var(--font-heading);
+      font: 600 clamp(18px, 1.55vw, 22px) / 1.1 var(--font-heading);
       letter-spacing: -0.03em;
       white-space: nowrap;
       color: var(--color-text);
