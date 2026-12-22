@@ -91,20 +91,14 @@ export class WorkspaceTasks {
     }
   }
 
-  /** Opens the task on its own board, which a teammate may have created just now. */
+  /** Opens the task on its own board. A teammate may have created or archived it just now. */
   async open(task: WorkspaceTask) {
-    if (task.board === activeBoard()) {
+    if (task.board) await this.reloadCatalog();
+    const place = task.board ? findPlace(task.board) : null;
+    if (task.board && !place) this.toast.showError('This task is no longer available.');
+    else if (task.board === activeBoard())
       void this.router.navigate(['/board'], { queryParams: { task: task.id } });
-      return;
-    }
-    if (!task.board) {
-      openBoard(undefined, undefined, task.id);
-      return;
-    }
-    if (!findPlace(task.board)) await this.reloadCatalog();
-    const place = findPlace(task.board);
-    if (place) openBoard(place.project, place.board, task.id);
-    else this.toast.showError('This task is no longer available.');
+    else openBoard(place?.project, place?.board, task.id);
   }
 
   private async reloadCatalog() {
@@ -113,7 +107,7 @@ export class WorkspaceTasks {
       const projects = await api<Project[]>('projects/');
       if (isSameOwner()) updateBoard(projects);
     } catch {
-      // The caller tells that the task cannot be opened.
+      // Without a connection the known projects have to do.
     }
   }
 

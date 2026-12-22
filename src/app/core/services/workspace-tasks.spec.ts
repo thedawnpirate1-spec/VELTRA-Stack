@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { api } from './api';
 import { TaskService } from './task.service';
 import { ToastService } from './toast.service';
-import { activeBoard, selectBoard } from './workspace';
+import { activeBoard, catalog, clearCatalog, selectBoard } from './workspace';
 import { WorkspaceTask, WorkspaceTasks } from './workspace-tasks';
 
 vi.mock('./api', () => ({ api: vi.fn() }));
@@ -44,7 +44,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
+  clearCatalog();
   selectBoard();
 });
 
@@ -87,11 +88,28 @@ it('loads the list again after a conflict, but not after a lost connection', asy
   expect(list.saving().size).toBe(0);
 });
 
-it('opens a task of the selected board without a reload', async () => {
-  const list = await open(task('a', 'here'), task('b', 'gone'));
+const project = (id: string, archived = false) => ({
+  id: 'p',
+  name: 'P',
+  archived: false,
+  due_date: null,
+  boards: [{ id, name: 'B', archived }],
+});
+
+it('opens a task of the selected board without a page reload', async () => {
+  const list = await open(task('a', 'here'));
+  request.mockResolvedValueOnce([project('here')]);
   await list.open(list.tasks()[0]);
   expect(navigate).toHaveBeenCalledWith(['/board'], { queryParams: { task: 'a' } });
-  request.mockResolvedValueOnce([]);
+});
+
+it('stays on the page when the board of a task was archived in the meantime', async () => {
+  catalog.set([project('here')]);
+  const list = await open(task('a', 'here'), task('b', 'gone'));
+  request.mockResolvedValue([project('here', true)]);
+  await list.open(list.tasks()[0]);
   await list.open(list.tasks()[1]);
+  expect(navigate).not.toHaveBeenCalled();
+  expect(showError).toHaveBeenCalledTimes(2);
   expect(showError).toHaveBeenCalledWith('This task is no longer available.');
 });
