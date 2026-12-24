@@ -70,7 +70,7 @@ def frontend(request, path):
     return serve(request, path if "." in path else "index.html", document_root=web)
 
 
-urlpatterns.append(re_path(r"^join/(?P<path>.*)$", frontend))
+urlpatterns.append(re_path(r"^team-stack/(?P<path>.*)$", frontend))
 call_command("migrate", interactive=False, verbosity=0)
 with ThreadedWSGIServer(("127.0.0.1", port), WSGIRequestHandler) as server:
     server.set_app(get_wsgi_application())
