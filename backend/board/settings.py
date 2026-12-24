@@ -38,7 +38,7 @@ CSRF_TRUSTED_ORIGINS = [origin for origin in os.getenv("JOIN_HTTPS_ORIGINS", "")
 # Chat between real accounts. Stays off until the legal questions are settled. News work either way.
 JOIN_CHAT = os.getenv("JOIN_CHAT") == "1"
 PASSWORD_RESET_TIMEOUT = 3600
-JOIN_PUBLIC_URL = os.getenv("JOIN_PUBLIC_URL", "http://localhost:4200/join" if DEBUG else "https://leonlammerich.com/join").rstrip("/")
+JOIN_PUBLIC_URL = os.getenv("JOIN_PUBLIC_URL", "http://localhost:4200/team-stack" if DEBUG else "https://leonlammerich.com/team-stack").rstrip("/")
 DEFAULT_FROM_EMAIL = os.getenv("JOIN_FROM_EMAIL", "noreply@leonlammerich.com")
 JOIN_REPLY_TO = os.getenv("JOIN_REPLY_TO", "kontakt@leonlammerich.com")
 JOIN_CONTROLLER = "Leon Lammerich"

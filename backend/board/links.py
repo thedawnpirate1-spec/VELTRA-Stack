@@ -110,7 +110,7 @@ def redeem(data, operation):
     user.save(update_fields=["password", "username", "is_active"])
     return Response(status=204)
 
-PRODUCT_NAME = "VELTRA Stack"
+PRODUCT_NAME = "Team Stack"
 
 def send_account_mail(subject, body, recipient):
     """Every mail names the controller and links the privacy policy (Art. 13/14 GDPR)."""

@@ -18,7 +18,7 @@ class AccountLinks(TestCase):
 
     def link(self, route):
         url = re.search(r"https?://\S+#\S+", mail.outbox[-1].body).group()
-        self.assertIn(f"/join/{route}#", url)
+        self.assertIn(f"/team-stack/{route}#", url)
         uid, token = url.split("#")[1].split("/")
         return dict(uid=uid, token=token, password="new-password")
 
@@ -85,6 +85,6 @@ class AccountLinks(TestCase):
     def test_mail_names_controller_and_reply_address(self):
         self.post("signup", name="Dev", email=self.email)
         message = mail.outbox[-1]
-        self.assertIn("VELTRA Stack is operated by", message.body)
+        self.assertIn("Team Stack is operated by", message.body)
         self.assertIn("https://leonlammerich.com/datenschutz", message.body)
         self.assertEqual(message.reply_to, ["kontakt@leonlammerich.com"])

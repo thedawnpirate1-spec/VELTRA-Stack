@@ -1,6 +1,6 @@
-# VELTRA Stack
+# Team Stack
 
-VELTRA Stack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share three sample projects. Each account has a private board and contact directory. Teams share projects, boards, discussions, news and chats.
+Team Stack is a collaborative Kanban board with an Angular client and a Django REST Framework API backed by SQLite. Guests share three sample projects. Each account has a private board and contact directory. Teams share projects, boards, discussions, news and chats.
 
 ## Interface
 
@@ -14,7 +14,7 @@ VELTRA Stack is a collaborative Kanban board with an Angular client and a Django
 
 All texts live in `src/app/core/i18n/german.ts`. The English text is the key, so the build fails when a translation is missing. Legal pages and mails are in English only.
 
-The product name is set in `src/app/core/brand.ts`, `src/index.html` and `backend/board/links.py`. Technical names such as `/join/`, `X-Join-Team` and `JOIN_*` keep the original name.
+The product name is set in `src/app/core/brand.ts`, `src/index.html` and `backend/board/links.py`. Technical names such as `/api/join/`, `X-Join-Team` and `JOIN_*` keep the original name.
 
 ## Origin
 
@@ -140,7 +140,7 @@ npm ci
 npm start
 ```
 
-Open http://localhost:4200/join/ and select **Guest login**. Angular proxies /api/join/ to Django. On Linux and macOS use .venv/bin/python and export JOIN_LOCAL=1 in the backend shell.
+Open http://localhost:4200/team-stack/ and select **Guest login**. Angular proxies /api/join/ to Django. On Linux and macOS use .venv/bin/python and export JOIN_LOCAL=1 in the backend shell.
 
 ## Account mail
 
@@ -148,7 +148,7 @@ New members choose a password after opening the confirmation link. Existing acco
 
 With JOIN_LOCAL=1 Django prints messages to the development console. Keep these links private. Playwright uses its own in-memory mailbox on loopback. The test inbox exists only in e2e/server.py.
 
-Before any release set JOIN_PUBLIC_URL to the canonical HTTPS client URL including /join. Configure JOIN_FROM_EMAIL, JOIN_SMTP_HOST, JOIN_SMTP_PORT (default 587 with STARTTLS), JOIN_SMTP_USER and JOIN_SMTP_PASSWORD in the private service environment. Verify delivery to an authorized mailbox and monitor delivery failures before enabling signups. This version has only been tested with local mail. A successful request alone does not confirm delivery.
+Before any release set JOIN_PUBLIC_URL to the canonical HTTPS client URL including /team-stack. Configure JOIN_FROM_EMAIL, JOIN_SMTP_HOST, JOIN_SMTP_PORT (default 587 with STARTTLS), JOIN_SMTP_USER and JOIN_SMTP_PASSWORD in the private service environment. Verify delivery to an authorized mailbox and monitor delivery failures before enabling signups. This version has only been tested with local mail. A successful request alone does not confirm delivery.
 
 ## Verification
 
@@ -157,14 +157,14 @@ $env:JOIN_LOCAL = "1"
 .venv/Scripts/python backend/manage.py test board
 .venv/Scripts/python backend/manage.py makemigrations --check --dry-run
 npx vitest run
-npm run build -- --base-href /join/
+npm run build -- --base-href /team-stack/
 ```
 
-Activate the Python environment in the test shell so that `python` resolves to the interpreter with Django installed. After building, run `npx playwright install chromium --only-shell` once and `npm run test:e2e`. Playwright starts an isolated Django server on 127.0.0.1:8766 with a temporary SQLite file. It serves the production bundle at /join/ and never needs production credentials.
+Activate the Python environment in the test shell so that `python` resolves to the interpreter with Django installed. After building, run `npx playwright install chromium --only-shell` once and `npm run test:e2e`. Playwright starts an isolated Django server on 127.0.0.1:8766 with a temporary SQLite file. It serves the production bundle at /team-stack/ and never needs production credentials.
 
-## Hosting under /join/
+## Hosting under /team-stack/
 
-Serve the contents of dist/Join/browser/ at /join/ with a fallback to /join/index.html for Angular routes. Keep the backend outside the web root. Install backend/requirements.txt in a virtual environment. Leave JOIN_LOCAL unset and configure the service environment before running migrations.
+Serve the contents of dist/Join/browser/ at /team-stack/ with a fallback to /team-stack/index.html for Angular routes. Keep the backend outside the web root. Install backend/requirements.txt in a virtual environment. Leave JOIN_LOCAL unset and configure the service environment before running migrations.
 
 - JOIN_SECRET_KEY holds a persistent random secret.
 - JOIN_DATABASE points to a persistent SQLite file in a writable directory with regular backups.

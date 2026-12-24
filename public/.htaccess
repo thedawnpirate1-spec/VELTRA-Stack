@@ -2,8 +2,8 @@
 # Aktiviert die Rewrite-Engine von Apache
 RewriteEngine On
 
-# Diese .htaccess liegt im Unterordner /join/
-RewriteBase /join/
+# Diese .htaccess liegt im Unterordner /team-stack/
+RewriteBase /team-stack/
 
 # Prüft, ob die angeforderte Datei existiert und keine Größe von 0 Byte hat (-s)
 # oder ein symbolischer Link ist (-l) oder ein existierendes Verzeichnis ist (-d)
@@ -14,6 +14,6 @@ RewriteCond %{REQUEST_FILENAME} -d
 # Wenn eine der obigen Bedingungen zutrifft, wird die Anfrage unverändert durchgelassen
 RewriteRule ^.*$ - [NC,L]
 
-# Andernfalls (Route existiert nicht als echte Datei) auf /join/index.html umleiten,
+# Andernfalls (Route existiert nicht als echte Datei) auf /team-stack/index.html umleiten,
 # damit der Angular Router das Routing clientseitig übernimmt
-RewriteRule ^(.*) /join/index.html [NC,L]
+RewriteRule ^(.*) /team-stack/index.html [NC,L]

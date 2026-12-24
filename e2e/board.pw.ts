@@ -24,7 +24,7 @@ async function saveTask(page: Page, title: string) {
 }
 
 test('guest saves a card and sees it after a reload', async ({ page }) => {
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await expect(page.getByText(/After 24 hours/)).toBeVisible();
   await page.getByRole('button', { name: 'Guest login' }).click();
   await saveTask(page, 'Check guest persistence');
@@ -112,7 +112,7 @@ test('signed-in member creates and moves a task with activity on a private board
 
 test('mobile guest sees the reset notice and can open the demo board', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await expect(page.getByText(/After 24 hours/)).toBeVisible();
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
@@ -144,7 +144,7 @@ async function openMail(page: Page, email: string, button: string, password: str
 }
 
 async function register(page: Page, email: string, password: string) {
-  await page.goto('/join/signup');
+  await page.goto('/team-stack/signup');
   await page.getByLabel('Name', { exact: true }).fill('Test Member');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.locator('label[for="privacy-checkbox"]').click();
@@ -186,7 +186,7 @@ test('two members switch boards, reset a password and remove only one account', 
   await login(page, first, password);
   await saveTask(page, 'First private task');
   const tab = await page.context().newPage();
-  await tab.goto('/join/board');
+  await tab.goto('/team-stack/board');
   await expect(tab.getByText('First private task')).toBeVisible();
   await logout(page);
   await expect(tab).toHaveURL(/\/login$/);
@@ -291,7 +291,7 @@ test('team invitation opens a shared board without changing the private tab', as
   await artist.keyboard.press('Escape');
   await expect(draft).toHaveCount(0);
   const privateTab = await artist.context().newPage();
-  await privateTab.goto('/join/board');
+  await privateTab.goto('/team-stack/board');
   await expect(workspaces(privateTab)).toContainText('Private board');
   await expect(privateTab.getByText('Shared studio task')).toHaveCount(0);
   await artist.reload();
@@ -442,7 +442,7 @@ test('owner changes access and transfers the team to a mobile user', async ({ pa
   ).toHaveCount(0);
   await expect(dialog.getByLabel('Status', { exact: true })).toBeDisabled();
   await mobile.keyboard.press('Escape');
-  await mobile.goto('/join/add-task');
+  await mobile.goto('/team-stack/add-task');
   await expect(mobile).toHaveURL(/\/board$/);
   await expect(spaces(mobile)).toContainText('Read only');
   await expect(mobile.getByRole('link', { name: /Add Task/i })).toHaveCount(0);
@@ -476,7 +476,7 @@ test('owner changes access and transfers the team to a mobile user', async ({ pa
   await expect(mobile.getByLabel('Invite by email')).toBeVisible();
   await expect(mobile.getByLabel(/Action for/)).toHaveCount(0);
   const staleTab = await page.context().newPage();
-  await staleTab.goto('/join/workspaces');
+  await staleTab.goto('/team-stack/workspaces');
   await staleTab.getByRole('button', { name: 'Open team board' }).click();
   await expect(spaces(staleTab)).toContainText('Role test');
   await apply(page, 'transfer', 'Ownership transferred');
@@ -497,7 +497,7 @@ test('owner changes access and transfers the team to a mobile user', async ({ pa
   await expect(staleDialog.getByRole('article')).toHaveCount(0);
   await expect(staleDialog.getByLabel('Your draft')).toHaveValue('Still writing');
   await expect(staleDialog.getByRole('button', { name: /^(Edit|Move|Delete)$/ })).toHaveCount(0);
-  await staleTab.goto('/join/add-task');
+  await staleTab.goto('/team-stack/add-task');
   await expect(staleTab).toHaveURL(/\/workspaces$/);
   await expect(staleTab.getByRole('alert')).toContainText('unavailable');
   await expect(staleTab.getByPlaceholder('Enter a title')).toHaveCount(0);
@@ -559,7 +559,7 @@ test('private and team projects keep data and tab selections separate', async ({
   await sidebar.getByRole('button', { name: 'Private client Notes' }).click();
   await expect(spaces).toContainText('Private client / Notes');
   const other = await page.context().newPage();
-  await other.goto('/join/board');
+  await other.goto('/team-stack/board');
   await expect(other.getByRole('link', { name: 'Workspaces' })).toContainText('Private board');
   await expect(other.getByText('My notes')).toHaveCount(0);
   await spaces.click();
@@ -586,7 +586,7 @@ test('private and team projects keep data and tab selections separate', async ({
   await expect(dialog.getByRole('article')).toContainText('Design feedback');
   await editor.fill('Only for studio');
   await page.keyboard.press('Escape');
-  await page.goto('/join/summary');
+  await page.goto('/team-stack/summary');
   await saveTask(page, 'Second task');
   await click('Second task');
   await expect(dialog.getByText('No comments yet.')).toBeVisible();
@@ -594,7 +594,7 @@ test('private and team projects keep data and tab selections separate', async ({
   await page.keyboard.press('Escape');
 
   const pending = await page.context().newPage();
-  await pending.goto('/join/workspaces');
+  await pending.goto('/team-stack/workspaces');
   await pending.getByRole('button', { name: 'Team projects' }).click();
   await pending
     .getByRole('listitem')
@@ -643,7 +643,7 @@ test('private and team projects keep data and tab selections separate', async ({
   await expect(pending.getByLabel('Your draft')).toHaveValue('Before archive');
   await pending.close();
   await expect(page.getByRole('alert')).toContainText('unavailable');
-  await page.goto('/join/add-task');
+  await page.goto('/team-stack/add-task');
   await expect(page).toHaveURL(/\/workspaces$/);
   await click('Team projects');
   await click('Restore board');
@@ -791,7 +791,7 @@ test('news sync between tabs and open the project task on mobile and desktop', a
   // Own changes are not news.
   await expect(updates(page)).toHaveAccessibleName('Updates');
   const second = await mobile.context().newPage();
-  await second.goto('/join/news');
+  await second.goto('/team-stack/news');
   await expect(mentions(second)).toHaveAccessibleName('Mentions 1 Unread');
   await updates(mobile).tap();
   await button(mobile, 'Show older updates').tap();
@@ -819,7 +819,7 @@ test('news sync between tabs and open the project task on mobile and desktop', a
   await expect(mobile.getByText('Earlier 1', { exact: true })).toBeVisible();
   await send(mobile, 'Ready to ship');
   const desktop = await page.context().newPage();
-  await desktop.goto('/join/summary');
+  await desktop.goto('/team-stack/summary');
   await expect(spaces(desktop)).toContainText('Private board');
   await expect(updates(desktop)).toHaveAccessibleName('Updates 1 Unread');
   await expect(entry(desktop)).toContainText('Review launch');
@@ -890,7 +890,7 @@ test('teammates chat in the team and directly, and deleted messages vanish', asy
   await register(mobile, reader, password);
   await login(page, owner, password);
   await login(mobile, reader, password);
-  await page.goto('/join/messages');
+  await page.goto('/team-stack/messages');
   await expect(page.getByText(/Messages work within a team/)).toBeVisible();
   await page.getByRole('link', { name: 'Manage teams' }).last().click();
   await page.getByLabel('Team name').fill('Chat team');
@@ -906,7 +906,7 @@ test('teammates chat in the team and directly, and deleted messages vanish', asy
   const editor = (p: Page) => p.getByRole('textbox', { name: 'Message', exact: true });
   const history = (p: Page) => p.getByRole('log', { name: 'Chat history' });
   const chats = (p: Page) => p.getByRole('navigation', { name: 'Chats' }).getByRole('button');
-  await page.goto('/join/messages');
+  await page.goto('/team-stack/messages');
   await expect(chats(page).first()).toContainText('Chat team');
   await expect(history(page)).toContainText('No messages yet');
   // The server stores the message, but the answer gets lost. The second try must not double it.
@@ -964,7 +964,7 @@ test('teammates chat in the team and directly, and deleted messages vanish', asy
 });
 
 test('guest tries the sample chat, which starts again after a reload', async ({ page }) => {
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   await page.getByRole('link', { name: 'Messages 4 Unread' }).click();
@@ -1004,13 +1004,13 @@ test('members see no chats while the operator keeps them switched off', async ({
   await login(page, email, 'Test-Quiet-123!');
   await expect(page.getByRole('link', { name: 'Updates' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: /Messages/ })).toHaveCount(0);
-  await page.goto('/join/messages');
+  await page.goto('/team-stack/messages');
   await expect(page).toHaveURL(/\/summary$/);
   expect(requests.filter((url) => url.includes('/chats/'))).toEqual([]);
 });
 
 test('forms and dialogs work with the keyboard alone', async ({ page }) => {
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
 
@@ -1074,7 +1074,7 @@ test('member finishes tasks in Today, recovers from a conflict and switches the 
   await register(page, email, password);
   await login(page, email, password);
   await saveTask(page, 'Far away task');
-  await page.goto('/join/add-task');
+  await page.goto('/team-stack/add-task');
   await page.getByPlaceholder('Enter a title').fill('Water the plants');
   const today = await page.evaluate(() => {
     const now = new Date();
@@ -1121,7 +1121,7 @@ test('member finishes tasks in Today, recovers from a conflict and switches the 
   await expect(page.getByRole('heading', { name: '\u00dcbersicht' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(page).toHaveTitle(/\u00dcbersicht/);
-  await page.goto('/join/workspaces');
+  await page.goto('/team-stack/workspaces');
   await page.getByRole('button', { name: 'Privates Board \u00f6ffnen' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   await expect(page.getByRole('heading', { name: '\u00dcbersicht' })).toBeVisible();
@@ -1130,7 +1130,7 @@ test('member finishes tasks in Today, recovers from a conflict and switches the 
 test('guest finds a task by keyboard and never asks for notifications', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   await page.keyboard.press('Control+k');
@@ -1155,7 +1155,7 @@ test('guest finds a task by keyboard and never asks for notifications', async ({
 
 test('mobile menu works with the keyboard and gives the focus back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   const toggle = page.getByRole('button', { name: 'Open menu' });
@@ -1176,7 +1176,7 @@ test('mobile menu works with the keyboard and gives the focus back', async ({ pa
 });
 
 test('guest works in all sample projects and survives a reset of the demo', async ({ page }) => {
-  await page.goto('/join/');
+  await page.goto('/team-stack/');
   await page.getByRole('button', { name: 'Guest login' }).click();
   await expect(page).toHaveURL(/\/summary$/);
   await expect(page.getByRole('link', { name: 'Workspaces' })).toHaveCount(0);
